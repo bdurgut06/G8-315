@@ -1,0 +1,46 @@
+<mxfile host="Electron" type="device">
+  <diagram id="fig4-rooms-machines" name="Figure 4 – Rooms, machines and machine types">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="fig4-1" value="room" style="swimlane;html=1;horizontal=1;startSize=32;collapsible=0;strokeColor=#000000;strokeWidth=1.5;fillColor=#C5E2EC;swimlaneFillColor=#FFFFFF;swimlaneLine=1;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="72" y="40" width="120" height="191" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-2" value="&lt;u&gt;room_id&lt;/u&gt;&lt;br&gt;room_name&lt;br&gt;floor&lt;br&gt;capacity&lt;br&gt;room_type&lt;br&gt;is_bookable&lt;br&gt;status" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=2;whiteSpace=nowrap;connectable=0;movable=0;resizable=0;rotatable=0;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="fig4-1" vertex="1">
+          <mxGeometry x="0" y="32" width="120" height="159" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-3" value="machine" style="swimlane;html=1;horizontal=1;startSize=32;collapsible=0;strokeColor=#000000;strokeWidth=1.5;fillColor=#C5E2EC;swimlaneFillColor=#FFFFFF;swimlaneLine=1;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="624" y="56" width="137" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-4" value="&lt;u&gt;machine_id&lt;/u&gt;&lt;br&gt;serial_no&lt;br&gt;brand&lt;br&gt;model&lt;br&gt;purchase_date&lt;br&gt;status" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=2;whiteSpace=nowrap;connectable=0;movable=0;resizable=0;rotatable=0;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="fig4-3" vertex="1">
+          <mxGeometry x="0" y="32" width="137" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-5" value="located_in" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1.5;fillColor=#E1EFF5;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="316" y="132" width="182" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-6" value="classified_as" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;strokeColor=#000000;strokeWidth=1.5;fillColor=#E1EFF5;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="586" y="407" width="215" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-7" value="machine_type" style="swimlane;html=1;horizontal=1;startSize=32;collapsible=0;strokeColor=#000000;strokeWidth=1.5;fillColor=#C5E2EC;swimlaneFillColor=#FFFFFF;swimlaneLine=1;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="1" vertex="1">
+          <mxGeometry x="588" y="609" width="210" height="149" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-8" value="&lt;u&gt;machine_type_id&lt;/u&gt;&lt;br&gt;type_name&lt;br&gt;description&lt;br&gt;requires_certification&lt;br&gt;cert_validity_months" style="text;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=2;whiteSpace=nowrap;connectable=0;movable=0;resizable=0;rotatable=0;fontFamily=Times New Roman;fontStyle=2;fontSize=16;fontColor=#000000;" parent="fig4-7" vertex="1">
+          <mxGeometry x="0" y="32" width="210" height="117" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-9" value="" style="html=1;rounded=0;strokeColor=#000000;strokeWidth=1.5;shape=link;endArrow=none;width=4;" parent="1" edge="1" source="fig4-3" target="fig4-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-10" value="" style="html=1;rounded=0;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1" source="fig4-5" target="fig4-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-11" value="" style="html=1;rounded=0;strokeColor=#000000;strokeWidth=1.5;shape=link;endArrow=none;width=4;" parent="1" edge="1" source="fig4-3" target="fig4-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fig4-12" value="" style="html=1;rounded=0;strokeColor=#000000;strokeWidth=1.5;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1" source="fig4-6" target="fig4-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

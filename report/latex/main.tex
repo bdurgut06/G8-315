@@ -1,0 +1,1437 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt,a4paper]{article}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% ---- layout matching the Word document --------------------------------
+\usepackage{tgtermes}                 % Times New Roman equivalent
+\usepackage[a4paper,margin=2cm,footskip=1cm]{geometry}
+\linespread{1.05}
+\usepackage{colortbl}
+\definecolor{grouprow}{HTML}{EDEDED}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{- \thepage{} -}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{- \thepage{} -}}
+\usepackage{titlesec}
+\titleformat{\section}{\fontsize{16}{19}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt}{7pt}
+\titleformat{\subsection}{\fontsize{13}{16}\selectfont\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{11pt}{6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=2pt}
+\setcounter{LTchunksize}{200}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{8pt}
+\renewcommand{\arraystretch}{1.15}
+% ------------------------------------------------------------------------
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdftitle={CENG315 G8 - Makerspace Management System - Project Design Report},
+  pdfauthor={CENG315 G8},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+{\fontsize{18}{22}\selectfont\bfseries CENG315 G8 - Makerspace Management System\\
+Project Design Report\par}
+\vspace{1.2cm}
+\includegraphics[width=4.0625in]{figures/logo.png}
+\vspace{1cm}
+
+CENG315 -- Initial Project Design Report - 11 November 2026
+\end{center}
+\vspace{0.6cm}
+
+Group Number: \textbf{G8}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.5000}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.5000}}|}
+\hline
+\textbf{Full Name} & \textbf{Student ID} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Arda Tabaklar & 330201002 \\ \hline
+Ulaş Gökkaya & 320201009 \\ \hline
+Barkın Durgut & 320201030 \\ \hline
+Bilal Kesebir & 330201123 \\ \hline
+Rıfat Gürer Solak & 330201115 \\
+\end{longtable}
+}
+
+\clearpage
+
+\section{1. Project Description}\label{project-description}
+
+The Makerspace Management System (MMS) is a relational database that
+stores everything a shared workspace needs to run day to day: its
+members and their memberships, its rooms and machines, who booked what
+and when, who is certified to use which machine, the workshops it
+offers, and the incidents that happen on site.
+
+\textbf{Scope.} The system serves a single makerspace site. The site has
+several rooms (for example a Woodshop, an Electronics Lab, a 3D Printing
+Room and a Meeting Room). Each room may contain machines, and every
+machine belongs to a machine type (Laser Cutter, 3D Printer, CNC Router,
+Soldering Station, \ldots). Some machine types are hazardous and can
+only be used by members who hold a valid certification for that type.
+
+\textbf{How the makerspace works with the system (typical scenario):}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  A person registers at the front desk and becomes a member. They buy a
+  membership of a given membership type (e.g. Student -- Monthly,
+  Standard -- Annual); the membership is valid between a start date and
+  an end date.
+\item
+  The member attends a Laser Cutter Safety workshop led by an
+  instructor. After the workshop the instructor issues a certification
+  for the Laser Cutter machine type, valid for 12 months.
+\item
+  The member books a laser cutter for Tuesday 14:00--16:00. Before
+  saving the reservation, the system checks that the membership is
+  active, the certification is valid for the whole time slot, the
+  machine is usable, and no other booking overlaps it.
+\item
+  A machine breaks during use. A staff member records an incident
+  linking the member, the machine and the room; the system marks the
+  machine Out of order (BR-14), and a technician sets it back to
+  Available after the repair.
+\item
+  At the end of the month the manager runs analysis queries on
+  reservation and workshop data.
+\end{enumerate}
+
+\textbf{Requirement coverage.} Every function in the project description
+maps to a part of the design:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.3839}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.6161}}|}
+\hline
+\textbf{Required function} & \textbf{Covered by} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Members, membership types, membership validity periods & MEMBER,
+MEMBERSHIP\_\allowbreak{}TYPE, weak entity MEMBERSHIP
+(start\_\allowbreak{}date, end\_\allowbreak{}date) --- Section 3, Section
+4 \\ \hline
+Rooms, machines, their availability and usability & ROOM, MACHINE,
+MACHINE\_\allowbreak{}TYPE; status / is\_\allowbreak{}bookable attributes;
+LOCATED\_\allowbreak{}IN \\ \hline
+Room and machine reservations without overlapping bookings & RESERVATION
+specialized into ROOM\_\allowbreak{}RESERVATION and
+MACHINE\_\allowbreak{}RESERVATION; rule BR-5, enforced by two overlap
+constraints (Section 7.4) \\ \hline
+Member certifications and their validity periods & CERTIFICATION
+(issue\_\allowbreak{}date, expiry\_\allowbreak{}date); EARNS,
+FOR\_\allowbreak{}TYPE, ISSUES \\ \hline
+Certified-only booking of machines that require certification &
+MACHINE\_\allowbreak{}TYPE.requires\_\allowbreak{}certification + rule
+BR-7 \\ \hline
+Workshop scheduling and participant registration & WORKSHOP,
+HELD\_\allowbreak{}IN, REGISTERS\_\allowbreak{}FOR
+(attendance\_\allowbreak{}status) \\ \hline
+Instructor records and workshop assignments & INSTRUCTOR subclass,
+CONDUCTS (role) \\ \hline
+Incidents involving members, rooms or machines & INCIDENT; REPORTS,
+INVOLVES\_\allowbreak{}MEMBER, INVOLVES\_\allowbreak{}MACHINE,
+OCCURRED\_\allowbreak{}IN \\ \hline
+Analysis of reservation activity and workshop participation & Time
+stamps and status values kept on RESERVATION and
+REGISTERS\_\allowbreak{}FOR (cancelled records are never deleted) \\
+\end{longtable}
+}
+
+Analysis questions the database must answer, for example:
+
+\begin{itemize}
+\item
+  How many hours was each room / machine reserved per month?
+\item
+  Which machine types are booked most, and at which hours of the day?
+\item
+  What are the cancellation and no-show rates per member and per
+  membership type?
+\item
+  What is each workshop's fill rate (registrations / capacity) and
+  attendance rate (attended / registered)?
+\item
+  Which instructors run the most workshops, and how many certifications
+  do they issue?
+\end{itemize}
+
+\section{2. Users of the System}\label{users-of-the-system}
+
+Six kinds of users work with the MMS. Five of them are people the
+database also stores (as subclasses of PERSON); the database
+administrator is a user only and is not recorded as data.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1764}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1971}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.3320}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.2945}}|}
+\hline
+\textbf{User} & \textbf{Stored in the DB as} & \textbf{Main tasks} & \textbf{Data access} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Database / system administrator & --- (DBMS account) & Creates and
+maintains the schema, backups, DB user accounts and privileges & Full \\ \hline
+Makerspace manager & STAFF (staff\_\allowbreak{}role = MANAGER) & Defines
+membership types, rooms, machine types and machines; schedules workshops
+and assigns instructors (checking their qualification, A11); runs
+analysis reports & Read all; write on master data and workshops \\ \hline
+Front-desk staff & STAFF (staff\_\allowbreak{}role =
+FRONT\_\allowbreak{}DESK) & Registers members, sells memberships, makes
+or cancels reservations for members, registers members to workshops,
+records incidents & Read/write on members, memberships, reservations,
+registrations, incidents \\ \hline
+Technician & STAFF (staff\_\allowbreak{}role = TECHNICIAN) & Changes room
+and machine status (maintenance, out of order), records and resolves
+incidents & Write on ROOM.status, MACHINE.status, INCIDENT \\ \hline
+Instructor & INSTRUCTOR & Sees own workshops and participant lists,
+marks attendance, issues certifications for the machine types of
+workshops they conducted (BR-19) & Write on CERTIFICATION and
+attendance\_\allowbreak{}status of own workshops \\ \hline
+Member & MEMBER & Sees own membership and certifications, checks
+availability, creates or cancels own reservations, registers for
+workshops & Own records only (the application filters the member views
+by the logged-in member's person\_\allowbreak{}id, A7) \\
+\end{longtable}
+}
+
+\textbf{No Guest role.} Visitors who are not registered are not users of
+the system. The project requirements contain no visitor functionality,
+and a visitor would neither create nor change any data, so no Guest role
+or public views are defined. A person who wants to use the makerspace
+first registers at the front desk and becomes a member (Section 1, step
+1).
+
+One person can play more than one role: an instructor may also be a
+member, and a staff member may also take workshops. This is why the
+PERSON specialization (S1, Section 4) is \textbf{overlapping}.
+
+\section{3. Entity Sets and
+Attributes}\label{entity-sets-and-attributes}
+
+The model has \textbf{15 entity sets}: 14 strong entity sets and 1 weak
+entity set (MEMBERSHIP). Seven of the strong ones form two
+specialization hierarchies (PERSON -\textgreater{} MEMBER / INSTRUCTOR /
+STAFF and RESERVATION -\textgreater{} ROOM\_\allowbreak{}RESERVATION /
+MACHINE\_\allowbreak{}RESERVATION).
+
+Notation in this section: \textbf{bold} = primary key · \emph{italic} =
+discriminator (partial key) of a weak entity · \{ \} = multivalued ·
+age() = derived (computed, not stored) · name(first\_\allowbreak{}name, last\_\allowbreak{}name) =
+composite. Values in capitals are the allowed values of an attribute.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1712}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1504}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.2386}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.4397}}|}
+\hline
+\textbf{Entity set} & \textbf{Kind} & \textbf{Description} & \textbf{Attributes} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+PERSON & Superclass & Anyone known to the makerspace &
+\textbf{person\_\allowbreak{}id}, name(first\_\allowbreak{}name,
+last\_\allowbreak{}name), email (unique), \{phone\},
+date\_\allowbreak{}of\_\allowbreak{}birth, age() \\ \hline
+MEMBER & Subclass of PERSON & A person who uses the space &
+registration\_\allowbreak{}date,
+emergency\_\allowbreak{}contact\_\allowbreak{}phone \\ \hline
+INSTRUCTOR & Subclass of PERSON & A person who teaches workshops and
+certifies members & expertise\_\allowbreak{}area,
+hourly\_\allowbreak{}rate \\ \hline
+STAFF & Subclass of PERSON & An employee of the makerspace &
+staff\_\allowbreak{}role (MANAGER / FRONT\_\allowbreak{}DESK /
+TECHNICIAN), hire\_\allowbreak{}date \\ \hline
+MEMBERSHIP\_\allowbreak{}TYPE & Regular & A membership plan offered for
+sale & \textbf{type\_\allowbreak{}id}, type\_\allowbreak{}name (unique),
+duration\_\allowbreak{}months, price,
+max\_\allowbreak{}weekly\_\allowbreak{}hours, description \\ \hline
+MEMBERSHIP & Weak (owner: MEMBER) & One period in which a member holds a
+membership; a member keeps a history of them &
+\emph{start\_\allowbreak{}date}, end\_\allowbreak{}date,
+amount\_\allowbreak{}paid, status (ACTIVE / CANCELLED),
+is\_\allowbreak{}valid() \\ \hline
+ROOM & Regular & A physical room of the site &
+\textbf{room\_\allowbreak{}id}, room\_\allowbreak{}name (unique), floor,
+capacity, room\_\allowbreak{}type, is\_\allowbreak{}bookable, status
+(AVAILABLE / IN\_\allowbreak{}MAINTENANCE / CLOSED) \\ \hline
+MACHINE\_\allowbreak{}TYPE & Regular & A category of machines that share
+safety rules & \textbf{machine\_\allowbreak{}type\_\allowbreak{}id},
+type\_\allowbreak{}name (unique), description,
+requires\_\allowbreak{}certification,
+cert\_\allowbreak{}validity\_\allowbreak{}months \\ \hline
+MACHINE & Regular & One physical machine &
+\textbf{machine\_\allowbreak{}id}, serial\_\allowbreak{}no (unique),
+brand, model, purchase\_\allowbreak{}date, status (AVAILABLE /
+IN\_\allowbreak{}MAINTENANCE / OUT\_\allowbreak{}OF\_\allowbreak{}ORDER /
+RETIRED) \\ \hline
+CERTIFICATION & Regular & Proof that a member may use a machine type &
+\textbf{cert\_\allowbreak{}id}, issue\_\allowbreak{}date,
+expiry\_\allowbreak{}date, status (ACTIVE / REVOKED),
+is\_\allowbreak{}valid() \\ \hline
+RESERVATION & Superclass & A booked time slot made by a member &
+\textbf{reservation\_\allowbreak{}id}, reservation\_\allowbreak{}type
+(ROOM / MACHINE), start\_\allowbreak{}time, end\_\allowbreak{}time, status
+(CONFIRMED / CANCELLED / COMPLETED / NO\_\allowbreak{}SHOW),
+created\_\allowbreak{}at, purpose, duration() \\ \hline
+ROOM\_\allowbreak{}RESERVATION & Subclass of RESERVATION & A booking of a
+whole room & attendee\_\allowbreak{}count (mandatory, BR-17) \\ \hline
+MACHINE\_\allowbreak{}RESERVATION & Subclass of RESERVATION & A booking
+of one machine & --- (identified through BOOKS\_\allowbreak{}MACHINE) \\ \hline
+WORKSHOP & Regular & A scheduled training session &
+\textbf{workshop\_\allowbreak{}id}, title, description,
+start\_\allowbreak{}time, end\_\allowbreak{}time, capacity, fee, status
+(SCHEDULED / CANCELLED / COMPLETED), registered\_\allowbreak{}count() \\ \hline
+INCIDENT & Regular & An event such as an injury, damage or misuse &
+\textbf{incident\_\allowbreak{}id}, occurred\_\allowbreak{}at,
+description, severity (LOW / MEDIUM / HIGH / CRITICAL), status (OPEN /
+RESOLVED), resolution\_\allowbreak{}notes, resolved\_\allowbreak{}at \\
+\end{longtable}
+}
+
+Why some attributes are designed this way:
+
+\begin{itemize}
+\item
+  \textbf{MEMBERSHIP is weak.} A membership has no meaning without its
+  member, and one member never starts two memberships on the same day,
+  so it is identified by (member, start\_\allowbreak{}date). Keeping each period as a
+  row stores the full renewal history.
+\item
+  \textbf{end\_\allowbreak{}date is stored, not derived,} even though it normally
+  equals start\_\allowbreak{}date + duration\_\allowbreak{}months. The price or duration of a type
+  may change later; the stored dates keep old memberships correct.
+\item
+  \textbf{is\_\allowbreak{}valid, age, duration and registered\_\allowbreak{}count are derived.}
+  They depend on today's date or on other rows, so they are computed in
+  queries/views instead of being stored and going stale.
+\item
+  \textbf{status attributes instead of deleting rows.} Cancelled
+  reservations, expired memberships and retired machines stay in the
+  database, which the analysis queries need.
+\item
+  \textbf{ROOM has both is\_\allowbreak{}bookable and status:} is\_\allowbreak{}bookable is a
+  fixed property of the room (a storage room is never bookable), while
+  status is its current condition (a bookable room can be temporarily in
+  maintenance).
+\end{itemize}
+
+\section{4. Relationship Sets}\label{relationship-sets}
+
+The model has \textbf{18 binary relationship sets} and \textbf{2
+specializations}. Cardinality is written in the order of the entities in
+the second column (e.g. MEMBER 1 : N MEMBERSHIP = one member holds many
+memberships). Total participation means every entity of that set must
+take part (double line in the diagram); partial means it may not.
+
+{\def\LTcaptype{none} % do not increment counter
+\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.0581}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.1432}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.1577}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.0664}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.1619}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.1504}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 14\tabcolsep - 8\arrayrulewidth) * \real{0.2623}}|}
+\hline
+\textbf{\#} & \textbf{Relationship} & \textbf{Entities} & \textbf{Card.} & \textbf{Participation} & \textbf{Attributes} & \textbf{Meaning} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+R1 & HOLDS (identifying) & MEMBER -- MEMBERSHIP & 1:N & MEMBER partial,
+MEMBERSHIP total & --- & A member can hold many memberships over time
+(renewals); each membership belongs to exactly one member and is
+identified through it. \\ \hline
+R2 & OF\_\allowbreak{}TYPE & MEMBERSHIP -- MEMBERSHIP\_\allowbreak{}TYPE &
+N:1 & MEMBERSHIP total, TYPE partial & --- & Each membership is of
+exactly one plan; a new plan may not be sold yet. \\ \hline
+R3 & EARNS & MEMBER -- CERTIFICATION & 1:N & MEMBER partial, CERT total
+& --- & A member may earn many certifications; each certification
+belongs to one member. \\ \hline
+R4 & FOR\_\allowbreak{}TYPE & CERTIFICATION -- MACHINE\_\allowbreak{}TYPE
+& N:1 & CERT total, TYPE partial & --- & A certification is valid for
+exactly one machine type (not for a single machine), so it covers every
+machine of that type. \\ \hline
+R5 & ISSUES & INSTRUCTOR -- CERTIFICATION & 1:N & INSTRUCTOR partial,
+CERT total & --- & Every certification is signed by exactly one
+instructor. \\ \hline
+R6 & CLASSIFIED\_\allowbreak{}AS & MACHINE -- MACHINE\_\allowbreak{}TYPE &
+N:1 & MACHINE total, TYPE partial & --- & Every machine has exactly one
+type. \\ \hline
+R7 & LOCATED\_\allowbreak{}IN & MACHINE -- ROOM & N:1 & MACHINE total,
+ROOM partial & --- & Every machine stands in exactly one room; a meeting
+room may have no machines. \\ \hline
+R8 & MAKES & MEMBER -- RESERVATION & 1:N & MEMBER partial, RESERVATION
+total & --- & Every reservation is made by (and for) exactly one
+member. \\ \hline
+R9 & BOOKS\_\allowbreak{}ROOM & ROOM\_\allowbreak{}RESERVATION -- ROOM &
+N:1 & ROOM\_\allowbreak{}RES total, ROOM partial & --- & A room
+reservation books exactly one room. \\ \hline
+R10 & BOOKS\_\allowbreak{}MACHINE & MACHINE\_\allowbreak{}RESERVATION --
+MACHINE & N:1 & MACHINE\_\allowbreak{}RES total, MACHINE partial & --- &
+A machine reservation books exactly one machine. \\ \hline
+R11 & HELD\_\allowbreak{}IN & WORKSHOP -- ROOM & N:1 & WORKSHOP total,
+ROOM partial & --- & Each workshop takes place in one room. \\ \hline
+R12 & CONDUCTS & INSTRUCTOR -- WORKSHOP & M:N & INSTRUCTOR partial,
+WORKSHOP total & role (LEAD / ASSISTANT) & A workshop can have several
+instructors (one lead and assistants); an instructor teaches many
+workshops. \\ \hline
+R13 & REGISTERS\_\allowbreak{}FOR & MEMBER -- WORKSHOP & M:N & both
+partial & registration\_\allowbreak{}date, attendance\_\allowbreak{}status
+(REGISTERED / ATTENDED / NO\_\allowbreak{}SHOW / CANCELLED) & Workshop
+participant list. The attributes describe the pair, not either side
+alone, so they belong to the relationship. \\ \hline
+R14 & COVERS & WORKSHOP -- MACHINE\_\allowbreak{}TYPE & N:1 & both
+partial & --- & A training workshop can teach one machine type (e.g.
+Laser Cutter Safety); general workshops cover none. \\ \hline
+R15 & REPORTS & STAFF -- INCIDENT & 1:N & STAFF partial, INCIDENT total
+& --- & Each incident is recorded by exactly one staff member. \\ \hline
+R16 & INVOLVES\_\allowbreak{}MEMBER & INCIDENT -- MEMBER & M:N & both
+partial (see the note below) & involvement\_\allowbreak{}role (INJURED /
+RESPONSIBLE / WITNESS) & An incident can involve several members, each
+in a different role. \\ \hline
+R17 & OCCURRED\_\allowbreak{}IN & INCIDENT -- ROOM & N:1 & both partial
+(see the note below) & --- & The room where the incident happened, if
+any. \\ \hline
+R18 & INVOLVES\_\allowbreak{}MACHINE & INCIDENT -- MACHINE & M:N & both
+partial (see the note below) & damage\_\allowbreak{}note & Machines
+damaged or used during the incident. \\
+\end{longtable}
+}
+
+\textbf{Participation of INCIDENT in R16--R18.} An incident cannot exist
+without being associated with at least one member, room or machine
+(BR-13). INCIDENT's participation in each of INVOLVES\_\allowbreak{}MEMBER,
+OCCURRED\_\allowbreak{}IN and INVOLVES\_\allowbreak{}MACHINE is partial on its own, because any
+one of the three may be missing: a machine fault may involve no member,
+and an injury may happen outside a room. The three together, however,
+are mandatory: every incident takes part in at least one of them. ER
+notation cannot draw this ``at least one of three'' constraint with
+double lines, so the diagrams show three partial participations, and the
+rule is enforced by a check at the end of the transaction that creates
+the incident (BR-13, Section 7.3). On the other side, MEMBER, ROOM and
+MACHINE participate partially, because most of them are never involved
+in an incident.
+
+\textbf{Specializations}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.0581}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.3009}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1764}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.4646}}|}
+\hline
+\textbf{\#} & \textbf{Superclass -\textgreater{} subclasses} & \textbf{Constraint} & \textbf{Meaning} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+S1 & PERSON -\textgreater{} MEMBER, INSTRUCTOR, STAFF & Overlapping (o),
+total & Every person has at least one role and may have several (an
+instructor who is also a member). \\ \hline
+S2 & RESERVATION -\textgreater{} ROOM\_\allowbreak{}RESERVATION,
+MACHINE\_\allowbreak{}RESERVATION & Disjoint (d), total & Every
+reservation is either for a room or for a machine, never both and never
+neither. Attribute-defined on reservation\_\allowbreak{}type. \\
+\end{longtable}
+}
+
+\textbf{Why PERSON is a superclass.} Members, instructors and staff are
+all people, and they share the same identifying and contact data: a
+name, a unique e-mail address (BR-1), phone numbers and a date of birth.
+Storing this data once in PERSON, instead of repeating it in three
+tables, has three effects on the design. (1) A person who has several
+roles, such as an instructor who is also a member (A2), has a single
+person\_\allowbreak{}id and a single e-mail address, so their data cannot become
+inconsistent across roles, and BR-1 is enforced by one UNIQUE constraint
+instead of across three tables. (2) Rules that compare two roles of the
+same person need a shared identifier: BR-20 (an instructor cannot
+certify themselves) is a simple comparison of issued\_\allowbreak{}by and member\_\allowbreak{}id
+only because both refer to the same person\_\allowbreak{}id. (3) The subclasses,
+rather than a single PERSON table with a role column, keep only what is
+specific to each role (registration\_\allowbreak{}date for members, expertise\_\allowbreak{}area
+and hourly\_\allowbreak{}rate for instructors, staff\_\allowbreak{}role and hire\_\allowbreak{}date for staff)
+and let each relationship be attached to the right role: only a MEMBER
+makes reservations, only an INSTRUCTOR issues certifications and only a
+STAFF member reports incidents.
+
+\textbf{Why reservations are specialized.} Room and machine bookings
+share the same time slot, status and owner (inherited from RESERVATION),
+but each connects to a different entity (ROOM vs MACHINE) and has
+different checks: only machine bookings need a certification check, only
+room bookings have an attendee count. The specialization keeps the
+common part in one place and lets the analysis queries treat all
+bookings together.
+
+\section{5. ER Diagram}\label{er-diagram}
+
+The ER diagrams use the notation of the course material (Silberschatz,
+Korth \& Sudarshan, \emph{Database System Concepts}). Figure 1 shows the
+complete model on a single page: every entity set with all of its
+attributes, every relationship set, the mapping cardinalities, the
+participation constraints and the two specializations. Figures 2--6 show
+the same model divided into functional areas at a larger size. As in the
+course material, entity and relationship set names are written in
+lowercase italics inside the diagrams (for example, MEMBER is drawn as
+\emph{member}). Foreign keys are not drawn as attributes; they are
+represented by the relationship sets. In Figures 2--6, an entity set
+whose attributes are shown in another figure is drawn with its name
+only.
+
+\textbf{Notation used in all figures}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.4462}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 4\tabcolsep - 3\arrayrulewidth) * \real{0.5538}}|}
+\hline
+\textbf{Symbol} & \textbf{Meaning} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Rectangle with the name in its top part & Entity set; its attributes are
+listed in the lower part \\ \hline
+Double rectangle & Weak entity set (\emph{membership}) \\ \hline
+Diamond & Relationship set \\ \hline
+Double diamond & Identifying relationship set of a weak entity set
+(\emph{holds}) \\ \hline
+Underlined attribute & Primary key \\ \hline
+Attribute with a dashed underline & Discriminator of a weak entity set
+(\emph{start\_\allowbreak{}date}) \\ \hline
+Indented attributes under an attribute & Composite attribute
+(\emph{name}: \emph{first\_\allowbreak{}name},
+\emph{last\_\allowbreak{}name}) \\ \hline
+\{attribute\} & Multivalued attribute (\{\emph{phone}\}) \\ \hline
+attribute() & Derived attribute (\emph{age()},
+\emph{is\_\allowbreak{}valid()}, \emph{duration()},
+\emph{registered\_\allowbreak{}count()}) \\ \hline
+Rectangle joined to a diamond by a dashed line & Attributes of a
+relationship set (\emph{role}, \emph{registration\_\allowbreak{}date},
+\emph{attendance\_\allowbreak{}status},
+\emph{involvement\_\allowbreak{}role},
+\emph{damage\_\allowbreak{}note}) \\ \hline
+Arrow from a diamond to an entity set & ``One'' side: each entity on the
+other side is related to at most one entity of this set \\ \hline
+Line without an arrowhead & ``Many'' side \\ \hline
+Double line & Total participation of the entity set in the relationship
+set \\ \hline
+Single line & Partial participation \\ \hline
+Hollow arrowhead pointing to an entity set & Specialization (ISA): the
+lower entity set is a specialization of the upper one \\ \hline
+One hollow arrowhead per subclass & Overlapping specialization
+(\emph{person}) \\ \hline
+One hollow arrowhead shared by the subclasses & Disjoint specialization
+(\emph{reservation}) \\ \hline
+Keyword \emph{total} with a dashed line to the arrowhead(s) & Total
+specialization: every superclass entity belongs to at least one
+subclass \\
+\end{longtable}
+}
+
+\clearpage
+\textbf{Figure 1 -- Complete ER diagram (overview)}
+
+Every person is a MEMBER, an INSTRUCTOR, a STAFF member, or several of
+these. MEMBER is the centre of the model: members hold memberships, earn
+certifications, make reservations, register for workshops and can be
+involved in incidents.
+
+\begin{center}
+\includegraphics[width=6.26278in]{figures/fig1_complete_er_overview.pdf}
+\end{center}
+
+\clearpage
+\textbf{Figure 2 -- People and memberships}
+
+PERSON holds the attributes shared by all roles. MEMBERSHIP is weak: it
+is identified by its owner MEMBER (through the identifying relationship
+\emph{holds}) and the discriminator start\_\allowbreak{}date.
+
+\begin{center}
+\includegraphics[width=6.54935in]{figures/fig2_people_and_memberships.pdf}
+\end{center}
+
+\clearpage
+\textbf{Figure 3 -- Reservations}
+
+RESERVATION is specialized (disjoint, total) on reservation\_\allowbreak{}type into
+ROOM\_\allowbreak{}RESERVATION and MACHINE\_\allowbreak{}RESERVATION. Each subclass books exactly
+one room or one machine.
+
+\begin{center}
+\includegraphics[width=5.17232in]{figures/fig3_reservations.pdf}
+\end{center}
+
+\clearpage
+\textbf{Figure 4 -- Rooms, machines and machine types}
+
+Every machine stands in one room and belongs to one machine type.
+requires\_\allowbreak{}certification on MACHINE\_\allowbreak{}TYPE is what business rule BR-7
+checks.
+
+\begin{center}
+\includegraphics[width=5.57334in]{figures/fig4_rooms_machines_types.pdf}
+\end{center}
+
+\clearpage
+\textbf{Figure 5 -- Certifications and workshops}
+
+A certification links one member, one issuing instructor and one machine
+type. Workshops are taught by instructors (CONDUCTS, with role),
+attended by members (REGISTERS\_\allowbreak{}FOR) and held in one room.
+
+\begin{center}
+\includegraphics[width=6.4303in]{figures/fig5_certifications_workshops.pdf}
+\end{center}
+
+\clearpage
+\textbf{Figure 6 -- Incidents}
+
+Every incident is reported by one staff member. It may involve several
+members and machines, and it may have happened in one room. It must,
+however, be associated with at least one member, room or machine
+(BR-13); because none of the three is mandatory on its own, all three
+participations are drawn as partial (see the note in Section 4).
+
+\begin{center}
+\includegraphics[width=6.66667in]{figures/fig6_incidents.pdf}
+\end{center}
+
+\section{6. Assumptions and Business
+Rules}\label{assumptions-and-business-rules}
+
+\subsection{6.1 Assumptions}\label{assumptions}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.0643}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.4980}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.4376}}|}
+\hline
+\textbf{\#} & \textbf{Assumption} & \textbf{Effect on the design} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+A1 & The system serves one makerspace site in one time zone. & No BRANCH
+entity; times are stored as TIMESTAMP. \\ \hline
+A2 & Only members make reservations. A staff member or instructor who
+wants to use a machine must also hold the MEMBER role. & MAKES links
+RESERVATION to MEMBER only; PERSON specialization is overlapping. \\ \hline
+A3 & Booking a machine does not reserve its whole room, and booking a
+room does not reserve the machines in it (labs are shared spaces). &
+ROOM\_\allowbreak{}RESERVATION and MACHINE\_\allowbreak{}RESERVATION are
+checked for overlaps separately. \\ \hline
+A4 & A certification is given per machine type, not per single machine.
+& CERTIFICATION is linked to MACHINE\_\allowbreak{}TYPE
+(FOR\_\allowbreak{}TYPE), not to MACHINE. \\ \hline
+A5 & A workshop is a single session with one start and end time;
+multi-day courses are entered as several workshops. & WORKSHOP has
+start\_\allowbreak{}time / end\_\allowbreak{}time; no SESSION entity. \\ \hline
+A6 & Payment processing is out of scope; only the amount paid and the
+fee are recorded. & amount\_\allowbreak{}paid on MEMBERSHIP, fee on
+WORKSHOP; no PAYMENT entity. \\ \hline
+A7 & Opening hours, cancellation deadlines and login accounts are
+handled by the application layer. & Not modelled as data. \\ \hline
+A8 & A machine is in exactly one room at a time; moving it updates its
+room. Location history is not needed. & LOCATED\_\allowbreak{}IN is N : 1
+with no history. \\ \hline
+A9 & All date periods (memberships, certifications) include both their
+first and last day. & A reservation on the last day of a membership or
+certification is valid (BR-3, BR-7). \\ \hline
+A10 & A member cannot start two memberships on the same day, even if one
+of them is cancelled. If a membership is cancelled and bought again on
+the same day, the existing row is updated (status back to ACTIVE, new
+type and amount) instead of a new row being added. & Keeps MEMBERSHIP's
+key (member\_\allowbreak{}id, start\_\allowbreak{}date) valid. \\ \hline
+A11 & Instructors are not required to hold a CERTIFICATION. A
+certification records which \textbf{members} may use a machine type. An
+instructor's competence to teach a machine type is checked by the
+makerspace manager when the instructor is hired and assigned to
+workshops, and is summarised in expertise\_\allowbreak{}area. An
+instructor who wants to use a machine for their own work needs the
+MEMBER role and a certification like any other member (A2). & No
+instructor-qualification entity. The database still limits what an
+instructor can certify: a certification can be issued only by an
+instructor who conducted a completed workshop covering that machine type
+(BR-19), and only the manager assigns instructors to workshops (Section
+2). \\ \hline
+A12 & All bookable rooms follow the same reservation policy; there is no
+separate ``exclusive use'' booking. A room reservation always gives
+exclusive use of the room's space for its time slot: no other room
+reservation (BR-5) and no workshop (BR-10) can overlap it. It does not
+reserve the machines in the room (A3), so a group that also needs
+machines books them separately. A room that must never be booked, such
+as a storage room, has is\_\allowbreak{}bookable = FALSE (BR-6). & BR-5,
+BR-6, BR-9, BR-10 and BR-17 apply to every room in the same way; no
+room-specific booking attribute is needed. \\
+\end{longtable}
+}
+
+\subsection{6.2 Business Rules}\label{business-rules}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.0892}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.5499}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.3609}}|}
+\hline
+\textbf{\#} & \textbf{Business rule} & \textbf{How it is enforced} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+BR-1 & Every person has a unique e-mail address. & Unique constraint on
+email \\ \hline
+BR-2 & A membership ends after it starts. A membership is valid on every
+day from start\_\allowbreak{}date to end\_\allowbreak{}date, both days
+included; a renewal starts on the day after the previous
+end\_\allowbreak{}date. Two non-cancelled memberships of the same member
+may not overlap. & Check constraint (end\_\allowbreak{}date after
+start\_\allowbreak{}date) + trigger that rejects an overlapping
+non-cancelled membership \\ \hline
+BR-3 & A member can make a reservation only if they hold an ACTIVE
+membership whose period contains both the start date and the end date of
+the reservation. A member can register for a workshop only if such a
+membership contains the workshop's date. & Trigger on RESERVATION and
+WORKSHOP\_\allowbreak{}REGISTRATION \\ \hline
+BR-4 & A reservation ends after it starts. When a reservation is
+created, its start time cannot be in the past. This is checked only at
+creation, so a past reservation can later be marked COMPLETED or
+NO\_\allowbreak{}SHOW. & Check constraint (end\_\allowbreak{}time after
+start\_\allowbreak{}time) + trigger that runs only when a reservation is
+inserted \\ \hline
+BR-5 & No overlapping bookings: two non-cancelled reservations of the
+same room, or of the same machine, may not overlap. Slots are half-open
+{[}start, end), so 14:00--16:00 and 16:00--18:00 do not conflict. The
+rule is the same for every bookable room (A12). & Two overlap
+constraints on RESERVATION, one for rooms and one for machines (Section
+7.4) \\ \hline
+BR-6 & Only a room with is\_\allowbreak{}bookable = TRUE and status
+AVAILABLE, or a machine with status AVAILABLE, can be reserved. &
+Trigger \\ \hline
+BR-7 & Certification check: if the machine's type has
+requires\_\allowbreak{}certification = TRUE, the member must hold an
+ACTIVE certification for that machine type whose validity period
+(issue\_\allowbreak{}date to expiry\_\allowbreak{}date, both days
+included) contains both the start date and the end date of the
+reservation. & Trigger (Section 7.4) \\ \hline
+BR-8 & A certification's expiry\_\allowbreak{}date =
+issue\_\allowbreak{}date + cert\_\allowbreak{}validity\_\allowbreak{}months
+of its machine type. A renewal creates a new certification row and the
+old row stays as history. A member may hold at most one ACTIVE
+certification per machine type at any moment: the validity periods of
+ACTIVE certifications of the same member and machine type may not
+overlap. REVOKED certifications are kept as history and ignored by this
+rule. & Trigger sets expiry\_\allowbreak{}date + trigger that rejects a
+second overlapping ACTIVE certification \\ \hline
+BR-9 & A member's total reserved hours in one calendar week
+(Monday--Sunday) may not exceed
+max\_\allowbreak{}weekly\_\allowbreak{}hours of the membership type that
+is active at the start of the reservation. Room and machine reservations
+both count; CANCELLED reservations do not. A reservation counts toward
+the week in which it starts (justified below). & Trigger on
+RESERVATION \\ \hline
+BR-10 & A room cannot host a workshop and a room reservation, or two
+workshops, at the same time. & Trigger on WORKSHOP and RESERVATION \\ \hline
+BR-11 & A workshop's capacity \textless= its room's capacity;
+non-cancelled registrations \textless= workshop capacity; a member
+registers for a workshop at most once. & Trigger + PRIMARY KEY
+(workshop\_\allowbreak{}id, member\_\allowbreak{}id) \\ \hline
+BR-12 & Every workshop has exactly one LEAD instructor, and an
+instructor cannot conduct two overlapping workshops. A workshop and its
+instructors are entered together in one transaction. & Unique constraint
+on the LEAD role per workshop (at most one) + check at the end of the
+transaction (at least one) + trigger for overlapping workshops \\ \hline
+BR-13 & Every incident is reported by exactly one staff member and
+involves at least one member, room or machine. An incident with none of
+the three is rejected. & NOT NULL foreign key + check at the end of the
+transaction \\ \hline
+BR-14 & When an incident with severity HIGH or CRITICAL involves a
+machine, the system automatically sets that machine's status to
+OUT\_\allowbreak{}OF\_\allowbreak{}ORDER. Only a technician can set it
+back to AVAILABLE after the repair. & Trigger on
+INCIDENT\_\allowbreak{}MACHINE and on changes to INCIDENT.severity +
+update permission on MACHINE.status given only to technicians \\ \hline
+BR-15 & Records with history are never deleted. Their status changes
+instead: reservations, workshop registrations, memberships and workshops
+become CANCELLED, certifications become REVOKED, machines become RETIRED
+and incidents become RESOLVED. Expired memberships and certifications
+are not marked; expiry is derived from end\_\allowbreak{}date and
+expiry\_\allowbreak{}date (is\_\allowbreak{}valid()). & Delete permission
+is given to no application user, only to the database administrator + ON
+DELETE RESTRICT on foreign keys \\ \hline
+BR-16 & When a machine's status changes from AVAILABLE, a room's status
+changes from AVAILABLE or its is\_\allowbreak{}bookable becomes FALSE, or
+a certification is REVOKED, every future CONFIRMED reservation that no
+longer satisfies BR-6 or BR-7 is set to CANCELLED. & Trigger on MACHINE,
+ROOM and CERTIFICATION \\ \hline
+BR-17 & A room reservation's attendee\_\allowbreak{}count is mandatory,
+at least 1 and at most the capacity of the booked room. & Conditional
+NOT NULL check (Section 7.3) + check constraint
+(attendee\_\allowbreak{}count \textgreater{} 0) + trigger \\ \hline
+BR-18 & While a workshop that covers a machine type is held in a room,
+the machines of that type in that room cannot be reserved. A workshop
+cannot be scheduled over existing non-cancelled reservations of such
+machines. & Trigger on RESERVATION and WORKSHOP \\ \hline
+BR-19 & Every certification, including a renewal, can be issued only to
+a member who has ATTENDED a COMPLETED workshop that covers that machine
+type, and only by an instructor who conducted that workshop. & Trigger
+on CERTIFICATION (checks WORKSHOP\_\allowbreak{}REGISTRATION,
+WORKSHOP\_\allowbreak{}INSTRUCTOR and the workshop's machine type) \\ \hline
+BR-20 & An instructor cannot issue a certification to themselves, even
+when they also hold the MEMBER role (issued\_\allowbreak{}by must differ
+from member\_\allowbreak{}id). & Check constraint \\ \hline
+BR-21 & A member must be at least 18 years old on the issue date to
+receive a certification for a machine type that requires certification.
+A member without a recorded date\_\allowbreak{}of\_\allowbreak{}birth
+cannot be certified. & Trigger on CERTIFICATION (uses age()) \\ \hline
+BR-22 & A member can register for a workshop only while it is SCHEDULED
+and before its start\_\allowbreak{}time. Attendance (ATTENDED or
+NO\_\allowbreak{}SHOW) can be recorded only after the workshop has
+started, and only by an instructor who conducts it. & Trigger on
+WORKSHOP\_\allowbreak{}REGISTRATION + instructors update attendance only
+through a view of their own workshops \\ \hline
+BR-23 & When a workshop is CANCELLED, all of its registrations become
+CANCELLED. When a membership is CANCELLED, the member's future CONFIRMED
+reservations and workshop registrations that are no longer covered by
+another ACTIVE membership become CANCELLED. & Trigger on WORKSHOP and
+MEMBERSHIP \\ \hline
+BR-24 & Status changes follow a fixed order. A reservation can be
+CANCELLED only before its start\_\allowbreak{}time, marked
+NO\_\allowbreak{}SHOW only after its start\_\allowbreak{}time and marked
+COMPLETED only after its end\_\allowbreak{}time. A workshop can be marked
+COMPLETED only after its end\_\allowbreak{}time. CANCELLED, COMPLETED and
+NO\_\allowbreak{}SHOW are final and cannot be changed. & Trigger on
+RESERVATION and WORKSHOP \\
+\end{longtable}
+}
+
+\begin{itemize}
+\item
+  \textbf{Date periods (BR-2, BR-3, BR-7, BR-8):} memberships and
+  certifications are stored with dates, reservations with times. A
+  period is valid on its last day as well, so a reservation on the last
+  day of a membership or certification is accepted. The comparison is
+  always made between dates.
+\item
+  \textbf{Cancelled and revoked rows (BR-2, BR-5, BR-8, BR-9):} rows are
+  never deleted (BR-15), so the overlap and limit rules ignore cancelled
+  and revoked rows; otherwise a cancelled booking would block its time
+  slot forever.
+\item
+  \textbf{Past reservations (BR-4):} ``not in the past'' depends on the
+  current time, so it cannot be a permanent constraint on the row; an
+  old reservation would break it as soon as its status is updated. It is
+  checked once, at creation.
+\item
+  \textbf{Overlapping bookings (BR-5):} rooms and machines are checked
+  separately because a room reservation has no machine and a machine
+  reservation has no room (A3). Keeping all bookings in one RESERVATION
+  table lets both checks run on one table.
+\item
+  \textbf{Weekly limit (BR-9):} a reservation that crosses midnight
+  between Sunday and Monday is counted entirely toward the week in which
+  it starts. A reservation is one booking with one status, so it is
+  accepted or rejected as a whole when it is created. BR-9 takes the
+  limit (max\_\allowbreak{}weekly\_\allowbreak{}hours) from the membership that is active at the
+  start of the reservation; splitting the hours would mean checking two
+  weeks that may fall under two different memberships with different
+  limits, and a booking could then be rejected because of the week in
+  which it ends. The cost of this choice is small: only bookings that
+  run past Sunday midnight are affected, and only their hours after
+  midnight are not counted in the following week.
+\item
+  \textbf{Exactly one LEAD (BR-12):} a uniqueness rule only guarantees
+  ``at most one''; ``at least one'' is checked when the transaction that
+  creates the workshop ends.
+\item
+  \textbf{Machine status (BR-14, BR-16):} BR-6 and BR-7 are checked only
+  when a booking is made, so BR-16 cancels future bookings that became
+  invalid later.
+\item
+  \textbf{Keeping history (BR-15):} ON DELETE RESTRICT only protects
+  rows that other rows refer to, so application users are not allowed to
+  delete at all.
+\item
+  \textbf{Attendee count (BR-17):} attendee\_\allowbreak{}count exists only for room
+  reservations, but RESERVATION also stores machine reservations (Option
+  8C, Section 7.1), so the column cannot be declared NOT NULL for all
+  rows. It is made mandatory for ROOM rows by a CHECK constraint
+  (Section 7.3). The check attendee\_\allowbreak{}count \textgreater{} 0 alone would
+  not be enough, because in SQL a CHECK condition that evaluates to
+  unknown (NULL) is accepted.
+\item
+  \textbf{Workshops and machines (BR-18):} BR-10 already blocks the room
+  during a workshop; BR-18 also blocks the machines a training workshop
+  uses.
+\item
+  \textbf{Certification prerequisites (BR-19):} no new relationship is
+  needed; the check uses REGISTERS\_\allowbreak{}FOR, CONDUCTS and COVERS.
+\item
+  \textbf{Self-certification (BR-20):} because the PERSON specialization
+  is overlapping, the same person can appear as both issued\_\allowbreak{}by and
+  member\_\allowbreak{}id, so this must be ruled out explicitly.
+\item
+  \textbf{Age (BR-21):} age() is derived from date\_\allowbreak{}of\_\allowbreak{}birth at the
+  issue date instead of being stored, so it never becomes outdated.
+\item
+  \textbf{Final statuses (BR-24):} final statuses never change, so the
+  cancellation and no-show rates in the analysis queries stay correct.
+\end{itemize}
+
+\section{7. Relational Schema}\label{relational-schema}
+
+The ER model maps to \textbf{18 relations} using the standard
+ER-to-relational mapping algorithm. Derived attributes (age, is\_\allowbreak{}valid,
+duration, registered\_\allowbreak{}count) are not stored; they are computed in views.
+
+\subsection{7.1 Mapping steps}\label{mapping-steps}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.1971}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.2801}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.5227}}|}
+\hline
+\textbf{Step} & \textbf{ER construct} & \textbf{Result} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+1 -- Regular entities & PERSON, MEMBERSHIP\_\allowbreak{}TYPE, ROOM,
+MACHINE\_\allowbreak{}TYPE, MACHINE, CERTIFICATION, RESERVATION,
+WORKSHOP, INCIDENT & One relation each; composite name is flattened into
+first\_\allowbreak{}name, last\_\allowbreak{}name \\ \hline
+2 -- Weak entity & MEMBERSHIP (owner MEMBER) & MEMBERSHIP with PK
+(member\_\allowbreak{}id, start\_\allowbreak{}date) = owner key + partial
+key \\ \hline
+3 -- 1:1 relationships & --- & None in the model \\ \hline
+4 -- 1:N relationships & OF\_\allowbreak{}TYPE, EARNS,
+FOR\_\allowbreak{}TYPE, ISSUES, CLASSIFIED\_\allowbreak{}AS,
+LOCATED\_\allowbreak{}IN, MAKES, BOOKS\_\allowbreak{}ROOM,
+BOOKS\_\allowbreak{}MACHINE, HELD\_\allowbreak{}IN, COVERS, REPORTS,
+OCCURRED\_\allowbreak{}IN & Foreign key on the N side. Total
+participation -\textgreater{} NOT NULL, partial -\textgreater{} NULL
+allowed. Exception: BOOKS\_\allowbreak{}ROOM and
+BOOKS\_\allowbreak{}MACHINE start from subclasses that are merged into
+RESERVATION (Step 8, S2), so their FKs become nullable \\ \hline
+5 -- M:N relationships & CONDUCTS, REGISTERS\_\allowbreak{}FOR,
+INVOLVES\_\allowbreak{}MEMBER, INVOLVES\_\allowbreak{}MACHINE & New
+relation; PK = both foreign keys; relationship attributes move into
+it \\ \hline
+6 -- Multivalued attribute & PERSON.\{phone\} &
+PERSON\_\allowbreak{}PHONE (person\_\allowbreak{}id, phone) \\ \hline
+7 -- n-ary relationships & --- & None in the model \\ \hline
+8 -- Specialization S1 (overlapping, total) & PERSON -\textgreater{}
+MEMBER, INSTRUCTOR, STAFF & Option 8A: one relation for the superclass +
+one per subclass, each subclass PK is also an FK to PERSON. Chosen
+because a person can be in several subclasses and each subclass has its
+own attributes and relationships. \\ \hline
+8 -- Specialization S2 (disjoint, total) & RESERVATION -\textgreater{}
+ROOM\_\allowbreak{}RESERVATION, MACHINE\_\allowbreak{}RESERVATION & Option
+8C: a single relation RESERVATION with the type attribute
+reservation\_\allowbreak{}type. Chosen because the subclasses have almost
+no own attributes, and all time slots in one table let BR-5 (no
+overlaps) be enforced on a single table, with one condition for rooms
+and one for machines. Because the subclasses are merged into
+RESERVATION, room\_\allowbreak{}id (from BOOKS\_\allowbreak{}ROOM) and
+machine\_\allowbreak{}id (from BOOKS\_\allowbreak{}MACHINE) become
+nullable FKs on RESERVATION, and the subclass attribute
+attendee\_\allowbreak{}count becomes a nullable column. The total
+participation of each subclass in its booking relationship is kept by
+the CHECK constraint in Section 7.3: a ROOM row must have
+room\_\allowbreak{}id and attendee\_\allowbreak{}count, a MACHINE row must
+have machine\_\allowbreak{}id. The same CHECK keeps the subclasses
+disjoint. \\
+\end{longtable}
+}
+
+\subsection{7.2 Relations}\label{relations}
+
+The table below lists every attribute of every relation with its data
+type and nullability. PK = primary key, FK = foreign key, UK = unique.
+\textbf{NOT NULL} means the column never accepts NULL; \textbf{NULL}
+means the value is optional. For the few columns that are mandatory only
+for some rows, the condition is given in the last column and enforced by
+a CHECK constraint (Section 7.3). Enumerated columns are VARCHAR with a
+CHECK on the values listed in Sections 3--4. Dates of validity periods
+are DATE (A9); points in time are TIMESTAMP (A1). Surrogate keys are
+INTEGER values generated by the DBMS.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.2542}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1816}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1401}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.4242}}|}
+\hline
+\textbf{Attribute} & \textbf{Data type} & \textbf{Null?} & \textbf{Key / constraint} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{PERSON}} \\*\noalign{\hrule height\arrayrulewidth}
+person\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+first\_\allowbreak{}name & VARCHAR(50) & NOT NULL & \\ \hline
+last\_\allowbreak{}name & VARCHAR(50) & NOT NULL & \\ \hline
+email & VARCHAR(100) & NOT NULL & UK (BR-1) \\ \hline
+date\_\allowbreak{}of\_\allowbreak{}birth & DATE & NULL & May be unknown;
+such a member cannot be certified (BR-21) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{PERSON\_\allowbreak{}PHONE}} \\*\noalign{\hrule height\arrayrulewidth}
+person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+PERSON \\ \hline
+phone & VARCHAR(20) & NOT NULL & PK \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{MEMBER}} \\*\noalign{\hrule height\arrayrulewidth}
+person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+PERSON \\ \hline
+registration\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
+emergency\_\allowbreak{}contact\_\allowbreak{}phone & VARCHAR(20) & NOT
+NULL & Required because members use hazardous machines \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{INSTRUCTOR}} \\*\noalign{\hrule height\arrayrulewidth}
+person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+PERSON \\ \hline
+expertise\_\allowbreak{}area & VARCHAR(100) & NOT NULL & \\ \hline
+hourly\_\allowbreak{}rate & NUMERIC(8,2) & NOT NULL & CHECK \textgreater=
+0 \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{STAFF}} \\*\noalign{\hrule height\arrayrulewidth}
+person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+PERSON \\ \hline
+staff\_\allowbreak{}role & VARCHAR(20) & NOT NULL & MANAGER /
+FRONT\_\allowbreak{}DESK / TECHNICIAN \\ \hline
+hire\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{MEMBERSHIP\_\allowbreak{}TYPE}} \\*\noalign{\hrule height\arrayrulewidth}
+type\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+type\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
+duration\_\allowbreak{}months & SMALLINT & NOT NULL & CHECK
+\textgreater{} 0 \\ \hline
+price & NUMERIC(10,2) & NOT NULL & CHECK \textgreater= 0 \\ \hline
+max\_\allowbreak{}weekly\_\allowbreak{}hours & SMALLINT & NOT NULL & CHECK
+\textgreater{} 0 (BR-9) \\ \hline
+description & VARCHAR(500) & NULL & \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{MEMBERSHIP}} \\*\noalign{\hrule height\arrayrulewidth}
+member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+MEMBER \\ \hline
+start\_\allowbreak{}date & DATE & NOT NULL & PK (discriminator) \\ \hline
+end\_\allowbreak{}date & DATE & NOT NULL & CHECK end\_\allowbreak{}date
+\textgreater{} start\_\allowbreak{}date (BR-2) \\ \hline
+amount\_\allowbreak{}paid & NUMERIC(10,2) & NOT NULL & CHECK
+\textgreater= 0 \\ \hline
+status & VARCHAR(10) & NOT NULL & ACTIVE / CANCELLED \\ \hline
+type\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
+MEMBERSHIP\_\allowbreak{}TYPE \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{ROOM}} \\*\noalign{\hrule height\arrayrulewidth}
+room\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+room\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
+floor & SMALLINT & NOT NULL & \\ \hline
+capacity & SMALLINT & NOT NULL & CHECK \textgreater{} 0 \\ \hline
+room\_\allowbreak{}type & VARCHAR(30) & NOT NULL & \\ \hline
+is\_\allowbreak{}bookable & BOOLEAN & NOT NULL & \\ \hline
+status & VARCHAR(20) & NOT NULL & AVAILABLE /
+IN\_\allowbreak{}MAINTENANCE / CLOSED \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{MACHINE\_\allowbreak{}TYPE}} \\*\noalign{\hrule height\arrayrulewidth}
+machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+type\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
+description & VARCHAR(500) & NULL & \\ \hline
+requires\_\allowbreak{}certification & BOOLEAN & NOT NULL & \\ \hline
+cert\_\allowbreak{}validity\_\allowbreak{}months & SMALLINT & NOT NULL &
+CHECK \textgreater{} 0 (used by BR-8) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{MACHINE}} \\*\noalign{\hrule height\arrayrulewidth}
+machine\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+serial\_\allowbreak{}no & VARCHAR(50) & NOT NULL & UK \\ \hline
+brand & VARCHAR(50) & NOT NULL & \\ \hline
+model & VARCHAR(50) & NOT NULL & \\ \hline
+purchase\_\allowbreak{}date & DATE & NULL & May be unknown (e.g. donated
+machines) \\ \hline
+status & VARCHAR(20) & NOT NULL & AVAILABLE /
+IN\_\allowbreak{}MAINTENANCE / OUT\_\allowbreak{}OF\_\allowbreak{}ORDER /
+RETIRED \\ \hline
+machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & FK
+-\textgreater{} MACHINE\_\allowbreak{}TYPE \\ \hline
+room\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{} ROOM \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{CERTIFICATION}} \\*\noalign{\hrule height\arrayrulewidth}
+cert\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+issue\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
+expiry\_\allowbreak{}date & DATE & NOT NULL & Set by trigger (BR-8);
+CHECK \textgreater{} issue\_\allowbreak{}date \\ \hline
+status & VARCHAR(10) & NOT NULL & ACTIVE / REVOKED \\ \hline
+member\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
+MEMBER \\ \hline
+machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & FK
+-\textgreater{} MACHINE\_\allowbreak{}TYPE \\ \hline
+issued\_\allowbreak{}by & INTEGER & NOT NULL & FK -\textgreater{}
+INSTRUCTOR; CHECK issued\_\allowbreak{}by \textless\textgreater{}
+member\_\allowbreak{}id (BR-20) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{RESERVATION}} \\*\noalign{\hrule height\arrayrulewidth}
+reservation\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+reservation\_\allowbreak{}type & VARCHAR(10) & NOT NULL & ROOM /
+MACHINE \\ \hline
+start\_\allowbreak{}time & TIMESTAMP & NOT NULL & \\ \hline
+end\_\allowbreak{}time & TIMESTAMP & NOT NULL & CHECK
+end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time (BR-4) \\ \hline
+status & VARCHAR(10) & NOT NULL & CONFIRMED / CANCELLED / COMPLETED /
+NO\_\allowbreak{}SHOW \\ \hline
+created\_\allowbreak{}at & TIMESTAMP & NOT NULL & DEFAULT
+CURRENT\_\allowbreak{}TIMESTAMP \\ \hline
+purpose & VARCHAR(200) & NULL & \\ \hline
+member\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
+MEMBER \\ \hline
+room\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} ROOM; NOT
+NULL when reservation\_\allowbreak{}type = ROOM, NULL when MACHINE
+(CHECK, Section 7.3) \\ \hline
+attendee\_\allowbreak{}count & SMALLINT & NULL & NOT NULL when
+reservation\_\allowbreak{}type = ROOM, NULL when MACHINE (CHECK, Section
+7.3); CHECK \textgreater{} 0; \textless= room capacity (BR-17) \\ \hline
+machine\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} MACHINE;
+NOT NULL when reservation\_\allowbreak{}type = MACHINE, NULL when ROOM
+(CHECK, Section 7.3) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{WORKSHOP}} \\*\noalign{\hrule height\arrayrulewidth}
+workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+title & VARCHAR(100) & NOT NULL & \\ \hline
+description & VARCHAR(1000) & NULL & \\ \hline
+start\_\allowbreak{}time & TIMESTAMP & NOT NULL & \\ \hline
+end\_\allowbreak{}time & TIMESTAMP & NOT NULL & CHECK
+end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time \\ \hline
+capacity & SMALLINT & NOT NULL & CHECK \textgreater{} 0; \textless= room
+capacity (BR-11) \\ \hline
+fee & NUMERIC(10,2) & NOT NULL & CHECK \textgreater= 0 (0 for a free
+workshop) \\ \hline
+status & VARCHAR(10) & NOT NULL & SCHEDULED / CANCELLED / COMPLETED \\ \hline
+room\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{} ROOM \\ \hline
+machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NULL & FK
+-\textgreater{} MACHINE\_\allowbreak{}TYPE; NULL for a general workshop
+(R14) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{WORKSHOP\_\allowbreak{}INSTRUCTOR}} \\*\noalign{\hrule height\arrayrulewidth}
+workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+WORKSHOP \\ \hline
+instructor\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+INSTRUCTOR \\ \hline
+role & VARCHAR(10) & NOT NULL & LEAD / ASSISTANT \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{WORKSHOP\_\allowbreak{}REGISTRATION}} \\*\noalign{\hrule height\arrayrulewidth}
+workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+WORKSHOP \\ \hline
+member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+MEMBER \\ \hline
+registration\_\allowbreak{}date & DATE & NOT NULL & DEFAULT
+CURRENT\_\allowbreak{}DATE \\ \hline
+attendance\_\allowbreak{}status & VARCHAR(10) & NOT NULL & REGISTERED /
+ATTENDED / NO\_\allowbreak{}SHOW / CANCELLED; DEFAULT REGISTERED \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{INCIDENT}} \\*\noalign{\hrule height\arrayrulewidth}
+incident\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
+occurred\_\allowbreak{}at & TIMESTAMP & NOT NULL & \\ \hline
+description & VARCHAR(1000) & NOT NULL & \\ \hline
+severity & VARCHAR(10) & NOT NULL & LOW / MEDIUM / HIGH / CRITICAL \\ \hline
+status & VARCHAR(10) & NOT NULL & OPEN / RESOLVED \\ \hline
+resolution\_\allowbreak{}notes & VARCHAR(1000) & NULL & NOT NULL and
+non-empty when status = RESOLVED (Section 7.3) \\ \hline
+resolved\_\allowbreak{}at & TIMESTAMP & NULL & NOT NULL when RESOLVED,
+NULL when OPEN; \textgreater= occurred\_\allowbreak{}at (Section 7.3) \\ \hline
+reported\_\allowbreak{}by & INTEGER & NOT NULL & FK -\textgreater{}
+STAFF \\ \hline
+room\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} ROOM; NULL
+when the incident did not happen in a room (R17) \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{INCIDENT\_\allowbreak{}MEMBER}} \\*\noalign{\hrule height\arrayrulewidth}
+incident\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+INCIDENT \\ \hline
+member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+MEMBER \\ \hline
+involvement\_\allowbreak{}role & VARCHAR(12) & NOT NULL & INJURED /
+RESPONSIBLE / WITNESS \\ \hline
+\multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
+\textbf{INCIDENT\_\allowbreak{}MACHINE}} \\*\noalign{\hrule height\arrayrulewidth}
+incident\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+INCIDENT \\ \hline
+machine\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
+MACHINE \\ \hline
+damage\_\allowbreak{}note & VARCHAR(500) & NULL & Empty when the machine
+was used but not damaged \\
+\end{longtable}
+}
+
+In MEMBER, INSTRUCTOR and STAFF the column is named person\_\allowbreak{}id; where
+they are referenced, the referencing column gets a role name
+(member\_\allowbreak{}id, instructor\_\allowbreak{}id, issued\_\allowbreak{}by, reported\_\allowbreak{}by) so the meaning is
+clear.
+
+\subsection{7.3 Other constraints}\label{other-constraints}
+
+\begin{itemize}
+\item
+  \textbf{UNIQUE:} PERSON.email, MEMBERSHIP\_\allowbreak{}TYPE.type\_\allowbreak{}name,
+  ROOM.room\_\allowbreak{}name, MACHINE\_\allowbreak{}TYPE.type\_\allowbreak{}name, MACHINE.serial\_\allowbreak{}no.
+\item
+  \textbf{CHECK (domains):} every status / role / severity column
+  accepts only the values listed in Section 3--4; capacity
+  \textgreater{} 0; price, fee, amount\_\allowbreak{}paid , hourly\_\allowbreak{}rate
+  \textgreater= 0; duration\_\allowbreak{}months, max\_\allowbreak{}weekly\_\allowbreak{}hours,
+  cert\_\allowbreak{}validity\_\allowbreak{}months \textgreater{} 0; end\_\allowbreak{}date \textgreater{}
+  start\_\allowbreak{}date; end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time; expiry\_\allowbreak{}date
+  \textgreater{} issue\_\allowbreak{}date; a RESOLVED incident has resolved\_\allowbreak{}at
+  \textgreater= occurred\_\allowbreak{}at and non-empty resolution\_\allowbreak{}notes; an OPEN
+  incident has no resolved\_\allowbreak{}at.
+\item
+  \textbf{Disjoint specialization S2:} when reservation\_\allowbreak{}type = ROOM,
+  room\_\allowbreak{}id and attendee\_\allowbreak{}count must be filled and machine\_\allowbreak{}id must be
+  empty; when reservation\_\allowbreak{}type = MACHINE, machine\_\allowbreak{}id must be filled
+  and both room\_\allowbreak{}id and attendee\_\allowbreak{}count must be empty. This guarantees
+  every reservation belongs to exactly one subclass. Written as one
+  CHECK constraint on RESERVATION: (reservation\_\allowbreak{}type =
+  \textquotesingle ROOM\textquotesingle{} AND room\_\allowbreak{}id IS NOT NULL AND
+  attendee\_\allowbreak{}count IS NOT NULL AND machine\_\allowbreak{}id IS NULL) OR
+  (reservation\_\allowbreak{}type = \textquotesingle MACHINE\textquotesingle{} AND
+  machine\_\allowbreak{}id IS NOT NULL AND room\_\allowbreak{}id IS NULL AND attendee\_\allowbreak{}count IS
+  NULL). Its ROOM branch is the NOT NULL constraint of attendee\_\allowbreak{}count
+  for room reservations (BR-17).
+\item
+  \textbf{Constraints that foreign keys cannot express:} the total
+  specialization of PERSON (every person is at least a MEMBER, an
+  INSTRUCTOR or a STAFF member), the total participation of WORKSHOP in
+  CONDUCTS (at least one LEAD, BR-12) and the rule that an incident
+  involves at least one member, room or machine (BR-13) are checked at
+  the end of the transaction that creates the row.
+\end{itemize}
+
+\subsection{7.4 How the schema supports the key
+rules}\label{how-the-schema-supports-the-key-rules}
+
+\begin{itemize}
+\item
+  \textbf{No overlapping bookings (BR-5).} Because all bookings live in
+  one RESERVATION relation, both checks (one per room, one per machine)
+  run on one table: a new row is rejected if another non-cancelled row
+  with the same room\_\allowbreak{}id (or the same machine\_\allowbreak{}id) has a time slot that
+  intersects it, i.e. new start \textless{} existing end and new end
+  \textgreater{} existing start.
+\item
+  \textbf{Certified-only machine booking (BR-7).} Before a MACHINE
+  reservation is stored, the DBMS follows MACHINE -\textgreater{}
+  MACHINE\_\allowbreak{}TYPE to read requires\_\allowbreak{}certification. If it is TRUE, it looks
+  in CERTIFICATION for a row with the same member\_\allowbreak{}id and
+  machine\_\allowbreak{}type\_\allowbreak{}id, status ACTIVE, and an issue--expiry period that
+  covers the whole reservation. No such row -\textgreater{} the
+  reservation is rejected.
+\item
+  \textbf{Valid membership (BR-3).} The same kind of check looks in
+  MEMBERSHIP for an ACTIVE row of that member whose
+  start\_\allowbreak{}date--end\_\allowbreak{}date period covers the reservation or workshop date.
+\item
+  \textbf{Analysis queries.} Keeping cancelled and completed rows
+  (BR-15), together with start\_\allowbreak{}time, end\_\allowbreak{}time, created\_\allowbreak{}at and
+  attendance\_\allowbreak{}status, lets the questions in Section 1 be answered with
+  joins and GROUP BY over RESERVATION, ROOM, MACHINE, MACHINE\_\allowbreak{}TYPE,
+  WORKSHOP and WORKSHOP\_\allowbreak{}REGISTRATION.
+\end{itemize}
+
+\section{8. AI Usage Disclosure}\label{ai-usage-disclosure}
+
+Claude Opus 5.5 and ChatGPT Sol 6.1 were used to support the preparation
+and revision of this report in the following areas. The examples below
+illustrate the types of requests involved.
+
+\begin{itemize}
+\item
+  \textbf{Paragraph editing and rewriting:} Improving the clarity,
+  organization, and academic tone of existing paragraphs while
+  preserving their intended meaning.
+\end{itemize}
+
+\begin{quote}
+Example request: ``Rewrite the explanation of MEMBERSHIP as a weak
+entity to make its dependency on MEMBER and its identification through
+start\_\allowbreak{}date clearer.''
+\end{quote}
+
+\begin{itemize}
+\item
+  \textbf{Suggestions for figure corrections:} Requesting feedback on
+  the ER diagrams, including notation, relationship cardinalities,
+  participation constraints, and consistency with the written
+  descriptions.
+\end{itemize}
+
+\begin{quote}
+Example request: ``Review the reservation specialization diagram and
+suggest corrections so that it consistently represents a total, disjoint
+specialization into ROOM\_\allowbreak{}RESERVATION and MACHINE\_\allowbreak{}RESERVATION.''
+\end{quote}
+
+\begin{itemize}
+\item
+  \textbf{Identification of significant errors and inconsistencies:}
+  Reviewing the report for potential logical errors, missing
+  constraints, and inconsistencies among the entity descriptions,
+  relationships, business rules, and relational schema.
+\end{itemize}
+
+\begin{quote}
+Example request: ``Check whether the membership and certification
+validity requirements are expressed consistently in the business rules
+and relational schema, and identify any missing conditions.''
+\end{quote}
+
+\begin{itemize}
+\item
+  \textbf{Spelling, grammar, and terminology corrections:} Identifying
+  typographical and grammatical errors and suggesting consistent wording
+  and terminology throughout the report.
+\end{itemize}
+
+\begin{quote}
+Example request: ``Proofread the relationship descriptions and business
+rules, correct grammatical errors, and standardize the use of database
+terminology.''
+\end{quote}
+
+\begin{itemize}
+\item
+  \textbf{Scope clarification:} Obtaining suggestions to define the
+  system's boundaries and distinguish database requirements from
+  functions handled by the application layer or excluded from the
+  project.
+\end{itemize}
+
+\begin{quote}
+Example request: ``Review the assumptions and project description to
+clarify the single-site scope and explain how payment processing and
+login account management are treated.''
+\end{quote}
+
+\textbf{Suggestions incorporated into the final design.} The table below
+lists the AI-generated suggestions that were evaluated for the design
+and what the team decided about each. Rejected suggestions are listed as
+well, so that it is clear which parts of the design are the team's own
+decisions.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.0467}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.3735}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.1297}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.2801}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.1700}}|}
+\hline
+\textbf{\#} & \textbf{AI suggestion} & \textbf{Tool} & \textbf{Team decision} & \textbf{Where in the report} \\ \hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+1 & Remove the Guest role, because visitor functionality is not in the
+project requirements & Claude Opus 5.5 & Accepted & Section 2 \\ \hline
+2 & Add an explicit justification for PERSON as a superclass & Claude
+Opus 5.5 & Accepted & Section 4 \\ \hline
+3 & State that every incident must be associated with at least one
+member, room or machine, and explain why R16--R18 are still drawn as
+partial & Claude Opus 5.5 & Accepted & Section 4 (note), Figure 6,
+BR-13 \\ \hline
+4 & Model instructor qualifications with a new
+INSTRUCTOR--MACHINE\_\allowbreak{}TYPE relationship & Claude Opus 5.5 &
+Rejected: replaced by assumption A11 (qualification checked by the
+manager; BR-19 limits what an instructor can certify) & Section 6.1
+(A11) \\ \hline
+5 & Define a single reservation policy for all rooms & Claude Opus 5.5 &
+Accepted & Section 6.1 (A12), BR-5 \\ \hline
+6 & Split reservations that cross Sunday midnight between two weeks in
+BR-9 & Claude Opus 5.5 & Rejected: start-week rule kept and justified &
+Section 6.2 (Weekly limit) \\ \hline
+7 & Make attendee\_\allowbreak{}count mandatory for room reservations
+with a conditional NOT NULL CHECK, because CHECK
+(attendee\_\allowbreak{}count \textgreater{} 0) accepts NULL & Claude
+Opus 5.5 & Accepted & BR-17, Sections 7.1--7.3 \\ \hline
+8 & Give the data type and nullability of every attribute in the
+relational schema & Claude Opus 5.5 & Accepted & Section 7.2 \\ \hline
+9 & {[}Suggestions used in the initial report of 11 November 2026 --- to
+be completed by the team{]} & {[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+The project team retains responsibility for the final design decisions,
+the accuracy and consistency of the report, and the submitted content.
+
+\end{document}
