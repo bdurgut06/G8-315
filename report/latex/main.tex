@@ -88,6 +88,27 @@
 \setlength{\LTpre}{4pt}
 \setlength{\LTpost}{8pt}
 \renewcommand{\arraystretch}{1.15}
+% ---- revision marks -----------------------------------------------------
+% \showchangestrue : yellow highlight = text added or changed after the
+%                    feedback, red strikethrough = text removed
+% \showchangesfalse: clean final version without marks or removed text
+\usepackage{soul}
+\newif\ifshowchanges
+\showchangestrue
+\sethlcolor{yellow}
+\setstcolor{red}
+% Symbols are registered as soul type 7 (one argument, highlighted as text):
+% type 0 would print them without highlight. The argument is the {} or the
+% character that follows, e.g. \textgreater= prints >=.
+% \arrowsym{} is "->" as one unit; inside \hl soul would swap -\textgreater{}.
+\newcommand{\arrowsym}[1]{-\textgreater}
+\soulregister{\arrowsym}{7}
+\soulregister{\textgreater}{7}
+\soulregister{\textless}{7}
+\soulregister{\textquotesingle}{7}
+\soulregister{\allowbreak}{0}
+\newcommand{\added}[1]{\ifshowchanges\hl{#1}\else#1\fi}
+\newcommand{\deleted}[1]{\ifshowchanges{\color{red}\st{#1}}\fi}
 % ------------------------------------------------------------------------
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
@@ -116,6 +137,11 @@ Project Design Report\par}
 \vspace{1cm}
 
 CENG315 -- Initial Project Design Report - 11 November 2026
+\ifshowchanges
+\par\vspace{0.5cm}
+{\small\added{Revision marks: yellow highlight = text added or changed
+after the feedback; red strikethrough = text removed.}\par}
+\fi
 \end{center}
 \vspace{0.6cm}
 
@@ -246,9 +272,9 @@ Analysis questions the database must answer, for example:
 
 \section{2. Users of the System}\label{users-of-the-system}
 
-Six kinds of users work with the MMS. Five of them are people the
+\deleted{Seven}\added{Six} kinds of users work with the MMS. Five of them are people the
 database also stores (as subclasses of PERSON); the database
-administrator is a user only and is not recorded as data.
+administrator \deleted{and guests are users}\added{is a user} only and \deleted{are}\added{is} not recorded as data.
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1764}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1971}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.3320}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.2945}}|}
@@ -263,7 +289,7 @@ Database / system administrator & --- (DBMS account) & Creates and
 maintains the schema, backups, DB user accounts and privileges & Full \\ \hline
 Makerspace manager & STAFF (staff\_\allowbreak{}role = MANAGER) & Defines
 membership types, rooms, machine types and machines; schedules workshops
-and assigns instructors (checking their qualification, A11); runs
+and assigns instructors \added{(checking their qualification, A11)}; runs
 analysis reports & Read all; write on master data and workshops \\ \hline
 Front-desk staff & STAFF (staff\_\allowbreak{}role =
 FRONT\_\allowbreak{}DESK) & Registers members, sells memberships, makes
@@ -274,26 +300,31 @@ Technician & STAFF (staff\_\allowbreak{}role = TECHNICIAN) & Changes room
 and machine status (maintenance, out of order), records and resolves
 incidents & Write on ROOM.status, MACHINE.status, INCIDENT \\ \hline
 Instructor & INSTRUCTOR & Sees own workshops and participant lists,
-marks attendance, issues certifications for the machine types of
-workshops they conducted (BR-19) & Write on CERTIFICATION and
+marks attendance, issues certifications \added{for the machine types of
+workshops they conducted (BR-19)} & Write on CERTIFICATION and
 attendance\_\allowbreak{}status of own workshops \\ \hline
 Member & MEMBER & Sees own membership and certifications, checks
 availability, creates or cancels own reservations, registers for
 workshops & Own records only (the application filters the member views
 by the logged-in member's person\_\allowbreak{}id, A7) \\
+\ifshowchanges \hline
+\deleted{Guest (visitor)} & \deleted{---} & \deleted{Browses the public
+workshop calendar and the list of rooms and machine types} &
+\deleted{Read-only public views} \\
+\fi
 \end{longtable}
 }
 
-\textbf{No Guest role.} Visitors who are not registered are not users of
+\added{\textbf{No Guest role.} Visitors who are not registered are not users of
 the system. The project requirements contain no visitor functionality,
 and a visitor would neither create nor change any data, so no Guest role
 or public views are defined. A person who wants to use the makerspace
 first registers at the front desk and becomes a member (Section 1, step
-1).
+1).}
 
 One person can play more than one role: an instructor may also be a
 member, and a staff member may also take workshops. This is why the
-PERSON specialization (S1, Section 4) is \textbf{overlapping}.
+PERSON specialization \deleted{in Section 5}\added{(S1, Section 4)} is \textbf{overlapping}.
 
 \section{3. Entity Sets and
 Attributes}\label{entity-sets-and-attributes}
@@ -364,7 +395,7 @@ RESERVATION & Superclass & A booked time slot made by a member &
 (CONFIRMED / CANCELLED / COMPLETED / NO\_\allowbreak{}SHOW),
 created\_\allowbreak{}at, purpose, duration() \\ \hline
 ROOM\_\allowbreak{}RESERVATION & Subclass of RESERVATION & A booking of a
-whole room & attendee\_\allowbreak{}count (mandatory, BR-17) \\ \hline
+whole room & attendee\_\allowbreak{}count \added{(mandatory, BR-17)} \\ \hline
 MACHINE\_\allowbreak{}RESERVATION & Subclass of RESERVATION & A booking
 of one machine & --- (identified through BOOKS\_\allowbreak{}MACHINE) \\ \hline
 WORKSHOP & Regular & A scheduled training session &
@@ -472,19 +503,19 @@ Laser Cutter Safety); general workshops cover none. \\ \hline
 R15 & REPORTS & STAFF -- INCIDENT & 1:N & STAFF partial, INCIDENT total
 & --- & Each incident is recorded by exactly one staff member. \\ \hline
 R16 & INVOLVES\_\allowbreak{}MEMBER & INCIDENT -- MEMBER & M:N & both
-partial (see the note below) & involvement\_\allowbreak{}role (INJURED /
+partial \added{(see the note below)} & involvement\_\allowbreak{}role (INJURED /
 RESPONSIBLE / WITNESS) & An incident can involve several members, each
 in a different role. \\ \hline
 R17 & OCCURRED\_\allowbreak{}IN & INCIDENT -- ROOM & N:1 & both partial
-(see the note below) & --- & The room where the incident happened, if
+\added{(see the note below)} & --- & The room where the incident happened, if
 any. \\ \hline
 R18 & INVOLVES\_\allowbreak{}MACHINE & INCIDENT -- MACHINE & M:N & both
-partial (see the note below) & damage\_\allowbreak{}note & Machines
+partial \added{(see the note below)} & damage\_\allowbreak{}note & Machines
 damaged or used during the incident. \\
 \end{longtable}
 }
 
-\textbf{Participation of INCIDENT in R16--R18.} An incident cannot exist
+\added{\textbf{Participation of INCIDENT in R16--R18.} An incident cannot exist
 without being associated with at least one member, room or machine
 (BR-13). INCIDENT's participation in each of INVOLVES\_\allowbreak{}MEMBER,
 OCCURRED\_\allowbreak{}IN and INVOLVES\_\allowbreak{}MACHINE is partial on its own, because any
@@ -496,7 +527,7 @@ double lines, so the diagrams show three partial participations, and the
 rule is enforced by a check at the end of the transaction that creates
 the incident (BR-13, Section 7.3). On the other side, MEMBER, ROOM and
 MACHINE participate partially, because most of them are never involved
-in an incident.
+in an incident.}
 
 \textbf{Specializations}
 
@@ -519,7 +550,7 @@ neither. Attribute-defined on reservation\_\allowbreak{}type. \\
 \end{longtable}
 }
 
-\textbf{Why PERSON is a superclass.} Members, instructors and staff are
+\added{\textbf{Why PERSON is a superclass.} Members, instructors and staff are
 all people, and they share the same identifying and contact data: a
 name, a unique e-mail address (BR-1), phone numbers and a date of birth.
 Storing this data once in PERSON, instead of repeating it in three
@@ -536,7 +567,7 @@ specific to each role (registration\_\allowbreak{}date for members, expertise\_\
 and hourly\_\allowbreak{}rate for instructors, staff\_\allowbreak{}role and hire\_\allowbreak{}date for staff)
 and let each relationship be attached to the right role: only a MEMBER
 makes reservations, only an INSTRUCTOR issues certifications and only a
-STAFF member reports incidents.
+STAFF member reports incidents.}
 
 \textbf{Why reservations are specialized.} Room and machine bookings
 share the same time slot, status and owner (inherited from RESERVATION),
@@ -671,10 +702,10 @@ attended by members (REGISTERS\_\allowbreak{}FOR) and held in one room.
 \textbf{Figure 6 -- Incidents}
 
 Every incident is reported by one staff member. It may involve several
-members and machines, and it may have happened in one room. It must,
+members and machines, and it may have happened in one room. \added{It must,
 however, be associated with at least one member, room or machine
 (BR-13); because none of the three is mandatory on its own, all three
-participations are drawn as partial (see the note in Section 4).
+participations are drawn as partial (see the note in Section 4).}
 
 \begin{center}
 \includegraphics[width=6.66667in]{figures/fig6_incidents.pdf}
@@ -725,27 +756,27 @@ of them is cancelled. If a membership is cancelled and bought again on
 the same day, the existing row is updated (status back to ACTIVE, new
 type and amount) instead of a new row being added. & Keeps MEMBERSHIP's
 key (member\_\allowbreak{}id, start\_\allowbreak{}date) valid. \\ \hline
-A11 & Instructors are not required to hold a CERTIFICATION. A
+\added{A11} & \added{Instructors are not required to hold a CERTIFICATION. A
 certification records which \textbf{members} may use a machine type. An
 instructor's competence to teach a machine type is checked by the
 makerspace manager when the instructor is hired and assigned to
 workshops, and is summarised in expertise\_\allowbreak{}area. An
 instructor who wants to use a machine for their own work needs the
-MEMBER role and a certification like any other member (A2). & No
+MEMBER role and a certification like any other member (A2).} & \added{No
 instructor-qualification entity. The database still limits what an
 instructor can certify: a certification can be issued only by an
 instructor who conducted a completed workshop covering that machine type
 (BR-19), and only the manager assigns instructors to workshops (Section
-2). \\ \hline
-A12 & All bookable rooms follow the same reservation policy; there is no
+2).} \\ \hline
+\added{A12} & \added{All bookable rooms follow the same reservation policy; there is no
 separate ``exclusive use'' booking. A room reservation always gives
 exclusive use of the room's space for its time slot: no other room
 reservation (BR-5) and no workshop (BR-10) can overlap it. It does not
 reserve the machines in the room (A3), so a group that also needs
 machines books them separately. A room that must never be booked, such
-as a storage room, has is\_\allowbreak{}bookable = FALSE (BR-6). & BR-5,
+as a storage room, has is\_\allowbreak{}bookable = FALSE (BR-6).} & \added{BR-5,
 BR-6, BR-9, BR-10 and BR-17 apply to every room in the same way; no
-room-specific booking attribute is needed. \\
+room-specific booking attribute is needed.} \\
 \end{longtable}
 }
 
@@ -782,8 +813,8 @@ start\_\allowbreak{}time) + trigger that runs only when a reservation is
 inserted \\ \hline
 BR-5 & No overlapping bookings: two non-cancelled reservations of the
 same room, or of the same machine, may not overlap. Slots are half-open
-{[}start, end), so 14:00--16:00 and 16:00--18:00 do not conflict. The
-rule is the same for every bookable room (A12). & Two overlap
+{[}start, end), so 14:00--16:00 and 16:00--18:00 do not conflict. \added{The
+rule is the same for every bookable room (A12).} & Two overlap
 constraints on RESERVATION, one for rooms and one for machines (Section
 7.4) \\ \hline
 BR-6 & Only a room with is\_\allowbreak{}bookable = TRUE and status
@@ -809,7 +840,7 @@ BR-9 & A member's total reserved hours in one calendar week
 max\_\allowbreak{}weekly\_\allowbreak{}hours of the membership type that
 is active at the start of the reservation. Room and machine reservations
 both count; CANCELLED reservations do not. A reservation counts toward
-the week in which it starts (justified below). & Trigger on
+the week in which it starts \added{(justified below)}. & Trigger on
 RESERVATION \\ \hline
 BR-10 & A room cannot host a workshop and a room reservation, or two
 workshops, at the same time. & Trigger on WORKSHOP and RESERVATION \\ \hline
@@ -823,8 +854,8 @@ instructors are entered together in one transaction. & Unique constraint
 on the LEAD role per workshop (at most one) + check at the end of the
 transaction (at least one) + trigger for overlapping workshops \\ \hline
 BR-13 & Every incident is reported by exactly one staff member and
-involves at least one member, room or machine. An incident with none of
-the three is rejected. & NOT NULL foreign key + check at the end of the
+involves at least one member, room or machine. \added{An incident with none of
+the three is rejected.} & NOT NULL foreign key + check at the end of the
 transaction \\ \hline
 BR-14 & When an incident with severity HIGH or CRITICAL involves a
 machine, the system automatically sets that machine's status to
@@ -845,9 +876,8 @@ changes from AVAILABLE or its is\_\allowbreak{}bookable becomes FALSE, or
 a certification is REVOKED, every future CONFIRMED reservation that no
 longer satisfies BR-6 or BR-7 is set to CANCELLED. & Trigger on MACHINE,
 ROOM and CERTIFICATION \\ \hline
-BR-17 & A room reservation's attendee\_\allowbreak{}count is mandatory,
-at least 1 and at most the capacity of the booked room. & Conditional
-NOT NULL check (Section 7.3) + check constraint
+BR-17 & A room reservation's attendee\_\allowbreak{}count is \added{mandatory,} at least 1 and at most the capacity of the booked room. & \added{Conditional
+NOT NULL check (Section 7.3) +} check constraint
 (attendee\_\allowbreak{}count \textgreater{} 0) + trigger \\ \hline
 BR-18 & While a workshop that covers a machine type is held in a room,
 the machines of that type in that room cannot be reserved. A workshop
@@ -909,7 +939,7 @@ RESERVATION and WORKSHOP \\
   reservation has no room (A3). Keeping all bookings in one RESERVATION
   table lets both checks run on one table.
 \item
-  \textbf{Weekly limit (BR-9):} a reservation that crosses midnight
+  \added{\textbf{Weekly limit (BR-9):} a reservation that crosses midnight
   between Sunday and Monday is counted entirely toward the week in which
   it starts. A reservation is one booking with one status, so it is
   accepted or rejected as a whole when it is created. BR-9 takes the
@@ -919,7 +949,7 @@ RESERVATION and WORKSHOP \\
   limits, and a booking could then be rejected because of the week in
   which it ends. The cost of this choice is small: only bookings that
   run past Sunday midnight are affected, and only their hours after
-  midnight are not counted in the following week.
+  midnight are not counted in the following week.}
 \item
   \textbf{Exactly one LEAD (BR-12):} a uniqueness rule only guarantees
   ``at most one''; ``at least one'' is checked when the transaction that
@@ -933,13 +963,13 @@ RESERVATION and WORKSHOP \\
   rows that other rows refer to, so application users are not allowed to
   delete at all.
 \item
-  \textbf{Attendee count (BR-17):} attendee\_\allowbreak{}count exists only for room
+  \added{\textbf{Attendee count (BR-17):} attendee\_\allowbreak{}count exists only for room
   reservations, but RESERVATION also stores machine reservations (Option
   8C, Section 7.1), so the column cannot be declared NOT NULL for all
   rows. It is made mandatory for ROOM rows by a CHECK constraint
   (Section 7.3). The check attendee\_\allowbreak{}count \textgreater{} 0 alone would
   not be enough, because in SQL a CHECK condition that evaluates to
-  unknown (NULL) is accepted.
+  unknown (NULL) is accepted.}
 \item
   \textbf{Workshops and machines (BR-18):} BR-10 already blocks the room
   during a workshop; BR-18 also blocks the machines a training workshop
@@ -1014,11 +1044,11 @@ overlaps) be enforced on a single table, with one condition for rooms
 and one for machines. Because the subclasses are merged into
 RESERVATION, room\_\allowbreak{}id (from BOOKS\_\allowbreak{}ROOM) and
 machine\_\allowbreak{}id (from BOOKS\_\allowbreak{}MACHINE) become
-nullable FKs on RESERVATION, and the subclass attribute
-attendee\_\allowbreak{}count becomes a nullable column. The total
+nullable FKs on RESERVATION\added{, and the subclass attribute
+attendee\_\allowbreak{}count becomes a nullable column}. The total
 participation of each subclass in its booking relationship is kept by
 the CHECK constraint in Section 7.3: a ROOM row must have
-room\_\allowbreak{}id and attendee\_\allowbreak{}count, a MACHINE row must
+room\_\allowbreak{}id \added{and attendee\_\allowbreak{}count}, a MACHINE row must
 have machine\_\allowbreak{}id. The same CHECK keeps the subclasses
 disjoint. \\
 \end{longtable}
@@ -1026,7 +1056,8 @@ disjoint. \\
 
 \subsection{7.2 Relations}\label{relations}
 
-The table below lists every attribute of every relation with its data
+\deleted{Notation: bold = primary key, italic = foreign key. Foreign
+keys are NOT NULL unless marked (null).}\added{The table below lists every attribute of every relation with its data
 type and nullability. PK = primary key, FK = foreign key, UK = unique.
 \textbf{NOT NULL} means the column never accepts NULL; \textbf{NULL}
 means the value is optional. For the few columns that are mandatory only
@@ -1034,7 +1065,7 @@ for some rows, the condition is given in the last column and enforced by
 a CHECK constraint (Section 7.3). Enumerated columns are VARCHAR with a
 CHECK on the values listed in Sections 3--4. Dates of validity periods
 are DATE (A9); points in time are TIMESTAMP (A1). Surrogate keys are
-INTEGER values generated by the DBMS.
+INTEGER values generated by the DBMS.}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.2542}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1816}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.1401}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 8\tabcolsep - 5\arrayrulewidth) * \real{0.4242}}|}
@@ -1046,196 +1077,195 @@ INTEGER values generated by the DBMS.
 \hline
 \endlastfoot
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{PERSON}} \\*\noalign{\hrule height\arrayrulewidth}
-person\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-first\_\allowbreak{}name & VARCHAR(50) & NOT NULL & \\ \hline
-last\_\allowbreak{}name & VARCHAR(50) & NOT NULL & \\ \hline
-email & VARCHAR(100) & NOT NULL & UK (BR-1) \\ \hline
-date\_\allowbreak{}of\_\allowbreak{}birth & DATE & NULL & May be unknown;
-such a member cannot be certified (BR-21) \\ \hline
+\added{\textbf{PERSON}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{person\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{first\_\allowbreak{}name} & \added{VARCHAR(50)} & \added{NOT NULL} &  \\ \hline
+\added{last\_\allowbreak{}name} & \added{VARCHAR(50)} & \added{NOT NULL} &  \\ \hline
+\added{email} & \added{VARCHAR(100)} & \added{NOT NULL} & \added{UK (BR-1)} \\ \hline
+\added{date\_\allowbreak{}of\_\allowbreak{}birth} & \added{DATE} & \added{NULL} & \added{May be unknown;
+such a member cannot be certified (BR-21)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{PERSON\_\allowbreak{}PHONE}} \\*\noalign{\hrule height\arrayrulewidth}
-person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-PERSON \\ \hline
-phone & VARCHAR(20) & NOT NULL & PK \\ \hline
+\added{\textbf{PERSON\_\allowbreak{}PHONE}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{person\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+PERSON} \\ \hline
+\added{phone} & \added{VARCHAR(20)} & \added{NOT NULL} & \added{PK} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{MEMBER}} \\*\noalign{\hrule height\arrayrulewidth}
-person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-PERSON \\ \hline
-registration\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
-emergency\_\allowbreak{}contact\_\allowbreak{}phone & VARCHAR(20) & NOT
-NULL & Required because members use hazardous machines \\ \hline
+\added{\textbf{MEMBER}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{person\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+PERSON} \\ \hline
+\added{registration\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} &  \\ \hline
+\added{emergency\_\allowbreak{}contact\_\allowbreak{}phone} & \added{VARCHAR(20)} & \added{NOT
+NULL} & \added{Required because members use hazardous machines} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{INSTRUCTOR}} \\*\noalign{\hrule height\arrayrulewidth}
-person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-PERSON \\ \hline
-expertise\_\allowbreak{}area & VARCHAR(100) & NOT NULL & \\ \hline
-hourly\_\allowbreak{}rate & NUMERIC(8,2) & NOT NULL & CHECK \textgreater=
-0 \\ \hline
+\added{\textbf{INSTRUCTOR}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{person\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+PERSON} \\ \hline
+\added{expertise\_\allowbreak{}area} & \added{VARCHAR(100)} & \added{NOT NULL} &  \\ \hline
+\added{hourly\_\allowbreak{}rate} & \added{NUMERIC(8,2)} & \added{NOT NULL} & \added{CHECK \textgreater=
+0} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{STAFF}} \\*\noalign{\hrule height\arrayrulewidth}
-person\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-PERSON \\ \hline
-staff\_\allowbreak{}role & VARCHAR(20) & NOT NULL & MANAGER /
-FRONT\_\allowbreak{}DESK / TECHNICIAN \\ \hline
-hire\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
+\added{\textbf{STAFF}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{person\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+PERSON} \\ \hline
+\added{staff\_\allowbreak{}role} & \added{VARCHAR(20)} & \added{NOT NULL} & \added{MANAGER /
+FRONT\_\allowbreak{}DESK / TECHNICIAN} \\ \hline
+\added{hire\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} &  \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{MEMBERSHIP\_\allowbreak{}TYPE}} \\*\noalign{\hrule height\arrayrulewidth}
-type\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-type\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
-duration\_\allowbreak{}months & SMALLINT & NOT NULL & CHECK
-\textgreater{} 0 \\ \hline
-price & NUMERIC(10,2) & NOT NULL & CHECK \textgreater= 0 \\ \hline
-max\_\allowbreak{}weekly\_\allowbreak{}hours & SMALLINT & NOT NULL & CHECK
-\textgreater{} 0 (BR-9) \\ \hline
-description & VARCHAR(500) & NULL & \\ \hline
+\added{\textbf{MEMBERSHIP\_\allowbreak{}TYPE}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{type\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{type\_\allowbreak{}name} & \added{VARCHAR(50)} & \added{NOT NULL} & \added{UK} \\ \hline
+\added{duration\_\allowbreak{}months} & \added{SMALLINT} & \added{NOT NULL} & \added{CHECK
+\textgreater{} 0} \\ \hline
+\added{price} & \added{NUMERIC(10,2)} & \added{NOT NULL} & \added{CHECK \textgreater= 0} \\ \hline
+\added{max\_\allowbreak{}weekly\_\allowbreak{}hours} & \added{SMALLINT} & \added{NOT NULL} & \added{CHECK
+\textgreater{} 0 (BR-9)} \\ \hline
+\added{description} & \added{VARCHAR(500)} & \added{NULL} &  \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{MEMBERSHIP}} \\*\noalign{\hrule height\arrayrulewidth}
-member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-MEMBER \\ \hline
-start\_\allowbreak{}date & DATE & NOT NULL & PK (discriminator) \\ \hline
-end\_\allowbreak{}date & DATE & NOT NULL & CHECK end\_\allowbreak{}date
-\textgreater{} start\_\allowbreak{}date (BR-2) \\ \hline
-amount\_\allowbreak{}paid & NUMERIC(10,2) & NOT NULL & CHECK
-\textgreater= 0 \\ \hline
-status & VARCHAR(10) & NOT NULL & ACTIVE / CANCELLED \\ \hline
-type\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
-MEMBERSHIP\_\allowbreak{}TYPE \\ \hline
+\added{\textbf{MEMBERSHIP}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{member\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+MEMBER} \\ \hline
+\added{start\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} & \added{PK (discriminator)} \\ \hline
+\added{end\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} & \added{CHECK end\_\allowbreak{}date
+\textgreater{} start\_\allowbreak{}date (BR-2)} \\ \hline
+\added{amount\_\allowbreak{}paid} & \added{NUMERIC(10,2)} & \added{NOT NULL} & \added{CHECK
+\textgreater= 0} \\ \hline
+\added{status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{ACTIVE / CANCELLED} \\ \hline
+\added{type\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{}
+MEMBERSHIP\_\allowbreak{}TYPE} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{ROOM}} \\*\noalign{\hrule height\arrayrulewidth}
-room\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-room\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
-floor & SMALLINT & NOT NULL & \\ \hline
-capacity & SMALLINT & NOT NULL & CHECK \textgreater{} 0 \\ \hline
-room\_\allowbreak{}type & VARCHAR(30) & NOT NULL & \\ \hline
-is\_\allowbreak{}bookable & BOOLEAN & NOT NULL & \\ \hline
-status & VARCHAR(20) & NOT NULL & AVAILABLE /
-IN\_\allowbreak{}MAINTENANCE / CLOSED \\ \hline
+\added{\textbf{ROOM}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{room\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{room\_\allowbreak{}name} & \added{VARCHAR(50)} & \added{NOT NULL} & \added{UK} \\ \hline
+\added{floor} & \added{SMALLINT} & \added{NOT NULL} &  \\ \hline
+\added{capacity} & \added{SMALLINT} & \added{NOT NULL} & \added{CHECK \textgreater{} 0} \\ \hline
+\added{room\_\allowbreak{}type} & \added{VARCHAR(30)} & \added{NOT NULL} &  \\ \hline
+\added{is\_\allowbreak{}bookable} & \added{BOOLEAN} & \added{NOT NULL} &  \\ \hline
+\added{status} & \added{VARCHAR(20)} & \added{NOT NULL} & \added{AVAILABLE /
+IN\_\allowbreak{}MAINTENANCE / CLOSED} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{MACHINE\_\allowbreak{}TYPE}} \\*\noalign{\hrule height\arrayrulewidth}
-machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-type\_\allowbreak{}name & VARCHAR(50) & NOT NULL & UK \\ \hline
-description & VARCHAR(500) & NULL & \\ \hline
-requires\_\allowbreak{}certification & BOOLEAN & NOT NULL & \\ \hline
-cert\_\allowbreak{}validity\_\allowbreak{}months & SMALLINT & NOT NULL &
-CHECK \textgreater{} 0 (used by BR-8) \\ \hline
+\added{\textbf{MACHINE\_\allowbreak{}TYPE}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{machine\_\allowbreak{}type\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{type\_\allowbreak{}name} & \added{VARCHAR(50)} & \added{NOT NULL} & \added{UK} \\ \hline
+\added{description} & \added{VARCHAR(500)} & \added{NULL} &  \\ \hline
+\added{requires\_\allowbreak{}certification} & \added{BOOLEAN} & \added{NOT NULL} &  \\ \hline
+\added{cert\_\allowbreak{}validity\_\allowbreak{}months} & \added{SMALLINT} & \added{NOT NULL} & \added{CHECK \textgreater{} 0 (used by BR-8)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{MACHINE}} \\*\noalign{\hrule height\arrayrulewidth}
-machine\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-serial\_\allowbreak{}no & VARCHAR(50) & NOT NULL & UK \\ \hline
-brand & VARCHAR(50) & NOT NULL & \\ \hline
-model & VARCHAR(50) & NOT NULL & \\ \hline
-purchase\_\allowbreak{}date & DATE & NULL & May be unknown (e.g. donated
-machines) \\ \hline
-status & VARCHAR(20) & NOT NULL & AVAILABLE /
+\added{\textbf{MACHINE}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{machine\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{serial\_\allowbreak{}no} & \added{VARCHAR(50)} & \added{NOT NULL} & \added{UK} \\ \hline
+\added{brand} & \added{VARCHAR(50)} & \added{NOT NULL} &  \\ \hline
+\added{model} & \added{VARCHAR(50)} & \added{NOT NULL} &  \\ \hline
+\added{purchase\_\allowbreak{}date} & \added{DATE} & \added{NULL} & \added{May be unknown (e.g. donated
+machines)} \\ \hline
+\added{status} & \added{VARCHAR(20)} & \added{NOT NULL} & \added{AVAILABLE /
 IN\_\allowbreak{}MAINTENANCE / OUT\_\allowbreak{}OF\_\allowbreak{}ORDER /
-RETIRED \\ \hline
-machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & FK
--\textgreater{} MACHINE\_\allowbreak{}TYPE \\ \hline
-room\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{} ROOM \\ \hline
+RETIRED} \\ \hline
+\added{machine\_\allowbreak{}type\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK
+\arrowsym{} MACHINE\_\allowbreak{}TYPE} \\ \hline
+\added{room\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{} ROOM} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{CERTIFICATION}} \\*\noalign{\hrule height\arrayrulewidth}
-cert\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-issue\_\allowbreak{}date & DATE & NOT NULL & \\ \hline
-expiry\_\allowbreak{}date & DATE & NOT NULL & Set by trigger (BR-8);
-CHECK \textgreater{} issue\_\allowbreak{}date \\ \hline
-status & VARCHAR(10) & NOT NULL & ACTIVE / REVOKED \\ \hline
-member\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
-MEMBER \\ \hline
-machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NOT NULL & FK
--\textgreater{} MACHINE\_\allowbreak{}TYPE \\ \hline
-issued\_\allowbreak{}by & INTEGER & NOT NULL & FK -\textgreater{}
+\added{\textbf{CERTIFICATION}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{cert\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{issue\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} &  \\ \hline
+\added{expiry\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} & \added{Set by trigger (BR-8);
+CHECK \textgreater{} issue\_\allowbreak{}date} \\ \hline
+\added{status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{ACTIVE / REVOKED} \\ \hline
+\added{member\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{}
+MEMBER} \\ \hline
+\added{machine\_\allowbreak{}type\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK
+\arrowsym{} MACHINE\_\allowbreak{}TYPE} \\ \hline
+\added{issued\_\allowbreak{}by} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{}
 INSTRUCTOR; CHECK issued\_\allowbreak{}by \textless\textgreater{}
-member\_\allowbreak{}id (BR-20) \\ \hline
+member\_\allowbreak{}id (BR-20)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{RESERVATION}} \\*\noalign{\hrule height\arrayrulewidth}
-reservation\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-reservation\_\allowbreak{}type & VARCHAR(10) & NOT NULL & ROOM /
-MACHINE \\ \hline
-start\_\allowbreak{}time & TIMESTAMP & NOT NULL & \\ \hline
-end\_\allowbreak{}time & TIMESTAMP & NOT NULL & CHECK
-end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time (BR-4) \\ \hline
-status & VARCHAR(10) & NOT NULL & CONFIRMED / CANCELLED / COMPLETED /
-NO\_\allowbreak{}SHOW \\ \hline
-created\_\allowbreak{}at & TIMESTAMP & NOT NULL & DEFAULT
-CURRENT\_\allowbreak{}TIMESTAMP \\ \hline
-purpose & VARCHAR(200) & NULL & \\ \hline
-member\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{}
-MEMBER \\ \hline
-room\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} ROOM; NOT
+\added{\textbf{RESERVATION}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{reservation\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{reservation\_\allowbreak{}type} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{ROOM /
+MACHINE} \\ \hline
+\added{start\_\allowbreak{}time} & \added{TIMESTAMP} & \added{NOT NULL} &  \\ \hline
+\added{end\_\allowbreak{}time} & \added{TIMESTAMP} & \added{NOT NULL} & \added{CHECK
+end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time (BR-4)} \\ \hline
+\added{status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{CONFIRMED / CANCELLED / COMPLETED /
+NO\_\allowbreak{}SHOW} \\ \hline
+\added{created\_\allowbreak{}at} & \added{TIMESTAMP} & \added{NOT NULL} & \added{DEFAULT
+CURRENT\_\allowbreak{}TIMESTAMP} \\ \hline
+\added{purpose} & \added{VARCHAR(200)} & \added{NULL} &  \\ \hline
+\added{member\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{}
+MEMBER} \\ \hline
+\added{room\_\allowbreak{}id} & \added{INTEGER} & \added{NULL} & \added{FK \arrowsym{} ROOM; NOT
 NULL when reservation\_\allowbreak{}type = ROOM, NULL when MACHINE
-(CHECK, Section 7.3) \\ \hline
-attendee\_\allowbreak{}count & SMALLINT & NULL & NOT NULL when
+(CHECK, Section 7.3)} \\ \hline
+\added{attendee\_\allowbreak{}count} & \added{SMALLINT} & \added{NULL} & \added{NOT NULL when
 reservation\_\allowbreak{}type = ROOM, NULL when MACHINE (CHECK, Section
-7.3); CHECK \textgreater{} 0; \textless= room capacity (BR-17) \\ \hline
-machine\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} MACHINE;
+7.3); CHECK \textgreater{} 0; \textless= room capacity (BR-17)} \\ \hline
+\added{machine\_\allowbreak{}id} & \added{INTEGER} & \added{NULL} & \added{FK \arrowsym{} MACHINE;
 NOT NULL when reservation\_\allowbreak{}type = MACHINE, NULL when ROOM
-(CHECK, Section 7.3) \\ \hline
+(CHECK, Section 7.3)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{WORKSHOP}} \\*\noalign{\hrule height\arrayrulewidth}
-workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-title & VARCHAR(100) & NOT NULL & \\ \hline
-description & VARCHAR(1000) & NULL & \\ \hline
-start\_\allowbreak{}time & TIMESTAMP & NOT NULL & \\ \hline
-end\_\allowbreak{}time & TIMESTAMP & NOT NULL & CHECK
-end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time \\ \hline
-capacity & SMALLINT & NOT NULL & CHECK \textgreater{} 0; \textless= room
-capacity (BR-11) \\ \hline
-fee & NUMERIC(10,2) & NOT NULL & CHECK \textgreater= 0 (0 for a free
-workshop) \\ \hline
-status & VARCHAR(10) & NOT NULL & SCHEDULED / CANCELLED / COMPLETED \\ \hline
-room\_\allowbreak{}id & INTEGER & NOT NULL & FK -\textgreater{} ROOM \\ \hline
-machine\_\allowbreak{}type\_\allowbreak{}id & INTEGER & NULL & FK
--\textgreater{} MACHINE\_\allowbreak{}TYPE; NULL for a general workshop
-(R14) \\ \hline
+\added{\textbf{WORKSHOP}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{workshop\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{title} & \added{VARCHAR(100)} & \added{NOT NULL} &  \\ \hline
+\added{description} & \added{VARCHAR(1000)} & \added{NULL} &  \\ \hline
+\added{start\_\allowbreak{}time} & \added{TIMESTAMP} & \added{NOT NULL} &  \\ \hline
+\added{end\_\allowbreak{}time} & \added{TIMESTAMP} & \added{NOT NULL} & \added{CHECK
+end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time} \\ \hline
+\added{capacity} & \added{SMALLINT} & \added{NOT NULL} & \added{CHECK \textgreater{} 0; \textless= room
+capacity (BR-11)} \\ \hline
+\added{fee} & \added{NUMERIC(10,2)} & \added{NOT NULL} & \added{CHECK \textgreater= 0 (0 for a free
+workshop)} \\ \hline
+\added{status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{SCHEDULED / CANCELLED / COMPLETED} \\ \hline
+\added{room\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{} ROOM} \\ \hline
+\added{machine\_\allowbreak{}type\_\allowbreak{}id} & \added{INTEGER} & \added{NULL} & \added{FK
+\arrowsym{} MACHINE\_\allowbreak{}TYPE; NULL for a general workshop
+(R14)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{WORKSHOP\_\allowbreak{}INSTRUCTOR}} \\*\noalign{\hrule height\arrayrulewidth}
-workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-WORKSHOP \\ \hline
-instructor\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-INSTRUCTOR \\ \hline
-role & VARCHAR(10) & NOT NULL & LEAD / ASSISTANT \\ \hline
+\added{\textbf{WORKSHOP\_\allowbreak{}INSTRUCTOR}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{workshop\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+WORKSHOP} \\ \hline
+\added{instructor\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+INSTRUCTOR} \\ \hline
+\added{role} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{LEAD / ASSISTANT} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{WORKSHOP\_\allowbreak{}REGISTRATION}} \\*\noalign{\hrule height\arrayrulewidth}
-workshop\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-WORKSHOP \\ \hline
-member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-MEMBER \\ \hline
-registration\_\allowbreak{}date & DATE & NOT NULL & DEFAULT
-CURRENT\_\allowbreak{}DATE \\ \hline
-attendance\_\allowbreak{}status & VARCHAR(10) & NOT NULL & REGISTERED /
-ATTENDED / NO\_\allowbreak{}SHOW / CANCELLED; DEFAULT REGISTERED \\ \hline
+\added{\textbf{WORKSHOP\_\allowbreak{}REGISTRATION}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{workshop\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+WORKSHOP} \\ \hline
+\added{member\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+MEMBER} \\ \hline
+\added{registration\_\allowbreak{}date} & \added{DATE} & \added{NOT NULL} & \added{DEFAULT
+CURRENT\_\allowbreak{}DATE} \\ \hline
+\added{attendance\_\allowbreak{}status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{REGISTERED /
+ATTENDED / NO\_\allowbreak{}SHOW / CANCELLED; DEFAULT REGISTERED} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{INCIDENT}} \\*\noalign{\hrule height\arrayrulewidth}
-incident\_\allowbreak{}id & INTEGER & NOT NULL & PK \\ \hline
-occurred\_\allowbreak{}at & TIMESTAMP & NOT NULL & \\ \hline
-description & VARCHAR(1000) & NOT NULL & \\ \hline
-severity & VARCHAR(10) & NOT NULL & LOW / MEDIUM / HIGH / CRITICAL \\ \hline
-status & VARCHAR(10) & NOT NULL & OPEN / RESOLVED \\ \hline
-resolution\_\allowbreak{}notes & VARCHAR(1000) & NULL & NOT NULL and
-non-empty when status = RESOLVED (Section 7.3) \\ \hline
-resolved\_\allowbreak{}at & TIMESTAMP & NULL & NOT NULL when RESOLVED,
-NULL when OPEN; \textgreater= occurred\_\allowbreak{}at (Section 7.3) \\ \hline
-reported\_\allowbreak{}by & INTEGER & NOT NULL & FK -\textgreater{}
-STAFF \\ \hline
-room\_\allowbreak{}id & INTEGER & NULL & FK -\textgreater{} ROOM; NULL
-when the incident did not happen in a room (R17) \\ \hline
+\added{\textbf{INCIDENT}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{incident\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK} \\ \hline
+\added{occurred\_\allowbreak{}at} & \added{TIMESTAMP} & \added{NOT NULL} &  \\ \hline
+\added{description} & \added{VARCHAR(1000)} & \added{NOT NULL} &  \\ \hline
+\added{severity} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{LOW / MEDIUM / HIGH / CRITICAL} \\ \hline
+\added{status} & \added{VARCHAR(10)} & \added{NOT NULL} & \added{OPEN / RESOLVED} \\ \hline
+\added{resolution\_\allowbreak{}notes} & \added{VARCHAR(1000)} & \added{NULL} & \added{NOT NULL and
+non-empty when status = RESOLVED (Section 7.3)} \\ \hline
+\added{resolved\_\allowbreak{}at} & \added{TIMESTAMP} & \added{NULL} & \added{NOT NULL when RESOLVED,
+NULL when OPEN; \textgreater= occurred\_\allowbreak{}at (Section 7.3)} \\ \hline
+\added{reported\_\allowbreak{}by} & \added{INTEGER} & \added{NOT NULL} & \added{FK \arrowsym{}
+STAFF} \\ \hline
+\added{room\_\allowbreak{}id} & \added{INTEGER} & \added{NULL} & \added{FK \arrowsym{} ROOM; NULL
+when the incident did not happen in a room (R17)} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{INCIDENT\_\allowbreak{}MEMBER}} \\*\noalign{\hrule height\arrayrulewidth}
-incident\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-INCIDENT \\ \hline
-member\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-MEMBER \\ \hline
-involvement\_\allowbreak{}role & VARCHAR(12) & NOT NULL & INJURED /
-RESPONSIBLE / WITNESS \\ \hline
+\added{\textbf{INCIDENT\_\allowbreak{}MEMBER}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{incident\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+INCIDENT} \\ \hline
+\added{member\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+MEMBER} \\ \hline
+\added{involvement\_\allowbreak{}role} & \added{VARCHAR(12)} & \added{NOT NULL} & \added{INJURED /
+RESPONSIBLE / WITNESS} \\ \hline
 \multicolumn{4}{|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\cellcolor{grouprow}%
-\textbf{INCIDENT\_\allowbreak{}MACHINE}} \\*\noalign{\hrule height\arrayrulewidth}
-incident\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-INCIDENT \\ \hline
-machine\_\allowbreak{}id & INTEGER & NOT NULL & PK; FK -\textgreater{}
-MACHINE \\ \hline
-damage\_\allowbreak{}note & VARCHAR(500) & NULL & Empty when the machine
-was used but not damaged \\
+\added{\textbf{INCIDENT\_\allowbreak{}MACHINE}}} \\*\noalign{\hrule height\arrayrulewidth}
+\added{incident\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+INCIDENT} \\ \hline
+\added{machine\_\allowbreak{}id} & \added{INTEGER} & \added{NOT NULL} & \added{PK; FK \arrowsym{}
+MACHINE} \\ \hline
+\added{damage\_\allowbreak{}note} & \added{VARCHAR(500)} & \added{NULL} & \added{Empty when the machine
+was used but not damaged} \\
 \end{longtable}
 }
 
@@ -1253,26 +1283,26 @@ clear.
 \item
   \textbf{CHECK (domains):} every status / role / severity column
   accepts only the values listed in Section 3--4; capacity
-  \textgreater{} 0; price, fee, amount\_\allowbreak{}paid , hourly\_\allowbreak{}rate
-  \textgreater= 0; duration\_\allowbreak{}months, max\_\allowbreak{}weekly\_\allowbreak{}hours,
-  cert\_\allowbreak{}validity\_\allowbreak{}months \textgreater{} 0; end\_\allowbreak{}date \textgreater{}
+  \textgreater{} 0; price, fee, amount\_\allowbreak{}paid \added{, hourly\_\allowbreak{}rate}
+  \textgreater= 0; \added{duration\_\allowbreak{}months, max\_\allowbreak{}weekly\_\allowbreak{}hours,
+  cert\_\allowbreak{}validity\_\allowbreak{}months \textgreater{} 0;} end\_\allowbreak{}date \textgreater{}
   start\_\allowbreak{}date; end\_\allowbreak{}time \textgreater{} start\_\allowbreak{}time; expiry\_\allowbreak{}date
   \textgreater{} issue\_\allowbreak{}date; a RESOLVED incident has resolved\_\allowbreak{}at
   \textgreater= occurred\_\allowbreak{}at and non-empty resolution\_\allowbreak{}notes; an OPEN
   incident has no resolved\_\allowbreak{}at.
 \item
   \textbf{Disjoint specialization S2:} when reservation\_\allowbreak{}type = ROOM,
-  room\_\allowbreak{}id and attendee\_\allowbreak{}count must be filled and machine\_\allowbreak{}id must be
+  room\_\allowbreak{}id \added{and attendee\_\allowbreak{}count} must be filled and machine\_\allowbreak{}id must be
   empty; when reservation\_\allowbreak{}type = MACHINE, machine\_\allowbreak{}id must be filled
   and both room\_\allowbreak{}id and attendee\_\allowbreak{}count must be empty. This guarantees
-  every reservation belongs to exactly one subclass. Written as one
+  every reservation belongs to exactly one subclass. \added{Written as one
   CHECK constraint on RESERVATION: (reservation\_\allowbreak{}type =
   \textquotesingle ROOM\textquotesingle{} AND room\_\allowbreak{}id IS NOT NULL AND
   attendee\_\allowbreak{}count IS NOT NULL AND machine\_\allowbreak{}id IS NULL) OR
   (reservation\_\allowbreak{}type = \textquotesingle MACHINE\textquotesingle{} AND
   machine\_\allowbreak{}id IS NOT NULL AND room\_\allowbreak{}id IS NULL AND attendee\_\allowbreak{}count IS
   NULL). Its ROOM branch is the NOT NULL constraint of attendee\_\allowbreak{}count
-  for room reservations (BR-17).
+  for room reservations (BR-17).}
 \item
   \textbf{Constraints that foreign keys cannot express:} the total
   specialization of PERSON (every person is at least a MEMBER, an
@@ -1387,11 +1417,11 @@ clarify the single-site scope and explain how payment processing and
 login account management are treated.''
 \end{quote}
 
-\textbf{Suggestions incorporated into the final design.} The table below
+\added{\textbf{Suggestions incorporated into the final design.} The table below
 lists the AI-generated suggestions that were evaluated for the design
 and what the team decided about each. Rejected suggestions are listed as
 well, so that it is clear which parts of the design are the team's own
-decisions.
+decisions.}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.0467}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.3735}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.1297}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.2801}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 10\tabcolsep - 6\arrayrulewidth) * \real{0.1700}}|}
@@ -1402,32 +1432,29 @@ decisions.
 \endfoot
 \hline
 \endlastfoot
-1 & Remove the Guest role, because visitor functionality is not in the
-project requirements & Claude Opus 5.5 & Accepted & Section 2 \\ \hline
-2 & Add an explicit justification for PERSON as a superclass & Claude
-Opus 5.5 & Accepted & Section 4 \\ \hline
-3 & State that every incident must be associated with at least one
+\added{1} & \added{Remove the Guest role, because visitor functionality is not in the
+project requirements} & \added{Claude Opus 5.5} & \added{Accepted} & \added{Section 2} \\ \hline
+\added{2} & \added{Add an explicit justification for PERSON as a superclass} & \added{Claude
+Opus 5.5} & \added{Accepted} & \added{Section 4} \\ \hline
+\added{3} & \added{State that every incident must be associated with at least one
 member, room or machine, and explain why R16--R18 are still drawn as
-partial & Claude Opus 5.5 & Accepted & Section 4 (note), Figure 6,
-BR-13 \\ \hline
-4 & Model instructor qualifications with a new
-INSTRUCTOR--MACHINE\_\allowbreak{}TYPE relationship & Claude Opus 5.5 &
-Rejected: replaced by assumption A11 (qualification checked by the
-manager; BR-19 limits what an instructor can certify) & Section 6.1
-(A11) \\ \hline
-5 & Define a single reservation policy for all rooms & Claude Opus 5.5 &
-Accepted & Section 6.1 (A12), BR-5 \\ \hline
-6 & Split reservations that cross Sunday midnight between two weeks in
-BR-9 & Claude Opus 5.5 & Rejected: start-week rule kept and justified &
-Section 6.2 (Weekly limit) \\ \hline
-7 & Make attendee\_\allowbreak{}count mandatory for room reservations
+partial} & \added{Claude Opus 5.5} & \added{Accepted} & \added{Section 4 (note), Figure 6,
+BR-13} \\ \hline
+\added{4} & \added{Model instructor qualifications with a new
+INSTRUCTOR--MACHINE\_\allowbreak{}TYPE relationship} & \added{Claude Opus 5.5} & \added{Rejected: replaced by assumption A11 (qualification checked by the
+manager; BR-19 limits what an instructor can certify)} & \added{Section 6.1
+(A11)} \\ \hline
+\added{5} & \added{Define a single reservation policy for all rooms} & \added{Claude Opus 5.5} & \added{Accepted} & \added{Section 6.1 (A12), BR-5} \\ \hline
+\added{6} & \added{Split reservations that cross Sunday midnight between two weeks in
+BR-9} & \added{Claude Opus 5.5} & \added{Rejected: start-week rule kept and justified} & \added{Section 6.2 (Weekly limit)} \\ \hline
+\added{7} & \added{Make attendee\_\allowbreak{}count mandatory for room reservations
 with a conditional NOT NULL CHECK, because CHECK
-(attendee\_\allowbreak{}count \textgreater{} 0) accepts NULL & Claude
-Opus 5.5 & Accepted & BR-17, Sections 7.1--7.3 \\ \hline
-8 & Give the data type and nullability of every attribute in the
-relational schema & Claude Opus 5.5 & Accepted & Section 7.2 \\ \hline
-9 & {[}Suggestions used in the initial report of 11 November 2026 --- to
-be completed by the team{]} & {[} {]} & {[} {]} & {[} {]} \\
+(attendee\_\allowbreak{}count \textgreater{} 0) accepts NULL} & \added{Claude
+Opus 5.5} & \added{Accepted} & \added{BR-17, Sections 7.1--7.3} \\ \hline
+\added{8} & \added{Give the data type and nullability of every attribute in the
+relational schema} & \added{Claude Opus 5.5} & \added{Accepted} & \added{Section 7.2} \\ \hline
+\added{9} & \added{{[}Suggestions used in the initial report of 11 November 2026 --- to
+be completed by the team{]}} & \added{{[} {]}} & \added{{[} {]}} & \added{{[} {]}} \\
 \end{longtable}
 }
 
