@@ -25,7 +25,10 @@
 #   ORACLE_PASSWORD, ORACLE_APP_USER_PASSWORD, ORACLE_INIT_DIR
 #
 # SQL/shell files in ORACLE_INIT_DIR (default: db/init) run once, in
-# alphabetical order, when the database is first created.
+# alphabetical order, when the database is first created. They run as SYS in
+# the root container, so start each .sql file with:
+#   ALTER SESSION SET CONTAINER = FREEPDB1;
+#   ALTER SESSION SET CURRENT_SCHEMA = G8;
 
 set -euo pipefail
 
@@ -251,7 +254,7 @@ main() {
         logs)      cmd_logs "$@" ;;
         sqlplus)   cmd_sqlplus "$@" ;;
         uninstall) cmd_uninstall "$@" ;;
-        -h|--help|help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//' ;;
+        -h|--help|help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//' ;;
         *) die "unknown command '$cmd'. See: $0 help" ;;
     esac
 }
