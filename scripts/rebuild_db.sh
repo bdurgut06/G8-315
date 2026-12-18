@@ -6,17 +6,22 @@
 #
 # Usage: scripts/rebuild_db.sh [command] [-y]
 #
-#   rebuild    drop all tables, create them again, insert the sample data (default)
+#   rebuild    drop all tables, create them again, insert the sample data and
+#              create the business-rule triggers (default)
 #   create     create the tables (the schema must be empty)
 #   populate   insert the sample data (the tables must exist and be empty)
+#   triggers   create the business-rule triggers (after populate)
 #   drop       drop all tables and their data
 #   counts     show the number of rows in each table
+#   show       show the contents of every table
+#   queries    run the analysis queries
+#   test       run the constraint and trigger tests (changes no data)
 #
 #   -y, --yes  do not ask before deleting data (needed when not run from a terminal)
 #
 # The SQL lives in db/: rebuild.sql runs drop_tables.sql, create_tables.sql,
-# populate.sql and row_counts.sql in that order, and can also be run by hand
-# from SQL*Plus, SQLcl or SQL Developer.
+# populate.sql, triggers.sql and row_counts.sql in that order, and can also be
+# run by hand from SQL*Plus, SQLcl or SQL Developer.
 
 set -euo pipefail
 
@@ -28,14 +33,14 @@ REMOTE_DIR="/tmp/g8-db"          # where the SQL files are copied in the contain
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die()  { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
-usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- options ---
 cmd=rebuild
 assume_yes=false
 for arg in "$@"; do
     case "$arg" in
-        rebuild|create|populate|drop|counts) cmd="$arg" ;;
+        rebuild|create|populate|triggers|drop|counts|show|queries|test) cmd="$arg" ;;
         -y|--yes) assume_yes=true ;;
         -h|--help|help) usage; exit 0 ;;
         *) die "unknown argument '$arg'. See: $0 help" ;;
@@ -48,6 +53,10 @@ case "$cmd" in
     populate) sql_file=populate.sql ;;
     drop)     sql_file=drop_tables.sql ;;
     counts)   sql_file=row_counts.sql ;;
+    triggers) sql_file=triggers.sql ;;
+    show)     sql_file=show_tables.sql ;;
+    queries)  sql_file=queries.sql ;;
+    test)     sql_file=run_tests.sql ;;
 esac
 [[ -f "$DB_DIR/$sql_file" ]] || die "missing $DB_DIR/$sql_file"
 
