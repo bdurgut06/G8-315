@@ -1,7 +1,8 @@
 -- =============================================================================
 -- CENG315 G8 - Makerspace Management System
 -- Rebuilds the whole schema from scratch: drops every table, creates the
--- tables again and inserts the sample data. Use it whenever the tables or
+-- tables again, inserts the sample data and creates the business-rule
+-- triggers. Use it whenever the tables or
 -- their data get into a bad state.
 --
 -- Run as the application user (G8) on FREEPDB1, from any SQL*Plus-compatible
@@ -20,17 +21,19 @@ SET FEEDBACK OFF
 SET VERIFY OFF
 
 PROMPT
-PROMPT == 1/3  Dropping the tables (db/drop_tables.sql)
+PROMPT == 1/4  Dropping the tables (db/drop_tables.sql)
 @@drop_tables.sql
 
-PROMPT == 2/3  Creating the tables (db/create_tables.sql)
+PROMPT == 2/4  Creating the tables (db/create_tables.sql)
 @@create_tables.sql
 
-PROMPT == 3/3  Inserting the sample data (db/populate.sql)
+PROMPT == 3/4  Inserting the sample data (db/populate.sql)
 @@populate.sql
 
--- Triggers, views and other objects go here when they exist: after the data,
--- because the sample data contains past rows that BR-4 / BR-22 would reject.
+-- The business-rule triggers come after the data, because the sample data
+-- contains past rows that BR-4 / BR-22 / BR-24 would reject today.
+PROMPT == 4/4  Creating the business-rule triggers (db/triggers.sql)
+@@triggers.sql
 
 PROMPT
 PROMPT == Done. Rows per table:
