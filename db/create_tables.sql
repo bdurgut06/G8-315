@@ -22,11 +22,18 @@
 --    midnight; otherwise period comparisons (BR-2, BR-3, BR-7, BR-8) and the
 --    MEMBERSHIP key (member_id, start_date) would be wrong.
 --  * Oracle stores '' as NULL, so NOT NULL also rules out empty strings.
---  * Rules that need other rows, other tables or the current time (BR-2
---    overlap, BR-3, BR-4 "not in the past", BR-5 overlap, BR-6..BR-14,
---    BR-16..BR-19, BR-21..BR-24) and the "checked at the end of the
---    transaction" rules of Section 7.3 cannot be CHECK constraints in Oracle;
---    they are implemented with triggers in a separate script.
+--  * The three "checked at the end of the transaction" rules of Section 7.3
+--    (S1 total, BR-12 at least one LEAD, BR-13 at least one member, room or
+--    machine) are CHECK constraints declared DEFERRABLE INITIALLY DEFERRED
+--    on a counter column of the parent row (PERSON.role_count,
+--    WORKSHOP.lead_count, INCIDENT.involvement_count). The counters are kept
+--    by the triggers at the end of this file, which must exist before any
+--    data is inserted, and cannot be changed directly.
+--  * The other rules that need other rows, other tables or the current time
+--    (BR-2 overlap, BR-3, BR-4 "not in the past", BR-5 overlap, BR-6..BR-11,
+--    BR-12 overlap, BR-14, BR-16..BR-19, BR-21..BR-24) cannot be CHECK
+--    constraints in Oracle; they are implemented with triggers in a separate
+--    script.
 -- =============================================================================
 
 -- VARCHAR2(n) counts characters, not bytes (names such as "Gökkaya", "Ulaş").
@@ -42,9 +49,13 @@ CREATE TABLE person (
     last_name         VARCHAR2(50)  NOT NULL,
     email             VARCHAR2(100) NOT NULL,
     date_of_birth     DATE,                          -- may be unknown (BR-21)
+    role_count        SMALLINT      DEFAULT 0 NOT NULL,  -- rows in MEMBER/INSTRUCTOR/STAFF, set by triggers
     CONSTRAINT pk_person PRIMARY KEY (person_id),
     CONSTRAINT uk_person_email UNIQUE (email),       -- BR-1
-    CONSTRAINT ck_person_dob_day CHECK (date_of_birth = TRUNC(date_of_birth))
+    CONSTRAINT ck_person_dob_day CHECK (date_of_birth = TRUNC(date_of_birth)),
+    -- S1 total: every person has at least one role, checked at COMMIT
+    CONSTRAINT ck_person_role_count CHECK (role_count >= 1)
+        DEFERRABLE INITIALLY DEFERRED
 );
 
 -- Multivalued attribute PERSON.{phone} (mapping step 6)
@@ -256,6 +267,7 @@ CREATE TABLE workshop (
     status            VARCHAR2(10)   NOT NULL,
     room_id           INTEGER        NOT NULL,       -- HELD_IN (R11)
     machine_type_id   INTEGER,                       -- COVERS (R14); NULL = general workshop
+    lead_count        SMALLINT       DEFAULT 0 NOT NULL,  -- LEAD rows in WORKSHOP_INSTRUCTOR, set by triggers
     CONSTRAINT pk_workshop PRIMARY KEY (workshop_id),
     CONSTRAINT fk_workshop_room FOREIGN KEY (room_id)
         REFERENCES room (room_id),
@@ -264,7 +276,10 @@ CREATE TABLE workshop (
     CONSTRAINT ck_workshop_period CHECK (end_time > start_time),
     CONSTRAINT ck_workshop_capacity CHECK (capacity > 0),
     CONSTRAINT ck_workshop_fee CHECK (fee >= 0),
-    CONSTRAINT ck_workshop_status CHECK (status IN ('SCHEDULED', 'CANCELLED', 'COMPLETED'))
+    CONSTRAINT ck_workshop_status CHECK (status IN ('SCHEDULED', 'CANCELLED', 'COMPLETED')),
+    -- BR-12 / total participation in CONDUCTS: exactly one LEAD, checked at COMMIT
+    CONSTRAINT ck_workshop_lead_count CHECK (lead_count = 1)
+        DEFERRABLE INITIALLY DEFERRED
 );
 
 -- CONDUCTS (R12, M:N)
@@ -318,6 +333,7 @@ CREATE TABLE incident (
     resolved_at         TIMESTAMP,
     reported_by         INTEGER        NOT NULL,     -- REPORTS (R15), BR-13
     room_id             INTEGER,                     -- OCCURRED_IN (R17)
+    involvement_count   SMALLINT       DEFAULT 0 NOT NULL,  -- rows in INCIDENT_MEMBER + INCIDENT_MACHINE, set by triggers
     CONSTRAINT pk_incident PRIMARY KEY (incident_id),
     CONSTRAINT fk_incident_staff FOREIGN KEY (reported_by)
         REFERENCES staff (person_id),
@@ -334,7 +350,10 @@ CREATE TABLE incident (
             AND resolved_at IS NOT NULL
             AND resolved_at >= occurred_at
             AND TRIM(resolution_notes) IS NOT NULL)
-    )
+    ),
+    -- BR-13: at least one member, room or machine, checked at COMMIT
+    CONSTRAINT ck_incident_involvement CHECK (room_id IS NOT NULL OR involvement_count > 0)
+        DEFERRABLE INITIALLY DEFERRED
 );
 
 -- INVOLVES_MEMBER (R16, M:N)
@@ -362,3 +381,199 @@ CREATE TABLE incident_machine (
     CONSTRAINT fk_incident_machine_machine FOREIGN KEY (machine_id)
         REFERENCES machine (machine_id)
 );
+
+-- -----------------------------------------------------------------------------
+-- Counter columns of the end-of-transaction rules (Section 7.3)
+--
+-- PERSON.role_count, WORKSHOP.lead_count and INCIDENT.involvement_count hold
+-- the number of related child rows. Row-level triggers on the child tables
+-- keep them up to date on INSERT, DELETE and on UPDATEs that move a row to
+-- another parent or change a role between LEAD and ASSISTANT. The deferred
+-- CHECK constraints above test the counters at COMMIT, so a parent row and
+-- its children can be inserted by separate statements of one transaction.
+--
+-- The counters cannot be set by hand: a new parent row always starts at 0,
+-- and an UPDATE that changes a counter outside these triggers is rejected.
+-- The package records whether the current change comes from a counter
+-- trigger.
+-- -----------------------------------------------------------------------------
+
+CREATE OR REPLACE PACKAGE g8_counters AS
+    PROCEDURE add_role(p_person_id IN INTEGER, p_delta IN PLS_INTEGER);
+    PROCEDURE add_lead(p_workshop_id IN INTEGER, p_delta IN PLS_INTEGER);
+    PROCEDURE add_involvement(p_incident_id IN INTEGER, p_delta IN PLS_INTEGER);
+    FUNCTION in_counter_update RETURN BOOLEAN;
+END g8_counters;
+/
+
+CREATE OR REPLACE PACKAGE BODY g8_counters AS
+    g_depth PLS_INTEGER := 0;   -- > 0 while a counter trigger updates a parent row
+
+    PROCEDURE add_role(p_person_id IN INTEGER, p_delta IN PLS_INTEGER) IS
+    BEGIN
+        g_depth := g_depth + 1;
+        UPDATE person SET role_count = role_count + p_delta
+         WHERE person_id = p_person_id;
+        g_depth := g_depth - 1;
+    EXCEPTION
+        WHEN OTHERS THEN
+            g_depth := g_depth - 1;
+            RAISE;
+    END add_role;
+
+    PROCEDURE add_lead(p_workshop_id IN INTEGER, p_delta IN PLS_INTEGER) IS
+    BEGIN
+        g_depth := g_depth + 1;
+        UPDATE workshop SET lead_count = lead_count + p_delta
+         WHERE workshop_id = p_workshop_id;
+        g_depth := g_depth - 1;
+    EXCEPTION
+        WHEN OTHERS THEN
+            g_depth := g_depth - 1;
+            RAISE;
+    END add_lead;
+
+    PROCEDURE add_involvement(p_incident_id IN INTEGER, p_delta IN PLS_INTEGER) IS
+    BEGIN
+        g_depth := g_depth + 1;
+        UPDATE incident SET involvement_count = involvement_count + p_delta
+         WHERE incident_id = p_incident_id;
+        g_depth := g_depth - 1;
+    EXCEPTION
+        WHEN OTHERS THEN
+            g_depth := g_depth - 1;
+            RAISE;
+    END add_involvement;
+
+    FUNCTION in_counter_update RETURN BOOLEAN IS
+    BEGIN
+        RETURN g_depth > 0;
+    END in_counter_update;
+END g8_counters;
+/
+
+-- Guards on the parent tables: new rows start at 0, direct changes are rejected.
+
+CREATE OR REPLACE TRIGGER trg_person_role_count_guard
+BEFORE INSERT OR UPDATE OF role_count ON person
+FOR EACH ROW
+BEGIN
+    IF INSERTING THEN
+        :NEW.role_count := 0;
+    ELSIF :NEW.role_count <> :OLD.role_count AND NOT g8_counters.in_counter_update THEN
+        RAISE_APPLICATION_ERROR(-20001,
+            'PERSON.role_count is maintained by triggers and cannot be changed directly');
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_workshop_lead_count_guard
+BEFORE INSERT OR UPDATE OF lead_count ON workshop
+FOR EACH ROW
+BEGIN
+    IF INSERTING THEN
+        :NEW.lead_count := 0;
+    ELSIF :NEW.lead_count <> :OLD.lead_count AND NOT g8_counters.in_counter_update THEN
+        RAISE_APPLICATION_ERROR(-20002,
+            'WORKSHOP.lead_count is maintained by triggers and cannot be changed directly');
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_incident_involvement_guard
+BEFORE INSERT OR UPDATE OF involvement_count ON incident
+FOR EACH ROW
+BEGIN
+    IF INSERTING THEN
+        :NEW.involvement_count := 0;
+    ELSIF :NEW.involvement_count <> :OLD.involvement_count AND NOT g8_counters.in_counter_update THEN
+        RAISE_APPLICATION_ERROR(-20003,
+            'INCIDENT.involvement_count is maintained by triggers and cannot be changed directly');
+    END IF;
+END;
+/
+
+-- S1 total: PERSON.role_count = rows of the person in MEMBER, INSTRUCTOR, STAFF
+
+CREATE OR REPLACE TRIGGER trg_member_role_count
+AFTER INSERT OR DELETE OR UPDATE OF person_id ON member
+FOR EACH ROW
+BEGIN
+    IF INSERTING OR UPDATING THEN
+        g8_counters.add_role(:NEW.person_id, 1);
+    END IF;
+    IF DELETING OR UPDATING THEN
+        g8_counters.add_role(:OLD.person_id, -1);
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_instructor_role_count
+AFTER INSERT OR DELETE OR UPDATE OF person_id ON instructor
+FOR EACH ROW
+BEGIN
+    IF INSERTING OR UPDATING THEN
+        g8_counters.add_role(:NEW.person_id, 1);
+    END IF;
+    IF DELETING OR UPDATING THEN
+        g8_counters.add_role(:OLD.person_id, -1);
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_staff_role_count
+AFTER INSERT OR DELETE OR UPDATE OF person_id ON staff
+FOR EACH ROW
+BEGIN
+    IF INSERTING OR UPDATING THEN
+        g8_counters.add_role(:NEW.person_id, 1);
+    END IF;
+    IF DELETING OR UPDATING THEN
+        g8_counters.add_role(:OLD.person_id, -1);
+    END IF;
+END;
+/
+
+-- BR-12: WORKSHOP.lead_count = LEAD rows of the workshop in WORKSHOP_INSTRUCTOR
+
+CREATE OR REPLACE TRIGGER trg_workshop_instr_lead_count
+AFTER INSERT OR DELETE OR UPDATE OF workshop_id, role ON workshop_instructor
+FOR EACH ROW
+BEGIN
+    IF (INSERTING OR UPDATING) AND :NEW.role = 'LEAD' THEN
+        g8_counters.add_lead(:NEW.workshop_id, 1);
+    END IF;
+    IF (DELETING OR UPDATING) AND :OLD.role = 'LEAD' THEN
+        g8_counters.add_lead(:OLD.workshop_id, -1);
+    END IF;
+END;
+/
+
+-- BR-13: INCIDENT.involvement_count = rows of the incident in INCIDENT_MEMBER
+-- and INCIDENT_MACHINE (the room is checked directly on INCIDENT.room_id)
+
+CREATE OR REPLACE TRIGGER trg_incident_member_count
+AFTER INSERT OR DELETE OR UPDATE OF incident_id ON incident_member
+FOR EACH ROW
+BEGIN
+    IF INSERTING OR UPDATING THEN
+        g8_counters.add_involvement(:NEW.incident_id, 1);
+    END IF;
+    IF DELETING OR UPDATING THEN
+        g8_counters.add_involvement(:OLD.incident_id, -1);
+    END IF;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_incident_machine_count
+AFTER INSERT OR DELETE OR UPDATE OF incident_id ON incident_machine
+FOR EACH ROW
+BEGIN
+    IF INSERTING OR UPDATING THEN
+        g8_counters.add_involvement(:NEW.incident_id, 1);
+    END IF;
+    IF DELETING OR UPDATING THEN
+        g8_counters.add_involvement(:OLD.incident_id, -1);
+    END IF;
+END;
+/
