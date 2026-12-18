@@ -336,3 +336,6 @@ auto/*
 
 ## Oracle Database (local container data, generated credentials)
 .oracle/
+
+## Submission package (scripts/package_submission.sh)
+dist/
