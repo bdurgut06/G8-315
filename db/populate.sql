@@ -16,7 +16,12 @@
 -- from a COMPLETED workshop the member ATTENDED and are issued by an
 -- instructor who conducted it, bookings and workshops do not overlap, and the
 -- machine and room statuses match the open incidents. Load it BEFORE creating
--- the triggers: rows dated in the past would be rejected by BR-4 / BR-22.
+-- the business-rule triggers: rows dated in the past would be rejected by
+-- BR-4 / BR-22. The counter triggers of create_tables.sql must already exist:
+-- they fill PERSON.role_count, WORKSHOP.lead_count and
+-- INCIDENT.involvement_count, which the deferred CHECK constraints test when
+-- the load is committed (every person has a role, every workshop exactly one
+-- LEAD, every incident a member, room or machine).
 --
 -- Ids are given explicitly so the foreign keys are easy to follow; at the end
 -- the identity columns are moved past the highest id.
