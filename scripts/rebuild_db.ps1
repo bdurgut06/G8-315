@@ -10,15 +10,20 @@
     schema.
 
     The SQL lives in db\: rebuild.sql runs drop_tables.sql, create_tables.sql,
-    populate.sql and row_counts.sql in that order, and can also be run by hand
+    populate.sql, triggers.sql and row_counts.sql in that order, and can also be run by hand
     from SQL*Plus, SQLcl or SQL Developer.
 
 .PARAMETER Command
-    rebuild    drop all tables, create them again, insert the sample data (default)
+    rebuild    drop all tables, create them again, insert the sample data and
+               create the business-rule triggers (default)
     create     create the tables (the schema must be empty)
     populate   insert the sample data (the tables must exist and be empty)
+    triggers   create the business-rule triggers (after populate)
     drop       drop all tables and their data
     counts     show the number of rows in each table
+    show       show the contents of every table
+    queries    run the analysis queries
+    test       run the constraint and trigger tests (changes no data)
 
 .PARAMETER Yes
     Do not ask before deleting data (rebuild, drop).
@@ -33,7 +38,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('rebuild', 'create', 'populate', 'drop', 'counts', 'help')]
+    [ValidateSet('rebuild', 'create', 'populate', 'triggers', 'drop', 'counts', 'show', 'queries', 'test', 'help')]
     [string]$Command = 'rebuild',
 
     [Alias('y')]
@@ -58,6 +63,10 @@ $SqlFile = @{
     populate = 'populate.sql'
     drop     = 'drop_tables.sql'
     counts   = 'row_counts.sql'
+    triggers = 'triggers.sql'
+    show     = 'show_tables.sql'
+    queries  = 'queries.sql'
+    test     = 'run_tests.sql'
 }[$Command]
 if (-not (Test-Path (Join-Path $DbDir $SqlFile))) { Stop-WithError "missing $(Join-Path $DbDir $SqlFile)" }
 

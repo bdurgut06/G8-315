@@ -1,0 +1,31 @@
+$ pwsh -File scripts\rebuild_db.ps1 rebuild -Yes
+==> Running db/rebuild.sql as G8 ...
+
+== 1/4  Dropping the tables (db/drop_tables.sql)
+== 2/4  Creating the tables (db/create_tables.sql)
+== 3/4  Inserting the sample data (db/populate.sql)
+== 4/4  Creating the business-rule triggers (db/triggers.sql)
+
+== Done. Rows per table:
+
+TABLE_NAME               ROW_COUNT
+------------------------ ---------
+PERSON                          60
+PERSON_PHONE                    80
+MEMBER                          28
+INSTRUCTOR                      20
+STAFF                           20
+MEMBERSHIP_TYPE                 20
+MEMBERSHIP                      47
+ROOM                            21
+MACHINE_TYPE                    20
+MACHINE                         25
+CERTIFICATION                   34
+RESERVATION                     43
+WORKSHOP                        22
+WORKSHOP_INSTRUCTOR             34
+WORKSHOP_REGISTRATION           87
+INCIDENT                        24
+INCIDENT_MEMBER                 27
+INCIDENT_MACHINE                21
+==> db/rebuild.sql finished.

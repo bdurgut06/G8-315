@@ -1,0 +1,791 @@
+$ scripts/rebuild_db.sh show
+==> Running db/show_tables.sql as G8 ...
+
+==== PERSON
+
+ PERSON_ID FIRST_NAME   LAST_NAME    EMAIL                              BIRTH_DATE ROLE_COUNT
+---------- ------------ ------------ ---------------------------------- ---------- ----------
+         1 Elif         Yılmaz       elif.yilmaz@mail.example.com       1995-04-12          1
+         2 Mehmet       Kaya         mehmet.kaya@mail.example.com       2003-09-30          1
+         3 Zeynep       Demir        zeynep.demir@mail.example.com      1988-01-22          1
+         4 Can          Şahin        can.sahin@mail.example.com         2001-07-05          1
+         5 Ayşe         Çelik        ayse.celik@mail.example.com        1979-11-03          1
+         6 Emre         Arslan       emre.arslan@mail.example.com       1992-06-18          1
+         7 Selin        Koç          selin.koc@mail.example.com         1998-02-27          1
+         8 Hüseyin      Öztürk       huseyin.ozturk@mail.example.com    1957-08-09          1
+         9 Deniz        Aydın        deniz.aydin@mail.example.com       1990-12-01          1
+        10 Burak        Polat        burak.polat@mail.example.com       1985-03-15          1
+        11 Ece          Kurt         ece.kurt@mail.example.com          2004-05-20          1
+        12 Oğuz         Erdoğan      oguz.erdogan@mail.example.com      1993-10-11          1
+        13 Melis        Aksoy        melis.aksoy@mail.example.com       1996-08-08          1
+        14 Kerem        Yıldız       kerem.yildiz@mail.example.com      1999-03-03          1
+        15 Gizem        Özdemir      gizem.ozdemir@mail.example.com     1987-07-14          1
+        16 Tolga        Çetin        tolga.cetin@mail.example.com       1994-12-24          1
+        17 İrem         Güneş        irem.gunes@mail.example.com        2000-01-30          1
+        18 Barış        Tekin        baris.tekin@mail.example.com       2005-02-14          1
+        19 Cansu        Bulut        cansu.bulut@mail.example.com       1991-09-09          1
+        20 Arda         Korkmaz      arda.korkmaz@mail.example.com      2010-05-14          1
+        21 Leyla        Uçar         leyla.ucar@mail.example.com        1989-04-04          1
+        22 Kaan         Doğan        kaan.dogan@mail.example.com        1997-11-19          1
+        23 Nazlı        Kılıç        nazli.kilic@mail.example.com       1993-06-06          1
+        24 Serkan       Avcı         serkan.avci@mail.example.com                           1
+        25 Pınar        Toprak       pinar.toprak@mail.example.com                          1
+        26 Sarah        Mitchell     sarah.mitchell@mail.example.com    1984-05-05          2
+        27 Murat        Keskin       murat.keskin@mail.example.com      1986-10-10          2
+        28 Ahmet        Yalçın       ahmet.yalcin@mail.example.com      1980-02-17          1
+        29 Fatma        Ateş         fatma.ates@mail.example.com        1975-06-23          1
+        30 Jonas        Weber        jonas.weber@mail.example.com       1983-09-12          1
+        31 Hakan        Bozkurt      hakan.bozkurt@mail.example.com     1978-04-29          1
+        32 Seda         Karaca       seda.karaca@mail.example.com       1991-01-08          1
+        33 Gülşen       Sarı         gulsen.sari@mail.example.com       1970-11-15          1
+        34 Nilay        Başaran      nilay.basaran@mail.example.com     1985-07-02          1
+        35 Volkan       Er           volkan.er@mail.example.com         1982-03-26          1
+        36 Recep        Tunç         recep.tunc@mail.example.com        1968-12-05          1
+        37 Ozan         Güler        ozan.guler@mail.example.com        1990-08-19          1
+        38 Defne        Uysal        defne.uysal@mail.example.com       1989-05-31          1
+        39 Kemal        Altun        kemal.altun@mail.example.com       1976-10-07          1
+        40 Esra         Duman        esra.duman@mail.example.com        1987-02-11          1
+        41 Serdar       Ekinci       serdar.ekinci@mail.example.com     1981-06-14          2
+        42 Cem          Özer         cem.ozer@mail.example.com          1979-09-21          2
+        43 Tarık        Akın         tarik.akin@mail.example.com        1977-12-30          2
+        44 Banu         Kaplan       banu.kaplan@mail.example.com       1984-04-16          2
+        45 Levent       Sezer        levent.sezer@mail.example.com      1988-08-25          2
+        46 Ebru         Yavuz        ebru.yavuz@mail.example.com        1995-10-03          2
+        47 Orhan        Demirtaş     orhan.demirtas@mail.example.com    1972-01-19          1
+        48 Aslı         Çiftçi       asli.ciftci@mail.example.com       1983-11-27          1
+        49 Gökhan       Aslan        gokhan.aslan@mail.example.com      1990-03-09          1
+        50 Merve        Taş          merve.tas@mail.example.com         1996-06-12          1
+        51 Yasin        Kara         yasin.kara@mail.example.com        1994-02-22          1
+        52 Derya        Önal         derya.onal@mail.example.com        1992-09-17          1
+        53 Sibel        Turan        sibel.turan@mail.example.com       1986-12-08          1
+        54 Uğur         Ekin         ugur.ekin@mail.example.com         1998-07-28          1
+        55 Erkan        Bayram       erkan.bayram@mail.example.com      1980-05-13          1
+        56 Hülya        Sönmez       hulya.sonmez@mail.example.com      1985-10-30          1
+        57 Alper        Coşkun       alper.coskun@mail.example.com      1993-04-01          1
+        58 Ferhat       Yurt         ferhat.yurt@mail.example.com       1987-01-24          1
+        59 İlker        Özkan        ilker.ozkan@mail.example.com       1991-08-15          1
+        60 Tuba         Erol         tuba.erol@mail.example.com         1989-03-18          1
+
+60 rows selected.
+
+==== PERSON_PHONE
+
+ PERSON_ID PHONE
+---------- -----------------
+         1 +90 531 000 79 19
+         2 +90 532 001 58 38
+         3 +90 533 002 37 57
+         3 +90 534 012 84 86
+         4 +90 534 003 16 76
+         5 +90 535 003 95 95
+         6 +90 530 004 75 14
+         6 +90 531 015 22 43
+         7 +90 531 005 54 33
+         8 +90 532 006 33 52
+         9 +90 533 007 12 71
+         9 +90 534 017 60 00
+        10 +90 534 007 91 90
+        11 +90 535 008 71 09
+        12 +90 530 009 50 28
+        12 +90 531 019 97 57
+        13 +90 531 010 29 47
+        14 +90 532 011 08 66
+        15 +90 533 011 87 85
+        15 +90 534 022 35 14
+        16 +90 534 012 67 04
+        17 +90 535 013 46 23
+        18 +90 530 014 25 42
+        18 +90 531 024 72 71
+        19 +90 531 015 04 61
+        20 +90 532 015 83 80
+        21 +90 533 016 62 99
+        21 +90 534 027 10 28
+        22 +90 534 017 42 18
+        23 +90 535 018 21 37
+        24 +90 530 019 00 56
+        24 +90 531 029 47 85
+        25 +90 531 019 79 75
+        26 +90 532 020 58 94
+        27 +90 533 021 38 13
+        27 +90 534 031 85 42
+        28 +90 534 022 17 32
+        29 +90 535 022 96 51
+        30 +90 530 023 75 70
+        30 +90 531 034 22 99
+        31 +90 531 024 54 89
+        32 +90 532 025 34 08
+        33 +90 533 026 13 27
+        33 +90 534 036 60 56
+        34 +90 534 026 92 46
+        35 +90 535 027 71 65
+        36 +90 530 028 50 84
+        36 +90 531 038 98 13
+        37 +90 531 029 30 03
+        38 +90 532 030 09 22
+        39 +90 533 030 88 41
+        39 +90 534 041 35 70
+        40 +90 534 031 67 60
+        41 +90 535 032 46 79
+        42 +90 530 033 25 98
+        42 +90 531 043 73 27
+        43 +90 531 034 05 17
+        44 +90 532 034 84 36
+        45 +90 533 035 63 55
+        45 +90 534 046 10 84
+        46 +90 534 036 42 74
+        47 +90 535 037 21 93
+        48 +90 530 038 01 12
+        48 +90 531 048 48 41
+        49 +90 531 038 80 31
+        50 +90 532 039 59 50
+        51 +90 533 040 38 69
+        51 +90 534 050 85 98
+        52 +90 534 041 17 88
+        53 +90 535 041 97 07
+        54 +90 530 042 76 26
+        54 +90 531 053 23 55
+        55 +90 531 043 55 45
+        56 +90 532 044 34 64
+        57 +90 533 045 13 83
+        57 +90 534 055 61 12
+        58 +90 534 045 93 02
+        59 +90 535 046 72 21
+        60 +90 530 047 51 40
+        60 +90 531 057 98 69
+
+80 rows selected.
+
+==== MEMBER
+
+ PERSON_ID REGISTRATI EMERGENCY_PHONE
+---------- ---------- -----------------
+         1 2025-02-26 +90 531 100 92 77
+         2 2025-08-26 +90 532 101 71 96
+         3 2026-01-15 +90 533 102 51 15
+         4 2026-05-29 +90 534 103 30 34
+         5 2026-06-25 +90 535 104 09 53
+         6 2026-01-01 +90 530 104 88 72
+         7 2026-09-28 +90 531 105 67 91
+         8 2026-03-26 +90 532 106 47 10
+         9 2026-05-01 +90 533 107 26 29
+        10 2026-01-29 +90 534 108 05 48
+        11 2026-07-26 +90 535 108 84 67
+        12 2026-09-01 +90 530 109 63 86
+        13 2026-02-26 +90 531 110 43 05
+        14 2026-10-26 +90 532 111 22 24
+        15 2026-01-01 +90 533 112 01 43
+        16 2026-08-29 +90 534 112 80 62
+        17 2026-09-25 +90 535 113 59 81
+        18 2026-05-15 +90 530 114 39 00
+        19 2026-06-28 +90 531 115 18 19
+        20 2026-08-26 +90 532 115 97 38
+        21 2025-01-01 +90 533 116 76 57
+        22 2026-02-26 +90 534 117 55 76
+        23 2026-05-26 +90 535 118 34 95
+        24 2026-10-15 +90 530 119 14 14
+        25 2026-10-29 +90 531 119 93 33
+        26 2025-12-26 +90 532 120 72 52
+        27 2026-04-01 +90 533 121 51 71
+        46 2026-01-29 +90 534 136 56 32
+
+28 rows selected.
+
+==== INSTRUCTOR
+
+ PERSON_ID EXPERTISE_AREA               HOURLY_RATE
+---------- ---------------------------- -----------
+        26 Laser cutting and digital fa         450
+           brication
+
+        27 Electronics and embedded sys         420
+           tems
+
+        28 Laser cutting                        400
+        29 Woodworking                          380
+        30 CNC machining                        500
+        31 Metalworking and welding             480
+        32 3D printing                          350
+        33 Textiles and sewing                  300
+        34 Ceramics                             320
+        35 Electronics                          380
+        36 Woodturning                          360
+        37 Robotics                             450
+        38 Resin printing and prototypi         370
+           ng
+
+        39 Welding                              470
+        40 Thermoforming and plastics           340
+        41 Machine maintenance                  300
+        42 Electrical safety                    310
+        43 CNC and metal lathe                  490
+        44 Workshop safety                      280
+        45 Photography and product desi         330
+           gn
+
+
+20 rows selected.
+
+==== STAFF
+
+ PERSON_ID STAFF_ROLE HIRE_DATE
+---------- ---------- ----------
+        41 TECHNICIAN 2021-02-01
+        42 TECHNICIAN 2021-09-15
+        43 TECHNICIAN 2020-05-04
+        44 TECHNICIAN 2022-01-10
+        45 TECHNICIAN 2023-03-01
+        46 FRONT_DESK 2024-06-17
+        47 MANAGER    2019-09-01
+        48 MANAGER    2022-04-11
+        49 FRONT_DESK 2020-10-05
+        50 FRONT_DESK 2023-08-21
+        51 FRONT_DESK 2024-02-12
+        52 FRONT_DESK 2021-11-29
+        53 FRONT_DESK 2019-12-02
+        54 FRONT_DESK 2025-07-07
+        55 TECHNICIAN 2020-01-20
+        56 TECHNICIAN 2022-06-06
+        57 TECHNICIAN 2023-01-16
+        58 TECHNICIAN 2021-04-26
+        59 TECHNICIAN 2024-09-02
+        60 TECHNICIAN 2020-08-17
+
+20 rows selected.
+
+==== MEMBERSHIP_TYPE
+
+   TYPE_ID TYPE_NAME              MONTHS      PRICE MAX_H DESCRIPTION
+---------- ---------------------- ------ ---------- ----- ----------------------------------------
+         1 Student - Monthly           1        300    10 Discounted plan for students with a vali
+         2 Student - Quarterly         3        800    10 Three-month student plan
+         3 Student - Annual           12       2800    12 Twelve-month student plan
+         4 Standard - Monthly          1        600    15 Regular access, billed monthly
+         5 Standard - Quarterly        3       1650    15 Regular access for three months
+         6 Standard - Semiannual       6       3100    15 Regular access for six months
+         7 Standard - Annual          12       5800    15 Regular access for a full year
+         8 Premium - Monthly           1       1000    30 Extended weekly hours, billed monthly
+         9 Premium - Quarterly         3       2800    30 Extended weekly hours for three months
+        10 Premium - Annual           12      10000    40 Extended weekly hours for a full year
+        11 Senior - Monthly            1        350    10 For members aged 60 and over
+        12 Senior - Annual            12       3300    10 Annual plan for members aged 60 and over
+        13 Educator - Annual          12       4000    20 For teachers preparing class projects
+        14 Corporate - Monthly         1       2500    40 Company-sponsored access, billed monthly
+        15 Corporate - Annual         12      25000    40 Company-sponsored access for a full year
+        16 Weekend - Monthly           1        400     8 Access on Saturdays and Sundays
+        17 Night Owl - Monthly         1        450    12 Access on weekday evenings
+        18 Startup - Quarterly         3       4500    25 For early-stage hardware startups
+        19 Family - Annual            12       8000    25 One adult member with family workshop di
+        20 Trial - One Month           1          0     4 Free first month for new members
+
+20 rows selected.
+
+==== MEMBERSHIP
+
+MEMBER START_DATE END_DATE   AMOUNT_PAID STATUS          TYPE_ID
+------ ---------- ---------- ----------- ------------ ----------
+     1 2025-03-01 2026-02-28        5800 ACTIVE                7
+     1 2026-03-01 2027-02-28        5500 ACTIVE                7
+     2 2025-09-01 2026-08-31        2800 ACTIVE                3
+     2 2026-09-01 2027-08-31        2520 ACTIVE                3
+     3 2026-01-15 2027-01-14       10000 ACTIVE               10
+     3 2027-01-15 2028-01-14        9500 ACTIVE               10
+     4 2026-06-01 2026-11-30        3100 ACTIVE                6
+     4 2026-12-01 2027-02-28        1650 ACTIVE                5
+     5 2026-07-01 2027-06-30        4000 ACTIVE               13
+     6 2026-01-01 2026-12-31        5800 ACTIVE                7
+     6 2027-01-01 2027-12-31        5800 ACTIVE                7
+     7 2026-10-01 2026-10-31        1000 ACTIVE                8
+     7 2026-11-01 2027-01-31        2800 ACTIVE                9
+     8 2026-04-01 2027-03-31        3300 ACTIVE               12
+     9 2026-05-01 2027-04-30       25000 ACTIVE               15
+    10 2026-02-01 2027-01-31        8000 ACTIVE               19
+    10 2027-02-01 2028-01-31        8000 ACTIVE               19
+    11 2026-08-01 2027-07-31        2800 ACTIVE                3
+    12 2026-09-01 2026-11-30        4500 ACTIVE               18
+    12 2026-12-01 2027-02-28        4500 ACTIVE               18
+    13 2026-03-01 2027-02-28        5800 CANCELLED             7
+    13 2026-10-01 2027-03-31        3100 ACTIVE                6
+    14 2026-11-01 2026-11-30           0 ACTIVE               20
+    14 2026-12-01 2026-12-31         600 ACTIVE                4
+    14 2027-01-01 2027-03-31        1650 ACTIVE                5
+    15 2026-01-01 2026-12-31       10000 ACTIVE               10
+    15 2027-01-01 2027-12-31       10000 ACTIVE               10
+    16 2026-09-01 2026-09-30         400 ACTIVE               16
+    16 2026-10-01 2026-10-31         400 ACTIVE               16
+    16 2026-11-01 2026-11-30         400 ACTIVE               16
+    16 2026-12-01 2026-12-31         400 ACTIVE               16
+    17 2026-10-01 2026-10-31         450 ACTIVE               17
+    17 2026-12-01 2026-12-31         450 ACTIVE               17
+    18 2026-05-15 2026-08-14         800 ACTIVE                2
+    18 2026-08-15 2026-11-14         800 ACTIVE                2
+    18 2026-11-15 2027-02-14         800 ACTIVE                2
+    19 2026-07-01 2026-12-31        3100 ACTIVE                6
+    20 2026-09-01 2026-09-30         300 ACTIVE                1
+    20 2026-10-01 2026-10-31         300 ACTIVE                1
+    21 2025-01-01 2025-12-31        5800 ACTIVE                7
+    22 2026-03-01 2027-02-28        9000 ACTIVE               10
+    23 2026-06-01 2027-05-31        5800 ACTIVE                7
+    24 2026-10-15 2026-11-14         600 ACTIVE                4
+    25 2026-11-01 2026-11-30         300 CANCELLED             1
+    26 2026-01-01 2026-12-31        4000 ACTIVE               13
+    27 2026-04-01 2027-03-31        4000 ACTIVE               13
+    46 2026-02-01 2027-01-31        5220 ACTIVE                7
+
+47 rows selected.
+
+==== ROOM
+
+  ROOM ROOM_NAME                 FLOOR  CAP ROOM_TYPE  BOOKABLE STATUS
+------ -------------------- ---------- ---- ---------- -------- ------------
+     1 Woodshop                      0   12 WORKSHOP   TRUE     AVAILABLE
+     2 Metal Shop                    0    8 WORKSHOP   TRUE     AVAILABLE
+     3 Electronics Lab               1   16 LAB        TRUE     AVAILABLE
+     4 3D Printing Room              1   10 LAB        TRUE     AVAILABLE
+     5 Laser Room                    1    6 LAB        TRUE     AVAILABLE
+     6 Textile Studio                2   10 STUDIO     TRUE     AVAILABLE
+     7 CNC Bay                       0    6 WORKSHOP   TRUE     AVAILABLE
+     8 Meeting Room A                2    8 MEETING    TRUE     AVAILABLE
+     9 Meeting Room B                2    6 MEETING    TRUE     AVAILABLE
+    10 Classroom 1                   1   24 CLASSROOM  TRUE     AVAILABLE
+    11 Classroom 2                   1   20 CLASSROOM  TRUE     AVAILABLE
+    12 Ceramics Studio               0   10 STUDIO     TRUE     AVAILABLE
+    13 Welding Bay                  -1    4 WORKSHOP   TRUE     AVAILABLE
+    14 Paint Booth                  -1    3 WORKSHOP   TRUE     IN_MAINTENAN
+                                                                CE
+
+    15 Photo Studio                  2    6 STUDIO     TRUE     AVAILABLE
+    16 Recording Booth               2    3 STUDIO     TRUE     CLOSED
+    17 Robotics Lab                  1   14 LAB        TRUE     AVAILABLE
+    18 Main Storage                 -1    2 STORAGE    FALSE    AVAILABLE
+    19 Event Hall                    0   60 HALL       TRUE     AVAILABLE
+    20 Server Room                  -1    1 TECHNICAL  FALSE    AVAILABLE
+    21 Jewelry Bench Room            2    6 STUDIO     TRUE     AVAILABLE
+
+21 rows selected.
+
+==== MACHINE_TYPE
+
+ TYPE TYPE_NAME              DESCRIPTION                              CERT_REQ  VALID_M
+----- ---------------------- ---------------------------------------- --------- -------
+    1 Laser Cutter           CO2 laser cutters for wood, acrylic and  TRUE           12
+    2 FDM 3D Printer         Filament 3D printers                     FALSE          24
+    3 Resin 3D Printer       SLA/MSLA printers using photopolymer res TRUE           12
+    4 CNC Router             Large-format routers for sheet material  TRUE           12
+    5 CNC Mill               Benchtop CNC milling machines for metal  TRUE           12
+    6 Metal Lathe            Manual lathes for metal turning          TRUE           12
+    7 Wood Lathe             Lathes for woodturning                   TRUE           12
+    8 Table Saw              Cabinet table saws                       TRUE           12
+    9 Band Saw               Vertical band saws                       TRUE           24
+   10 Drill Press            Floor-standing drill presses             FALSE          24
+   11 Soldering Station      Temperature-controlled soldering station FALSE          24
+   12 Oscilloscope           Digital storage oscilloscopes            FALSE          36
+   13 Vinyl Cutter           Cutting plotters for vinyl and paper     FALSE          24
+   14 Sewing Machine         Domestic and semi-industrial sewing mach FALSE          36
+   15 Embroidery Machine     Computerised embroidery machines         FALSE          24
+   16 MIG Welder             Wire-feed MIG welders                    TRUE           12
+   17 TIG Welder             AC/DC TIG welders                        TRUE           12
+   18 Pottery Wheel          Electric pottery wheels                  FALSE          36
+   19 Ceramic Kiln           Electric kilns up to 1300 C              TRUE           24
+   20 Vacuum Former          Thermoforming machines for plastic sheet TRUE           12
+
+20 rows selected.
+
+==== MACHINE
+
+  MACH SERIAL_NO      BRAND      MODEL          PURCHASE_D STATUS        TYPE   ROOM
+------ -------------- ---------- -------------- ---------- ------------ ----- ------
+     1 EPL-FP32-10441 Epilog     Fusion Pro 32  2023-02-14 AVAILABLE        1      5
+     2 TRO-S300-77812 Trotec     Speedy 300     2021-06-03 OUT_OF_ORDER     1      5
+     3 PRU-MK4-30117  Prusa      MK4            2024-03-20 AVAILABLE        2      4
+     4 PRU-MK4-30118  Prusa      MK4            2024-03-20 AVAILABLE        2      4
+     5 BBL-X1C-55120  Bambu Lab  X1 Carbon      2025-01-09 IN_MAINTENAN     2      4
+                                                           CE
+
+     6 FL-F3P-88305   Formlabs   Form 3+        2023-09-11 AVAILABLE        3      4
+     7 SB-DMX-24017   ShopBot    Desktop MAX    2022-05-16 AVAILABLE        4      7
+     8 TM-P440-61530  Tormach    PCNC 440       2022-11-28 AVAILABLE        5      7
+     9 OPT-D240-11962 Optimum    D 240x500      2021-03-08 AVAILABLE        6      2
+    10 RP-DML320-4410 Record Pow DML320         2020-10-19 AVAILABLE        7      1
+                      er
+
+    11 SS-PCS3-90833  SawStop    PCS 3HP        2021-01-25 AVAILABLE        8      1
+    12 JET-JWBS14-227 Jet        JWBS-14        2020-10-19 AVAILABLE        9      1
+       1
+
+    13 BSH-PBD40-6650 Bosch      PBD 40         2022-02-07 AVAILABLE       10      1
+    14 WEL-WE1010-009 Weller     WE1010         2023-04-03 AVAILABLE       11      3
+       1
+
+    15 WEL-WE1010-009 Weller     WE1010         2023-04-03 AVAILABLE       11      3
+       2
+
+    16 RIG-DS1054Z-77 Rigol      DS1054Z        2022-08-22 AVAILABLE       12      3
+       3
+
+    17 CRI-MK3-40552  Cricut     Maker 3        2024-05-13 AVAILABLE       13      6
+    18 BRO-INV-12007  Brother    Innov-is F580  2023-07-31 AVAILABLE       14      6
+    19 BRO-PR680W-338 Brother    PR680W         2019-11-04 RETIRED         15      6
+    20 LIN-210MP-5821 Lincoln El POWER MIG 210  2021-09-13 AVAILABLE       16     13
+                      ectric     MP
+
+    21 MIL-DYN210-114 Miller     Dynasty 210    2022-03-21 AVAILABLE       17     13
+       6
+
+    22 SHI-VLW-70264  Shimpo     VL-Whisper     2023-10-02 AVAILABLE       18     12
+    23 SKU-KM1027-913 Skutt      KM-1027        2022-12-12 AVAILABLE       19     12
+    24 FMX-300XQ-2058 Formech    300XQ          2024-01-29 AVAILABLE       20     17
+    25 PRU-MK3S-08871 Prusa      MK3S                      RETIRED          2      4
+
+25 rows selected.
+
+==== CERTIFICATION
+
+   CERT_ID ISSUE_DATE EXPIRY_DAT STATUS       MEMBER  TYPE  ISSUED_BY
+---------- ---------- ---------- ------------ ------ ----- ----------
+         1 2025-03-19 2026-03-19 ACTIVE            1     1         28
+         2 2025-03-19 2026-03-19 ACTIVE           21     1         28
+         3 2026-03-20 2027-03-20 ACTIVE            1     1         28
+         4 2026-03-11 2027-03-11 ACTIVE            3     1         28
+         5 2026-03-11 2027-03-11 ACTIVE            6     1         26
+         6 2026-03-11 2027-03-11 ACTIVE           22     1         26
+         7 2026-09-16 2027-09-16 ACTIVE            9     1         26
+         8 2026-09-16 2027-09-16 ACTIVE           11     1         26
+         9 2026-09-16 2027-09-16 ACTIVE           12     1         28
+        10 2026-04-20 2027-04-20 ACTIVE            1     4         30
+        11 2026-04-20 2027-04-20 ACTIVE           15     4         43
+        12 2026-04-20 2027-04-20 ACTIVE            6     4         30
+        13 2026-05-11 2027-05-11 ACTIVE            2     8         29
+        14 2026-05-11 2027-05-11 ACTIVE            6     8         29
+        15 2026-05-11 2027-05-11 ACTIVE            8     8         44
+        16 2026-05-11 2027-05-11 ACTIVE           10     8         44
+        17 2026-06-08 2027-06-08 ACTIVE            3     3         38
+        18 2026-06-08 2027-06-08 ACTIVE           10     3         38
+        19 2026-06-08 2027-06-08 ACTIVE           23     3         38
+        20 2026-07-13 2027-07-13 ACTIVE            5    16         31
+        21 2026-07-13 2027-07-13 ACTIVE            9    16         39
+        22 2026-07-13 2027-07-13 ACTIVE           15    16         31
+        23 2026-07-13 2027-07-13 REVOKED          19    16         39
+        24 2026-08-24 2027-08-24 ACTIVE            8     7         36
+        25 2026-08-24 2027-08-24 ACTIVE           19     7         36
+        26 2026-08-24 2027-08-24 ACTIVE           18     7         36
+        27 2026-10-05 2028-10-05 ACTIVE           12    19         34
+        28 2026-10-05 2028-10-05 ACTIVE            7    19         34
+        29 2026-10-05 2028-10-05 ACTIVE           16    19         34
+        30 2026-10-26 2027-10-26 ACTIVE           22    20         40
+        31 2026-10-26 2027-10-26 ACTIVE           11    20         40
+        32 2026-11-09 2027-11-09 ACTIVE            9     6         43
+        33 2026-11-09 2027-11-09 ACTIVE            5     6         43
+        34 2026-11-09 2027-11-09 ACTIVE            1     6         31
+
+34 rows selected.
+
+==== RESERVATION
+
+RES_ID TYPE    START_TIME       END_TIME         STATUS       CREATED_AT       MEMBER   ROOM  ATT   MACH PURPOSE
+------ ------- ---------------- ---------------- ------------ ---------------- ------ ------ ---- ------ --------------------------
+     1 MACHINE 2026-09-08 14:00 2026-09-08 16:00 COMPLETED    2026-09-04 11:47      1                  1 Engraved wooden coasters
+     2 MACHINE 2026-09-08 16:00 2026-09-08 18:00 COMPLETED    2026-09-03 13:34      3                  1 Acrylic shop sign
+     3 MACHINE 2026-09-08 14:00 2026-09-08 16:00 COMPLETED    2026-09-02 11:21      6                  2 Plywood box joints
+     4 MACHINE 2026-09-12 10:00 2026-09-12 13:00 COMPLETED    2026-09-05 07:08      1                  7 Bookshelf side panels
+     5 MACHINE 2026-09-19 10:00 2026-09-19 12:00 NO_SHOW      2026-09-11 07:55      2                 11 Cutting stock for a desk
+     6 ROOM    2026-09-22 09:00 2026-09-22 11:00 COMPLETED    2026-09-13 06:42      9      8    6        Startup team meeting
+     7 MACHINE 2026-10-02 10:00 2026-10-02 13:00 COMPLETED    2026-09-22 07:29      4                  3 Drone frame parts
+     8 MACHINE 2026-10-02 14:00 2026-10-02 17:00 COMPLETED    2026-09-21 11:16     20                  3 School science project
+     9 MACHINE 2026-10-10 13:00 2026-10-10 15:00 COMPLETED    2026-10-07 10:03     10                  6 Miniature figures
+    10 MACHINE 2026-10-17 09:00 2026-10-17 11:00 COMPLETED    2026-10-13 06:50      5                 20 Garden gate repair
+    11 ROOM    2026-10-20 18:00 2026-10-20 20:00 COMPLETED    2026-10-15 15:37     13     10   15        Book club maker night
+    12 MACHINE 2026-10-21 17:00 2026-10-21 19:00 CANCELLED    2026-10-15 14:24     12                 14 Sensor board prototype
+    13 MACHINE 2026-10-24 10:00 2026-10-24 13:00 COMPLETED    2026-10-17 07:11      8                 10 Turned wooden bowls
+    14 MACHINE 2026-11-03 18:00 2026-11-03 20:00 COMPLETED    2026-10-26 15:58      9                  2 Product packaging inserts
+    15 MACHINE 2026-11-06 09:00 2026-11-06 13:00 COMPLETED    2026-10-28 06:45     12                 23 Bisque firing
+    16 MACHINE 2026-11-10 14:00 2026-11-10 16:00 NO_SHOW      2026-10-31 11:32     22                 24 Cosplay armour moulds
+    17 ROOM    2026-11-12 18:00 2026-11-12 19:30 COMPLETED    2026-11-01 15:19     18      9    4        Student team project
+    18 MACHINE 2026-11-20 09:00 2026-11-20 12:00 COMPLETED    2026-11-17 06:06     19                 20 Metal planter boxes
+    19 MACHINE 2026-11-25 15:00 2026-11-25 17:00 COMPLETED    2026-11-21 12:53     22                  2 Cosplay armour details
+    20 ROOM    2026-11-28 10:00 2026-11-28 16:00 COMPLETED    2026-11-23 07:40     15     19   45        Monthly maker meetup
+    21 MACHINE 2026-11-30 10:00 2026-11-30 12:00 COMPLETED    2026-11-24 07:27      9                  9 Shaft adapters
+    22 MACHINE 2026-12-01 14:00 2026-12-01 16:00 CANCELLED    2026-11-24 11:14      6                  1 Puzzle box
+    23 MACHINE 2026-12-03 18:00 2026-12-03 20:00 COMPLETED    2026-11-25 15:01     17                 17 Stickers for a bake sale
+    24 ROOM    2026-12-06 10:00 2026-12-06 14:00 COMPLETED    2026-11-27 07:48     16     12    3        Glazing session with frien
+    25 MACHINE 2026-12-08 17:00 2026-12-08 19:00 NO_SHOW      2026-11-28 14:35     14                 16 Debugging an audio amplifi
+    26 MACHINE 2026-12-10 10:00 2026-12-10 12:00 COMPLETED    2026-11-29 07:22      3                  1 Acrylic earrings
+    27 MACHINE 2026-12-16 14:00 2026-12-16 16:00 CONFIRMED    2026-12-13 11:09      1                  1 Christmas ornaments
+    28 MACHINE 2026-12-16 16:00 2026-12-16 18:00 CONFIRMED    2026-12-12 13:56     22                  1 Cosplay armour details
+    29 MACHINE 2026-12-17 10:00 2026-12-17 13:00 CONFIRMED    2026-12-12 07:43     15                  7 Sign blanks
+    30 ROOM    2026-12-18 09:00 2026-12-18 11:00 CONFIRMED    2026-12-12 06:30      9      8    5        Investor demo rehearsal
+    31 MACHINE 2026-12-19 09:00 2026-12-19 11:00 CANCELLED    2026-11-15 10:40     19                 20 Metal planter boxes
+    32 MACHINE 2026-12-21 10:00 2026-12-21 14:00 CONFIRMED    2026-12-13 07:04     14                  3 Enclosure for amplifier
+    33 MACHINE 2027-01-05 10:00 2027-01-05 12:00 CONFIRMED    2026-12-13 18:21      3                  6 Jewellery masters
+    34 MACHINE 2027-01-07 10:00 2027-01-07 12:00 CONFIRMED    2026-12-13 18:38      6                 11 Workbench top
+    35 MACHINE 2027-01-08 17:00 2027-01-08 19:00 CONFIRMED    2026-12-13 18:55     27                 14 Workshop kit preparation
+    36 MACHINE 2027-01-09 10:00 2027-01-09 12:00 CANCELLED    2026-12-13 19:12     18                 10 Pen blanks
+    37 ROOM    2027-01-12 18:00 2027-01-12 20:00 CONFIRMED    2026-12-13 19:29     13     10   20        Book club maker night
+    38 ROOM    2027-01-13 12:00 2027-01-13 13:00 CONFIRMED    2026-12-13 19:46     46      9    2        Volunteer schedule plannin
+    39 MACHINE 2027-01-14 09:00 2027-01-14 13:00 CONFIRMED    2026-12-13 20:03      7                 23 Glaze firing
+    40 ROOM    2027-01-16 14:00 2027-01-16 17:00 CONFIRMED    2026-12-13 20:20     23     17    8        Robotics team build sessio
+    41 MACHINE 2027-01-20 10:00 2027-01-20 12:00 CONFIRMED    2026-12-13 20:37      5                  9 Bushings for a bicycle
+    42 MACHINE 2027-01-21 14:00 2027-01-21 16:00 CONFIRMED    2026-12-13 20:54     11                 24 Chocolate moulds
+    43 MACHINE 2027-02-03 10:00 2027-02-03 13:00 CONFIRMED    2026-12-13 21:11      2                  4 Phone stand prototypes
+
+43 rows selected.
+
+==== WORKSHOP
+
+WS_ID TITLE                          START_TIME       END_TIME          CAP   FEE STATUS         ROOM  TYPE LEADS
+----- ------------------------------ ---------------- ---------------- ---- ----- ------------ ------ ----- -----
+    1 Laser Cutter Safety (Spring)   2026-03-10 18:00 2026-03-10 21:00    6   250 COMPLETED         5     1     1
+    2 Laser Cutter Safety (Autumn)   2026-09-15 18:00 2026-09-15 21:00    6   250 COMPLETED         5     1     1
+    3 Intro to CNC Routing           2026-04-18 10:00 2026-04-18 16:00    6   400 COMPLETED         7     4     1
+    4 Table Saw Fundamentals         2026-05-09 10:00 2026-05-09 13:00    8   150 COMPLETED         1     8     1
+    5 Resin Printing Basics          2026-06-06 13:00 2026-06-06 16:00    8   200 COMPLETED         4     3     1
+    6 MIG Welding Safety             2026-07-11 09:00 2026-07-11 13:00    4   350 COMPLETED        13    16     1
+    7 Woodturning Basics             2026-08-22 10:00 2026-08-22 14:00    6   180 COMPLETED         1     7     1
+    8 Kiln Firing Safety             2026-10-03 10:00 2026-10-03 13:00    8   120 COMPLETED        12    19     1
+    9 Vacuum Forming Workshop        2026-10-24 13:00 2026-10-24 17:00   10   150 COMPLETED        17    20     1
+   10 Metal Lathe Fundamentals       2026-11-07 09:00 2026-11-07 13:00    6   300 COMPLETED         2     6     1
+   11 Electronics Soldering 101      2026-09-26 10:00 2026-09-26 13:00   12     0 COMPLETED         3    11     1
+   12 Sewing Machine Basics          2026-10-17 10:00 2026-10-17 12:00    8    80 COMPLETED         6    14     1
+   13 Intro to Arduino               2026-11-14 14:00 2026-11-14 17:00   20   100 COMPLETED        11           1
+   14 Workshop Safety Orientation    2026-12-05 10:00 2026-12-05 12:00   24     0 COMPLETED        10           1
+   15 Photography for Makers         2026-11-28 13:00 2026-11-28 16:00    6    90 CANCELLED        15           1
+   16 Laser Cutter Safety (Winter)   2027-01-19 18:00 2027-01-19 21:00    6   250 SCHEDULED         5     1     1
+   17 CNC Mill Introduction          2027-01-23 09:00 2027-01-23 14:00    5   450 SCHEDULED         7     5     1
+   18 TIG Welding Basics             2027-02-06 09:00 2027-02-06 13:00    4   380 SCHEDULED        13    17     1
+   19 Robotics Club Kickoff          2027-01-16 10:00 2027-01-16 13:00   14     0 SCHEDULED        17           1
+   20 Pottery Wheel Throwing         2027-01-30 10:00 2027-01-30 13:00    8   160 SCHEDULED        12    18     1
+   21 3D Printing for Beginners      2027-02-20 10:00 2027-02-20 13:00    8   120 SCHEDULED         4     2     1
+   22 Laser Cutter Safety (2025)     2025-03-18 18:00 2025-03-18 21:00    6   220 COMPLETED         5     1     1
+
+22 rows selected.
+
+==== WORKSHOP_INSTRUCTOR
+
+WS_ID INSTRUCTOR_ID ROLE
+----- ------------- ---------
+    1            26 ASSISTANT
+    1            28 LEAD
+    2            26 LEAD
+    2            28 ASSISTANT
+    3            30 LEAD
+    3            43 ASSISTANT
+    4            29 LEAD
+    4            44 ASSISTANT
+    5            38 LEAD
+    6            31 LEAD
+    6            39 ASSISTANT
+    7            36 LEAD
+    8            34 LEAD
+    9            37 ASSISTANT
+    9            40 LEAD
+   10            31 ASSISTANT
+   10            43 LEAD
+   11            27 ASSISTANT
+   11            35 LEAD
+   12            33 LEAD
+   13            27 LEAD
+   13            42 ASSISTANT
+   14            44 LEAD
+   15            45 LEAD
+   16            28 LEAD
+   17            30 ASSISTANT
+   17            43 LEAD
+   18            39 LEAD
+   19            27 ASSISTANT
+   19            35 ASSISTANT
+   19            37 LEAD
+   20            34 LEAD
+   21            32 LEAD
+   22            28 LEAD
+
+34 rows selected.
+
+==== WORKSHOP_REGISTRATION
+
+WS_ID MEMBER REGISTRATI ATTENDANCE
+----- ------ ---------- ----------
+    1      1 2026-03-01 ATTENDED
+    1      3 2026-03-05 ATTENDED
+    1      6 2026-03-04 ATTENDED
+    1     15 2026-02-18 NO_SHOW
+    1     22 2026-03-03 ATTENDED
+    2      2 2026-09-09 NO_SHOW
+    2      9 2026-08-31 ATTENDED
+    2     11 2026-09-04 ATTENDED
+    2     12 2026-08-27 ATTENDED
+    2     19 2026-09-06 CANCELLED
+    3      1 2026-04-09 ATTENDED
+    3      6 2026-04-09 ATTENDED
+    3     15 2026-04-04 ATTENDED
+    3     22 2026-03-31 NO_SHOW
+    4      1 2026-04-30 ATTENDED
+    4      2 2026-04-22 ATTENDED
+    4      3 2026-04-22 NO_SHOW
+    4      6 2026-05-03 ATTENDED
+    4      8 2026-04-20 ATTENDED
+    4     10 2026-04-24 ATTENDED
+    5      3 2026-05-18 ATTENDED
+    5     10 2026-05-31 ATTENDED
+    5     23 2026-05-31 ATTENDED
+    6      5 2026-06-29 ATTENDED
+    6      9 2026-06-23 ATTENDED
+    6     15 2026-06-24 ATTENDED
+    6     19 2026-07-05 ATTENDED
+    7      8 2026-08-12 ATTENDED
+    7     18 2026-08-04 ATTENDED
+    7     19 2026-08-05 ATTENDED
+    7     23 2026-08-16 NO_SHOW
+    8      7 2026-09-25 ATTENDED
+    8     12 2026-09-20 ATTENDED
+    8     16 2026-09-28 ATTENDED
+    8     20 2026-09-22 ATTENDED
+    9     11 2026-10-13 ATTENDED
+    9     17 2026-10-11 NO_SHOW
+    9     22 2026-10-12 ATTENDED
+    9     24 2026-10-13 ATTENDED
+   10      1 2026-10-23 ATTENDED
+   10      5 2026-10-23 ATTENDED
+   10      9 2026-10-23 ATTENDED
+   11      2 2026-09-09 ATTENDED
+   11      4 2026-09-13 ATTENDED
+   11     12 2026-09-18 ATTENDED
+   11     16 2026-09-18 ATTENDED
+   11     20 2026-09-07 ATTENDED
+   12      4 2026-10-10 ATTENDED
+   12      7 2026-10-06 NO_SHOW
+   12     17 2026-10-10 ATTENDED
+   13      2 2026-10-28 ATTENDED
+   13      3 2026-11-06 ATTENDED
+   13     11 2026-10-28 NO_SHOW
+   13     14 2026-11-08 ATTENDED
+   13     18 2026-11-10 ATTENDED
+   14      1 2026-11-17 ATTENDED
+   14     13 2026-11-22 ATTENDED
+   14     14 2026-11-29 ATTENDED
+   14     16 2026-11-16 ATTENDED
+   14     17 2026-11-25 ATTENDED
+   15      5 2026-11-16 CANCELLED
+   15      8 2026-11-15 CANCELLED
+   16      2 2026-12-12 REGISTERED
+   16      4 2026-12-09 REGISTERED
+   16      7 2026-12-13 CANCELLED
+   16     13 2026-12-09 REGISTERED
+   16     14 2026-12-07 REGISTERED
+   17      1 2026-12-13 REGISTERED
+   17      9 2026-12-14 REGISTERED
+   17     15 2026-12-07 REGISTERED
+   17     22 2026-12-09 REGISTERED
+   18      3 2026-12-08 REGISTERED
+   18      5 2026-12-09 REGISTERED
+   18     11 2026-12-12 REGISTERED
+   18     15 2026-12-07 REGISTERED
+   19      6 2026-12-08 REGISTERED
+   19     10 2026-12-13 REGISTERED
+   19     12 2026-12-10 REGISTERED
+   19     22 2026-12-09 REGISTERED
+   19     23 2026-12-07 REGISTERED
+   20      6 2026-12-06 REGISTERED
+   20      8 2026-12-06 REGISTERED
+   20     23 2026-12-10 REGISTERED
+   21      1 2026-12-12 REGISTERED
+   21     10 2026-12-14 REGISTERED
+   22      1 2025-03-09 ATTENDED
+   22     21 2025-03-08 ATTENDED
+
+87 rows selected.
+
+==== INCIDENT
+
+INC_ID OCCURRED_AT      SEVERITY STATUS       RESOLVED_AT      REP_BY   ROOM INV DESCRIPTION
+------ ---------------- -------- ------------ ---------------- ------ ------ --- ----------------------------------------
+     1 2026-03-10 20:15 LOW      RESOLVED     2026-03-11 10:00     41      5   2 Small flare-up on the honeycomb bed
+     2 2026-04-18 11:30 MEDIUM   RESOLVED     2026-04-18 15:00     43      7   3 A chip thrown by the CNC router spin
+     3 2026-05-09 12:10 HIGH     RESOLVED     2026-05-12 16:00     44      1   3 Kickback on the table saw during tra
+     4 2026-06-20 14:00 LOW      RESOLVED     2026-06-20 15:30     49      4   2 Resin spill on the floor of the 3D p
+     5 2026-07-11 11:00 MEDIUM   RESOLVED     2026-07-11 12:00     55     13   3 Welding spatter burned a member's sl
+     6 2026-08-02 16:45 MEDIUM   RESOLVED     2026-08-03 09:00     50     19   1 Member slipped on the wet floor of t
+     7 2026-08-22 12:30 HIGH     RESOLVED     2026-08-26 11:00     56      1   2 Wood lathe tool rest came loose duri
+     8 2026-09-08 17:30 LOW      RESOLVED     2026-09-09 10:00     41      5   3 Laser cutter B produced poor cuts; d
+     9 2026-09-15 19:40 MEDIUM   RESOLVED     2026-09-17 12:00     42      5   2 Member felt dizzy from fumes in the
+    10 2026-10-02 13:20 LOW      RESOLVED     2026-10-02 15:00     57      4   2 Nozzle clog on an FDM printer caused
+    11 2026-10-12 08:30 HIGH     OPEN                              58     14   0 Water leaking from the ceiling of th
+    12 2026-10-17 10:30 MEDIUM   RESOLVED     2026-10-18 14:00     55     13   2 MIG welder wire feed jammed
+    13 2026-10-24 15:10 HIGH     RESOLVED     2026-10-30 12:00     59     17   3 Vacuum former heater overheated duri
+    14 2026-11-03 19:30 LOW      RESOLVED     2026-11-04 10:00     41      5   2 Air assist pump of laser cutter B ve
+    15 2026-11-06 12:00 MEDIUM   RESOLVED     2026-11-08 10:00     60     12   2 Member touched the hot kiln exterior
+    16 2026-11-20 10:15 HIGH     RESOLVED     2026-11-21 09:00     47     13   2 Member welded without a face shield
+    17 2026-11-25 16:20 CRITICAL OPEN                              52      5   2 Fire inside laser cutter B during a
+    18 2026-11-28 13:00 LOW      RESOLVED     2026-11-28 13:30     51     19   1 Visitor at the maker meetup tripped
+    19 2026-12-01 09:00 MEDIUM   OPEN                              57      4   1 Heated bed of the Bambu Lab printer
+    20 2026-12-03 19:00 LOW      RESOLVED     2026-12-04 10:00     53      6   2 Vinyl cutter blade broke during a jo
+    21 2026-12-06 13:30 MEDIUM   RESOLVED     2026-12-07 11:00     60     12   2 Slip from the pottery wheel splashed
+    22 2026-12-08 18:00 LOW      OPEN                              54      3   2 Oscilloscope probe tip broken
+    23 2026-12-11 11:00 MEDIUM   RESOLVED     2026-12-11 11:45     56      1   2 Member cut a finger on a drill bit a
+    24 2025-06-14 15:00 LOW      RESOLVED     2025-06-14 16:00     53      6   2 Sewing machine needle broke during u
+
+24 rows selected.
+
+==== INCIDENT_MEMBER
+
+INC_ID MEMBER INVOLVEMENT
+------ ------ -----------
+     1     22 WITNESS
+     2      1 WITNESS
+     2     15 INJURED
+     3      2 RESPONSIBLE
+     3      6 WITNESS
+     4     10 RESPONSIBLE
+     5      5 WITNESS
+     5     15 INJURED
+     6     11 INJURED
+     7     18 WITNESS
+     8      3 WITNESS
+     9     11 WITNESS
+     9     12 INJURED
+    10      4 WITNESS
+    12      5 WITNESS
+    13     11 WITNESS
+    13     22 WITNESS
+    14      9 WITNESS
+    15     12 INJURED
+    16     19 RESPONSIBLE
+    17     22 RESPONSIBLE
+    18     15 WITNESS
+    20     17 RESPONSIBLE
+    21     16 WITNESS
+    22     27 RESPONSIBLE
+    23      1 INJURED
+    24     21 RESPONSIBLE
+
+27 rows selected.
+
+==== INCIDENT_MACHINE
+
+INC_ID   MACH DAMAGE_NOTE
+------ ------ ------------------------------
+     1      1 Soot on the honeycomb bed
+     2      7 Spindle guard loose
+     3     11 Riving knife misaligned
+     4      6 Resin tank overflowed
+     5     20
+     7     10 Tool rest clamp worn
+     8      1
+     8      2 Focus lens contaminated
+    10      3 Nozzle clogged
+    12     20 Drive roll worn
+    13     24 Thermostat failed
+    14      2 Loose pump mounting
+    15     23
+    16     20 Inspected, no damage
+    17      2 Lens and gantry belt burnt; wa
+              iting for parts
+
+    19      5 Heated bed fault
+    20     17 Blade holder bent
+    21     22
+    22     16 Probe tip broken
+    23     13
+    24     18 Needle broken
+
+21 rows selected.
+
+==> db/show_tables.sql finished.

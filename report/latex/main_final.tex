@@ -212,7 +212,7 @@ table & Section 7.2 \\ \hline
 Mandatory for room reservations; conditional NOT NULL CHECK & BR-17,
 Sections 7.1--7.3 \\ \hline
 \fb{9} & Which AI suggestions were incorporated? & Table of evaluated
-suggestions & Section 8 \\ \hline
+suggestions & Section 9 \\ \hline
 --- & Other corrections & CHECK list completed (hourly\_rate,
 duration\_months, max\_weekly\_hours, cert\_validity\_months); a section
 reference fixed & Section 7.3 \\ \hline
@@ -223,7 +223,11 @@ total, BR-12 and BR-13 & BR-12, BR-13, Sections 7.2--7.3 \\ \hline
 BR-5, BR-12 and BR-15 described with Oracle constructs (trigger, unique
 function-based index, default NO ACTION foreign keys); Oracle data types
 and calendar-day CHECKs stated & Section 1, BR-5, BR-12, BR-15, Sections
-6.2, 7.2 \\
+6.2, 7.2 \\ \hline
+--- & Implementation (Step 4, green) & New section: scripts, business-rule
+triggers, tests, analysis queries and screenshots of the outputs; new
+appendix with the contents of every table; AI use during the
+implementation & Section 8, Appendix A, Section 9 \\
 \end{longtable}
 }
 
@@ -1488,7 +1492,193 @@ rules}\label{how-the-schema-supports-the-key-rules}
   WORKSHOP and WORKSHOP\_\allowbreak{}REGISTRATION.
 \end{itemize}
 
-\section{8. AI Usage Disclosure}\label{ai-usage-disclosure}
+\clearpage
+\section{8. Implementation in Oracle}\label{implementation}
+
+\addedimpl{New section (Step 4).} The schema of Section 7 is implemented on
+Oracle Database Free 23ai. All scripts are in the submitted ZIP file
+(folders db/ and scripts/); every script can be run again at any time to
+get back to a clean, fully populated database.
+
+\subsection{8.1 Scripts}\label{impl-scripts}
+
+{\def\LTcaptype{none}
+\begin{longtable}[]{|P{0.30}|P{0.70}|}
+\hline
+\textbf{File} & \textbf{What it does} \\ \hline
+\endhead
+\hline
+\endlastfoot
+db/create\_\allowbreak{}tables.sql & CREATE TABLE for the 18 relations with every
+constraint of Sections 7.2--7.3: primary keys, foreign keys, NOT NULL,
+UNIQUE, CHECK (domains, ranges, conditional NOT NULL, disjoint
+specialization S2), DEFAULT values, the unique function-based index of
+BR-12, and the counter columns, deferred CHECK constraints and counter
+triggers of the end-of-transaction rules \\ \hline
+db/populate.sql & INSERT commands for the sample data: 20 to 87 rows in
+each table, one transaction \\ \hline
+db/triggers.sql & The business-rule triggers (Section 8.2) \\ \hline
+db/drop\_\allowbreak{}tables.sql & Drops all tables, triggers and packages \\ \hline
+db/rebuild.sql & Runs drop, create, populate, triggers and row counts in
+this order; stops at the first error and rolls the load back \\ \hline
+db/row\_\allowbreak{}counts.sql, db/show\_\allowbreak{}tables.sql & Number of rows in each
+table; contents of each table \\ \hline
+db/queries.sql & The analysis questions of Section 1 (each query joins at
+least three tables) \\ \hline
+db/test\_\allowbreak{}counters.sql, db/test\_\allowbreak{}triggers.sql, db/run\_\allowbreak{}tests.sql & Tests
+of the deferred constraints and of every trigger; they change no data \\ \hline
+scripts/install\_\allowbreak{}oracle.sh / .ps1 & Installs Oracle Database Free in a
+container (Linux / Windows) and creates the application user G8 \\ \hline
+scripts/rebuild\_\allowbreak{}db.sh / .ps1 & Runs the SQL files in the container:
+rebuild, create, populate, triggers, drop, counts, show, queries, test \\
+\end{longtable}
+}
+
+The whole database is created and filled with one command,
+\texttt{scripts/rebuild\_db.sh rebuild} (Windows:
+\texttt{scripts\textbackslash{}rebuild\_db.ps1 rebuild}), or from SQL*Plus, SQLcl or
+SQL Developer with \texttt{@db/rebuild.sql}. The sample data is loaded
+\emph{before} the business-rule triggers are created, because it contains
+past rows (completed reservations, attended workshops) that BR-4, BR-22
+and BR-24 reject when they are inserted today. The counter triggers of
+Section 7.3 are part of create\_\allowbreak{}tables.sql and do run during the load, so
+the deferred CHECK constraints test the sample data when it is committed.
+
+\subsection{8.2 Business rules implemented by triggers}\label{impl-triggers}
+
+Every rule whose ``How it is enforced'' column in Section 6.2 names a
+trigger is implemented in db/triggers.sql. A trigger that rejects a change
+raises the error ORA-201\emph{nn}, where \emph{nn} is the number of the
+rule (BR-5 \textrightarrow{} ORA-20105), with a message that names the
+rule, for example \texttt{ORA-20105: BR-5: room 3 is already booked at that
+time}.
+
+{\def\LTcaptype{none}
+\begin{longtable}[]{|P{0.31}|P{0.23}|P{0.46}|}
+\hline
+\textbf{Trigger} & \textbf{Table} & \textbf{Rules} \\ \hline
+\endhead
+\hline
+\endlastfoot
+trg\_\allowbreak{}reservation\_\allowbreak{}rules & RESERVATION & BR-3, BR-4, BR-5, BR-6, BR-7,
+BR-9, BR-10, BR-17, BR-18, BR-24 \\ \hline
+trg\_\allowbreak{}workshop\_\allowbreak{}rules & WORKSHOP & BR-10, BR-11, BR-12, BR-18, BR-24;
+BR-23 (cancels the registrations of a cancelled workshop) \\ \hline
+trg\_\allowbreak{}workshop\_\allowbreak{}instructor\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}INSTRUCTOR & BR-12
+(overlapping workshops of an instructor) \\ \hline
+trg\_\allowbreak{}registration\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}REGISTRATION & BR-3, BR-11,
+BR-22 \\ \hline
+trg\_\allowbreak{}membership\_\allowbreak{}rules & MEMBERSHIP & BR-2; BR-23 (cancels the future
+bookings and registrations of a cancelled membership) \\ \hline
+trg\_\allowbreak{}certification\_\allowbreak{}rules & CERTIFICATION & BR-8 (sets expiry\_\allowbreak{}date,
+no overlapping ACTIVE certifications), BR-19, BR-21; BR-16 (revocation) \\ \hline
+trg\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}room\_\allowbreak{}rules & MACHINE, ROOM & BR-16 \\ \hline
+trg\_\allowbreak{}incident\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}incident\_\allowbreak{}severity\_\allowbreak{}rules
+& INCIDENT\_\allowbreak{}MACHINE, INCIDENT & BR-14 \\ \hline
+trg\_\allowbreak{}*\_\allowbreak{}role\_\allowbreak{}count, trg\_\allowbreak{}*\_\allowbreak{}lead\_\allowbreak{}count,
+trg\_\allowbreak{}*\_\allowbreak{}involvement\_\allowbreak{}count and guards (create\_\allowbreak{}tables.sql)
+& PERSON and subclasses, WORKSHOP\_\allowbreak{}INSTRUCTOR, INCIDENT\_\allowbreak{}MEMBER,
+INCIDENT\_\allowbreak{}MACHINE & S1 total, BR-12 (exactly one LEAD), BR-13 (Section 7.3) \\
+\end{longtable}
+}
+
+\begin{itemize}
+\item
+  \textbf{Rules that compare rows of the same table.} Oracle does not let a
+  row-level trigger read the table it is changing (ORA-04091, ``table is
+  mutating''). The overlap rules (BR-2, BR-5, BR-8, BR-10, BR-12), the
+  weekly limit (BR-9) and the registration limit (BR-11) are therefore
+  \emph{compound triggers}: each changed row is remembered in the
+  AFTER EACH ROW part and checked in the AFTER STATEMENT part, when the
+  table may be read. The cascading updates of BR-14, BR-16 and BR-23 are
+  made in the same place.
+\item
+  \textbf{When the checks run.} The booking checks of a reservation
+  (BR-3, BR-6, BR-7, BR-9, BR-10, BR-17, BR-18) run when it is inserted
+  and when its time slot, member, room, machine or attendee count changes,
+  not when only its status changes; so a booking that was valid when it was
+  made can later be marked COMPLETED or NO\_\allowbreak{}SHOW (BR-4).
+\item
+  \textbf{BR-24 at insertion.} A new reservation must be inserted as
+  CONFIRMED; CANCELLED, COMPLETED and NO\_\allowbreak{}SHOW can only be reached by
+  a later status change.
+\item
+  \textbf{Not done by triggers.} BR-1 and BR-20 are constraints. ``Only a
+  technician sets a machine back to AVAILABLE'' (BR-14), the delete
+  restriction of BR-15 and ``only the instructor of the workshop records
+  attendance'' (BR-22) depend on the database accounts of the application
+  users (Section 2), which are outside the schema scripts.
+\end{itemize}
+
+\subsection{8.3 Tests}\label{impl-tests}
+
+\texttt{scripts/rebuild\_db.sh test} runs db/test\_\allowbreak{}counters.sql and
+db/test\_\allowbreak{}triggers.sql. The first shows that the three
+end-of-transaction rules accept a correct transaction and reject an
+incorrect one at COMMIT (ORA-02091 / ORA-02290), and that the counters
+cannot be changed directly. The second inserts its own test rows and runs
+50 tests: for every rule at least one change that must be rejected and,
+where it matters, one that must be accepted (for example, back-to-back
+bookings 10:00--12:00 and 12:00--14:00, or a renewal that starts the day
+after the previous membership ends). Each test runs in a savepoint that is
+rolled back, so the sample data is not changed. All 50 tests pass
+(Figures 8--11). A separate check confirmed that the sample data itself
+satisfies the rules that the triggers check.
+
+\subsection{8.4 Analysis queries}\label{impl-queries}
+
+db/queries.sql answers the questions of Section 1: hours reserved per room
+and machine per month (Q1), the most booked machine types and their busiest
+hour (Q2), cancellation and no-show rates per membership type (Q3),
+workshop fill and attendance rates (Q4) and the workshops and
+certifications of each instructor (Q5). Every query joins at least three
+tables; the output is shown in Figures 12--14.
+
+\subsection{8.5 Screenshots of the script outputs}\label{screenshots}
+The pictures below show the output of one complete run of the scripts on Oracle Database Free 23ai, taken with scripts/capture\_\allowbreak{}outputs.sh (which saves what each command prints, in report/outputs/) and scripts/render\_\allowbreak{}screenshots.py (which draws each output as a terminal window). The text in the pictures is the unchanged output; long outputs are split into several pictures. The contents of every table are in Appendix A.
+
+\begin{center}
+\includegraphics[width=0.709\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/rebuild_01.png}\par
+\small\textbf{Figure 7 -- Creating and populating the tables} -- scripts/rebuild\_\allowbreak{}db.sh rebuild drops the tables, creates them with all constraints, inserts the sample data, creates the triggers and prints the number of rows in each table (at least 20 in every table)
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.834\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_01.png}\par
+\small\textbf{Figure 8 -- Tests (1/4)} -- end-of-transaction rules (Section 7.3)
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.962\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_02.png}\par
+\small\textbf{Figure 9 -- Tests (2/4)} -- end-of-transaction rules (Section 7.3)
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_03.png}\par
+\small\textbf{Figure 10 -- Tests (3/4)} -- business-rule triggers, one line per test
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.555\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_04.png}\par
+\small\textbf{Figure 11 -- Tests (4/4)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.769\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_01.png}\par
+\small\textbf{Figure 12 -- Analysis queries (1/3)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.788\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_02.png}\par
+\small\textbf{Figure 13 -- Analysis queries (2/3)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_03.png}\par
+\small\textbf{Figure 14 -- Analysis queries (3/3)}
+\end{center}
+
+\clearpage
+\section{9. AI Usage Disclosure}\label{ai-usage-disclosure}
 
 Claude Opus 5.5 and ChatGPT Sol 6.1 were used to support the preparation
 and revision of this report in the following areas. The examples below
@@ -1562,6 +1752,46 @@ clarify the single-site scope and explain how payment processing and
 login account management are treated.''
 \end{quote}
 
+\addedimpl{\textbf{Implementation and final revision (Step 3 and Step 4).}}
+\addedimpl{Claude Opus 5.5 (in Claude Code, with access to the project files and a
+local Oracle container) was used for the review of the revised report and for
+the implementation. The prompts below are the exact requests, written in
+Turkish, with an English translation.}
+
+{\def\LTcaptype{none}
+\begin{longtable}[]{|P{0.40}|P{0.60}|}
+\hline
+\textbf{Prompt} & \textbf{Key outputs relied on} \\ \hline
+\endhead
+\hline
+\endlastfoot
+``main\_temporary.pdf'e review ver ve hocanın verdiği feedback feedback.png
+resminde var ve step3\_step4\_instructions.png resminde de hocanın ödev
+instructionı yer almakta guidelinestan da step3 step4'ü kontrol edersen
+sevinirim. Eksik olan kısımları belirt'' (Review the draft report against the
+feedback, the Step 3--4 instructions and the guidelines, and list what is
+missing.) & A list of missing parts: cover page still of the initial report,
+placeholder row in the AI table, AI disclosure without the exact prompts,
+statements that do not hold in Oracle (overlap constraints, ON DELETE
+RESTRICT), missing counter columns, triggers, screenshots, schema PDF and ZIP
+\\ \hline
+``düzeltsene başka bir pdfe koy'' (Fix these and put the result in another
+PDF.) & The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
+report \\ \hline
+``sayaç kolonlarını da yapsana'' (Also implement the counter columns.) & The
+counter columns, deferred CHECK constraints, counter and guard triggers of
+create\_\allowbreak{}tables.sql and db/test\_\allowbreak{}counters.sql (Section 7.3) \\ \hline
+``tamam bu pr dışında diğer branchte diğer kısımları da yapsana ve scripts
+output gösterir misin yapsana'' (Do the remaining parts on another branch and
+show the script outputs.) & db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
+db/queries.sql, db/show\_\allowbreak{}tables.sql, the capture and screenshot scripts,
+Section 8, Appendix A and the single-page schema document \\
+\end{longtable}
+}
+
+\addedimpl{The team reviewed the generated SQL and ran every script on Oracle
+Database Free 23ai; the outputs in Section 8 are from these runs.}
+
 \added{\textbf{Suggestions incorporated into the final design.} The table below
 lists the AI-generated suggestions that were evaluated for the design
 and what the team decided about each. Rejected suggestions are listed as
@@ -1602,11 +1832,124 @@ relational schema} & \added{Claude Opus 5.5} & \added{Accepted} & \added{Section
 BR-12, BR-13) in Oracle with counter columns kept by triggers and
 DEFERRABLE INITIALLY DEFERRED CHECK constraints, instead of a stored
 procedure} & \addedimpl{Claude Opus 5.5} & \addedimpl{Accepted} & \addedimpl{Sections 7.2--7.3,
-BR-12, BR-13} \\
+BR-12, BR-13} \\ \hline
+\addedimpl{10} & \addedimpl{Implement the rules that compare rows of the same table
+(overlaps, weekly hours, registration limit) as compound triggers, to avoid
+the mutating-table error ORA-04091} & \addedimpl{Claude Opus 5.5} & \addedimpl{Accepted} &
+\addedimpl{Section 8.2} \\ \hline
+\addedimpl{11} & \addedimpl{Report a broken rule BR-\emph{n} as ORA-201\emph{nn} with
+the rule in the message} & \addedimpl{Claude Opus 5.5} & \addedimpl{Accepted} &
+\addedimpl{Section 8.2} \\ \hline
+\addedimpl{12} & \addedimpl{Load the sample data before creating the business-rule
+triggers, because it contains past rows} & \addedimpl{Claude Opus 5.5} &
+\addedimpl{Accepted} & \addedimpl{Section 8.1} \\ \hline
+\addedimpl{13} & \addedimpl{Test every trigger with a script that runs each test in a
+rolled-back savepoint} & \addedimpl{Claude Opus 5.5} & \addedimpl{Accepted} &
+\addedimpl{Section 8.3} \\
 \end{longtable}
 }
 
 The project team retains responsibility for the final design decisions,
 the accuracy and consistency of the report, and the submitted content.
+
+\clearpage
+\section{Appendix A -- Contents of the tables}\label{appendix-tables}
+
+\addedimpl{New appendix.} Output of scripts/rebuild\_\allowbreak{}db.sh show after a rebuild (long text columns are shortened by the script).
+
+\begin{center}
+\includegraphics[width=0.889\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_01.png}\par
+\small\textbf{Figure 15 -- Table contents (1/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.889\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_02.png}\par
+\small\textbf{Figure 16 -- Table contents (2/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_03.png}\par
+\small\textbf{Figure 17 -- Table contents (3/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_04.png}\par
+\small\textbf{Figure 18 -- Table contents (4/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_05.png}\par
+\small\textbf{Figure 19 -- Table contents (5/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.502\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_06.png}\par
+\small\textbf{Figure 20 -- Table contents (6/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.935\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_07.png}\par
+\small\textbf{Figure 21 -- Table contents (7/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.622\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_08.png}\par
+\small\textbf{Figure 22 -- Table contents (8/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.834\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_09.png}\par
+\small\textbf{Figure 23 -- Table contents (9/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.806\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_10.png}\par
+\small\textbf{Figure 24 -- Table contents (10/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.668\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_11.png}\par
+\small\textbf{Figure 25 -- Table contents (11/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_12.png}\par
+\small\textbf{Figure 26 -- Table contents (12/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_13.png}\par
+\small\textbf{Figure 27 -- Table contents (13/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_14.png}\par
+\small\textbf{Figure 28 -- Table contents (14/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_15.png}\par
+\small\textbf{Figure 29 -- Table contents (15/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_16.png}\par
+\small\textbf{Figure 30 -- Table contents (16/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_17.png}\par
+\small\textbf{Figure 31 -- Table contents (17/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_18.png}\par
+\small\textbf{Figure 32 -- Table contents (18/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_19.png}\par
+\small\textbf{Figure 33 -- Table contents (19/19)}
+\end{center}
 
 \end{document}
