@@ -18,6 +18,7 @@ COLUMN booked FORMAT A34
 COLUMN status FORMAT A10
 COLUMN machine_type FORMAT A22
 COLUMN membership_type FORMAT A24
+COLUMN member_name FORMAT A24
 COLUMN workshop FORMAT A36
 COLUMN room FORMAT A18
 COLUMN instructor FORMAT A22
@@ -78,6 +79,21 @@ SELECT mt.type_name AS membership_type,
   JOIN membership_type mt ON mt.type_id = ms.type_id
  GROUP BY mt.type_name
  ORDER BY bookings DESC;
+
+PROMPT
+PROMPT ==== Q3b. Cancellation and no-show rates per member
+PROMPT ====      (RESERVATION, MEMBER, PERSON)
+SELECT p.first_name || ' ' || p.last_name AS member_name,
+       COUNT(*) AS bookings,
+       SUM(CASE WHEN r.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
+       SUM(CASE WHEN r.status = 'NO_SHOW' THEN 1 ELSE 0 END) AS no_show,
+       TO_CHAR(100 * AVG(CASE WHEN r.status = 'CANCELLED' THEN 1 ELSE 0 END), 'FM990.0') || ' %' AS cancel_rate,
+       TO_CHAR(100 * AVG(CASE WHEN r.status = 'NO_SHOW' THEN 1 ELSE 0 END), 'FM990.0') || ' %' AS no_show_rate
+  FROM reservation r
+  JOIN member mb ON mb.person_id = r.member_id
+  JOIN person p ON p.person_id = mb.person_id
+ GROUP BY p.person_id, p.first_name, p.last_name
+ ORDER BY bookings DESC, member_name;
 
 PROMPT
 PROMPT ==== Q4. Fill rate and attendance rate of every workshop

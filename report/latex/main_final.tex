@@ -1605,11 +1605,11 @@ db/test\_\allowbreak{}triggers.sql. The first shows that the three
 end-of-transaction rules accept a correct transaction and reject an
 incorrect one at COMMIT (ORA-02091 / ORA-02290), and that the counters
 cannot be changed directly. The second inserts its own test rows and runs
-53 tests: for every rule at least one change that must be rejected and,
+56 tests: for every rule at least one change that must be rejected and,
 where it matters, one that must be accepted (for example, back-to-back
 bookings 10:00--12:00 and 12:00--14:00, or a renewal that starts the day
 after the previous membership ends). Each test runs in a savepoint that is
-rolled back, so the sample data is not changed. All 53 tests pass
+rolled back, so the sample data is not changed. All 56 tests pass
 (CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf, Section 2). A separate check confirmed that the sample data itself
 satisfies the rules that the triggers check.
 
@@ -1617,7 +1617,7 @@ satisfies the rules that the triggers check.
 
 db/queries.sql answers the questions of Section 1: hours reserved per room
 and machine per month (Q1), the most booked machine types and their busiest
-hour (Q2), cancellation and no-show rates per membership type (Q3),
+hour (Q2), cancellation and no-show rates per membership type (Q3) and per member (Q3b),
 workshop fill and attendance rates (Q4) and the workshops and
 certifications of each instructor (Q5). Every query joins at least three
 tables.
@@ -1702,46 +1702,55 @@ login account management are treated.''
 \end{quote}
 
 \addedimpl{\textbf{Implementation and final revision (Step 3 and Step 4).}}
-\addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to
-the project files and a local Oracle container) were used for the review of the
-revised report, the implementation and its tests. The original requests were
-short messages in Turkish. They are given below in English, edited for clarity;
-they state what was asked but are not the literal text that was typed.}
+\addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to the project files and a
+local Oracle container) were used for the review of the revised report and for
+the implementation. The prompts below are the exact requests whose outputs were used, written in
+Turkish, with an English translation.}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.40}|P{0.60}|}
 \hline
-\textbf{Prompt (edited, translated)} & \textbf{Key outputs relied on} \\ \hline
+\textbf{Prompt} & \textbf{Key outputs relied on} \\ \hline
 \endhead
 \hline
 \endlastfoot
-``Review the draft report (main\_\allowbreak{}temporary.pdf) against the
-instructor's feedback, the Step 3--4 instructions and the project guidelines,
-and list the parts that are missing or incomplete.'' & A list of missing parts: cover page still of the initial report,
+``main\_temporary.pdf'e review ver ve hocanın verdiği feedback feedback.png
+resminde var ve step3\_step4\_instructions.png resminde de hocanın ödev
+instructionı yer almakta guidelinestan da step3 step4'ü kontrol edersen
+sevinirim. Eksik olan kısımları belirt'' (Review the draft report against the
+feedback, the Step 3--4 instructions and the guidelines, and list what is
+missing.) & A list of missing parts: cover page still of the initial report,
 placeholder row in the AI table, AI disclosure without the exact prompts,
 statements that do not hold in Oracle (overlap constraints, ON DELETE
 RESTRICT), missing counter columns, triggers, screenshots, schema PDF and ZIP
 \\ \hline
-``Correct the issues you listed and produce the result as a separate PDF.'' & The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
+``düzeltsene başka bir pdfe koy'' (Fix these and put the result in another
+PDF.) & The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
 report \\ \hline
-``Implement the counter columns for the end-of-transaction rules as well.'' & The
+``sayaç kolonlarını da yapsana'' (Also implement the counter columns.) & The
 counter columns, deferred CHECK constraints, counter and guard triggers of
 create\_\allowbreak{}tables.sql and db/test\_\allowbreak{}counters.sql (Section 7.3) \\ \hline
-``Complete the remaining parts on a separate branch, outside the
-current pull request, and show the outputs of the scripts.'' & db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
+``tamam bu pr dışında diğer branchte diğer kısımları da yapsana ve scripts
+output gösterir misin yapsana'' (Do the remaining parts on another branch and
+show the script outputs.) & db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
 db/queries.sql, db/show\_\allowbreak{}tables.sql, the capture and screenshot scripts,
 Section 8, the screenshots and the single-page schema document \\ \hline
-``Test the SQL implementation on Oracle, take screenshots of the results and
-submit them as a pull request.'' & A full run on Windows, and a gap in BR-3 and
-BR-22: a cancelled workshop registration could be made active again without
-the checks of a new one \\ \hline
-``Fix the gaps you found in a separate pull request, without pushing to the
-main branch.'' & The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and
-three new tests \\ \hline
-``Edit the prompts in the AI disclosure so that they are carefully worded and
-match what was actually done, move the screenshots to a separate PDF and put
-the ER diagram on the last page.'' & The layout of this report, the screenshots
-document and the wording of the prompts in this table \\
+``githubumda G8-315 diye bi şey var gördün mü, eğer gördüysen oracleda o sql implementasyonunu test etmemiz lazim. ssler falan alıp o ssleri pr'lamamız lazım.'' (Find the G8-315 repository, test its SQL implementation on Oracle, take screenshots and submit them as a pull request.) &
+The plan of the test run and the first note on the gap in BR-22 \\ \hline
+``İndir ve test et'' (Download Oracle and run the tests.) &
+A full run on Windows, and a gap in BR-3 and BR-22: a cancelled workshop registration could be made active again without the checks of a new one \\ \hline
+``bunları ayrı pr olarak bi açıkları düzelt ama, maine pushlama. sonra kapatabilirsin'' (Fix the gaps in a separate pull request, do not push to main, then shut Oracle down.) &
+The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests \\ \hline
+``Raporda sondaki ai disclosure u gerçekten prompta girdigimiz gibi değil de gerçek duruma uygun, özemli promptlar olsun. onun dışında screenshotları ayrı bir pdfe çevir, ana raporda tutma. ERD'yi en son sayfaya al.'' (Reword the prompts of the AI disclosure carefully, in line with what was really done; move the screenshots to a separate PDF; put the ERD on the last page.) &
+The layout of this report and the screenshots document. The reworded prompts were not kept; this table gives the original ones \\ \hline
+``İndir ve derle'' (Download the LaTeX tools and compile.) &
+The compiled PDFs \\ \hline
+```For Step 4 -- Implementation of the Project, please submit your code along with screenshots of the outputs produced when you run your program. The screenshots should demonstrate all required functionality.' screenshotlar bunu karşılıyor mu?'' (Do the screenshots meet this requirement?) &
+A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per member \\ \hline
+``bahsettigimiz project guideline bu, buna göre eleştir.'' (These are the project guidelines; review the work against them.) &
+The finding that this section must contain the exact prompts \\ \hline
+``Hepsini düzelt'' (Fix all of them.) &
+The tests of BR-1 and BR-15, query Q3b and the exact prompts in this table \\
 \end{longtable}
 }
 
