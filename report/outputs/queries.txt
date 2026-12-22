@@ -67,8 +67,8 @@ Oscilloscope                    1    2.0                 17
 
 
 ==== Q3. Cancellation and no-show rates per membership type
-====     (RESERVATION, MEMBERSHIP, MEMBERSHIP_TYPE; the membership that was
-====     ACTIVE at the start of each booking)
+====     (RESERVATION, MEMBERSHIP, MEMBERSHIP_TYPE; the membership that covers
+====     the start of each booking, also if it was cancelled later)
 
 MEMBERSHIP_TYPE            BOOKINGS  CANCELLED    NO_SHOW CANCEL_RATE NO_SHOW_RATE
 ------------------------ ---------- ---------- ---------- ----------- ------------
