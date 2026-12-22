@@ -1,0 +1,169 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgtermes}
+\usepackage[a4paper,margin=2cm,footskip=1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{parskip}
+\setcounter{secnumdepth}{0}
+\begin{document}
+
+\begin{center}
+{\Large\textbf{CENG315 G8 -- Makerspace Management System}}\par
+{\large Screenshots of the script outputs}
+\end{center}
+
+This document belongs to Section 8 of the Final Project Design Report. The
+pictures show the output of the scripts on Oracle Database Free 23ai, taken
+with scripts/capture\_\allowbreak{}outputs.sh (which saves what each command
+prints, in report/outputs/) and scripts/render\_\allowbreak{}screenshots.py
+(which draws each output as a terminal window). The text in the pictures is the
+unchanged output; long outputs are split into several pictures.
+
+\section{1. Creating and populating the tables}
+\begin{center}
+\includegraphics[width=0.709\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/rebuild_01.png}\par
+\small\textbf{Figure 1 -- Creating and populating the tables} -- scripts/rebuild\_\allowbreak{}db.sh rebuild drops the tables, creates them with all constraints, inserts the sample data, creates the triggers and prints the number of rows in each table (at least 20 in every table)
+\end{center}
+\clearpage
+\section{2. Tests}
+\begin{center}
+\includegraphics[width=0.834\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_01.png}\par
+\small\textbf{Figure 2 -- Tests (1/4)} -- end-of-transaction rules (Section 7.3 of the report)
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.962\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_02.png}\par
+\small\textbf{Figure 3 -- Tests (2/4)} -- end-of-transaction rules (Section 7.3 of the report)
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_03.png}\par
+\small\textbf{Figure 4 -- Tests (3/4)} -- business-rule triggers, one line per test
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/test_04.png}\par
+\small\textbf{Figure 5 -- Tests (4/4)}
+\end{center}
+\clearpage
+\section{3. Analysis queries}
+\begin{center}
+\includegraphics[width=0.540\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_01.png}\par
+\small\textbf{Figure 6 -- Analysis queries (1/4)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.554\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_02.png}\par
+\small\textbf{Figure 7 -- Analysis queries (2/4)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.831\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_03.png}\par
+\small\textbf{Figure 8 -- Analysis queries (3/4)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.508\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/queries_04.png}\par
+\small\textbf{Figure 9 -- Analysis queries (4/4)}
+\end{center}
+\clearpage
+\section{4. Contents of the tables}
+Output of scripts/rebuild\_\allowbreak{}db.sh show after a rebuild (long text
+columns are shortened by the script).
+
+\begin{center}
+\includegraphics[width=0.889\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_01.png}\par
+\small\textbf{Figure 10 -- Table contents (1/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.889\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_02.png}\par
+\small\textbf{Figure 11 -- Table contents (2/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_03.png}\par
+\small\textbf{Figure 12 -- Table contents (3/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_04.png}\par
+\small\textbf{Figure 13 -- Table contents (4/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.444\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_05.png}\par
+\small\textbf{Figure 14 -- Table contents (5/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.502\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_06.png}\par
+\small\textbf{Figure 15 -- Table contents (6/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.935\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_07.png}\par
+\small\textbf{Figure 16 -- Table contents (7/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.622\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_08.png}\par
+\small\textbf{Figure 17 -- Table contents (8/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.834\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_09.png}\par
+\small\textbf{Figure 18 -- Table contents (9/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.806\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_10.png}\par
+\small\textbf{Figure 19 -- Table contents (10/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.668\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_11.png}\par
+\small\textbf{Figure 20 -- Table contents (11/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_12.png}\par
+\small\textbf{Figure 21 -- Table contents (12/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_13.png}\par
+\small\textbf{Figure 22 -- Table contents (13/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_14.png}\par
+\small\textbf{Figure 23 -- Table contents (14/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_15.png}\par
+\small\textbf{Figure 24 -- Table contents (15/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_16.png}\par
+\small\textbf{Figure 25 -- Table contents (16/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=1.000\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_17.png}\par
+\small\textbf{Figure 26 -- Table contents (17/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_18.png}\par
+\small\textbf{Figure 27 -- Table contents (18/19)}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[width=0.452\linewidth,height=0.80\textheight,keepaspectratio]{figures/screenshots/show_19.png}\par
+\small\textbf{Figure 28 -- Table contents (19/19)}
+\end{center}
+\end{document}

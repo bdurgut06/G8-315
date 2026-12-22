@@ -154,6 +154,12 @@ PASS   BR-19  member who did not attend a workshop             ORA-20119: BR-19:
                                                                  instructor 9104
 PASS   BR-21  member under 18 (attended the workshop)          ORA-20121: BR-21: member 9103 is under 18 on the issue date
 PASS   BR-20  instructor certifies themselves                  ORA-02290: check constraint (G8.CK_CERTIFICATION_NOT_SELF) violated
+PASS   BR-1   second person with the same e-mail               ORA-00001: unique constraint (G8.UK_PERSON_EMAIL) violated on table G8.PERSON columns
+                                                                 (EMAIL)
+PASS   BR-15  delete a machine that has a reservation          ORA-02292: integrity constraint (G8.FK_RESERVATION_MACHINE) violated - child record
+                                                                 found
+PASS   BR-15  delete a workshop that has registrations         ORA-02292: integrity constraint (G8.FK_WORKSHOP_REGISTRATION_WS) violated - child record
+                                                                 found
 PASS   BR-16  machine to maintenance cancels its bookings      accepted
 PASS   BR-16  room closed cancels its bookings                 accepted
 PASS   BR-16  revoked certification cancels bookings           accepted
@@ -162,6 +168,7 @@ PASS   BR-14  severity raised to CRITICAL later                accepted
 PASS   BR-9   bookings of 1 h 40 min up to the exact limit     accepted
 PASS   BR-4   booking moved into the past                      ORA-20104: BR-4: a reservation cannot start in the past
 PASS   BR-4   past booking from another session time zone      ORA-20104: BR-4: a reservation cannot start in the past
+PASS   A1     default times from another session time zone     accepted
 PASS   BR-24  booking moved and COMPLETED in one UPDATE        ORA-20124: BR-24: the booking can be changed only while it is CONFIRMED
 PASS   BR-24  new time slot for a COMPLETED booking            ORA-20124: BR-24: the booking can be changed only while it is CONFIRMED
 PASS   BR-24  workshop moved and COMPLETED in one UPDATE       ORA-20124: BR-24: the workshop can be changed only while it is SCHEDULED
@@ -173,7 +180,7 @@ PASS   BR-16  revocation, type needs no certification          accepted
 PASS   BR-14  RESOLVED incident leaves the machine AVAILABLE   accepted
 PASS   BR-14  reopened HIGH incident                           accepted
 
-66 passed, 0 failed
+70 passed, 0 failed
 
 == Rows left behind by the tests (expected: 0)
 

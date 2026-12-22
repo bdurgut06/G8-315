@@ -91,6 +91,39 @@ Premium - Quarterly               1          0          0 0.0 %       0.0 %
 15 rows selected.
 
 
+==== Q3b. Cancellation and no-show rates per member
+====      (RESERVATION, MEMBER, PERSON)
+
+MEMBER_NAME                BOOKINGS  CANCELLED    NO_SHOW CANCEL_RATE NO_SHOW_RATE
+------------------------ ---------- ---------- ---------- ----------- ------------
+Deniz Aydın                       4          0          0 0.0 %       0.0 %
+Elif Yılmaz                       3          0          0 0.0 %       0.0 %
+Emre Arslan                       3          1          0 33.3 %      0.0 %
+Kaan Doğan                        3          0          1 0.0 %       33.3 %
+Zeynep Demir                      3          0          0 0.0 %       0.0 %
+Ayşe Çelik                        2          0          0 0.0 %       0.0 %
+Barış Tekin                       2          1          0 50.0 %      0.0 %
+Cansu Bulut                       2          1          0 50.0 %      0.0 %
+Gizem Özdemir                     2          0          0 0.0 %       0.0 %
+Kerem Yıldız                      2          0          1 0.0 %       50.0 %
+Mehmet Kaya                       2          0          1 0.0 %       50.0 %
+Melis Aksoy                       2          0          0 0.0 %       0.0 %
+Oğuz Erdoğan                      2          1          0 50.0 %      0.0 %
+Arda Korkmaz                      1          0          0 0.0 %       0.0 %
+Burak Polat                       1          0          0 0.0 %       0.0 %
+Can Şahin                         1          0          0 0.0 %       0.0 %
+Ebru Yavuz                        1          0          0 0.0 %       0.0 %
+Ece Kurt                          1          0          0 0.0 %       0.0 %
+Hüseyin Öztürk                    1          0          0 0.0 %       0.0 %
+Murat Keskin                      1          0          0 0.0 %       0.0 %
+Nazlı Kılıç                       1          0          0 0.0 %       0.0 %
+Selin Koç                         1          0          0 0.0 %       0.0 %
+Tolga Çetin                       1          0          0 0.0 %       0.0 %
+İrem Güneş                        1          0          0 0.0 %       0.0 %
+
+24 rows selected.
+
+
 ==== Q4. Fill rate and attendance rate of every workshop
 ====     (WORKSHOP, ROOM, WORKSHOP_REGISTRATION)
 

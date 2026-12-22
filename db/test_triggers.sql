@@ -382,6 +382,17 @@ BEGIN
         INSERT INTO certification (issue_date, expiry_date, status, member_id, machine_type_id, issued_by)
         VALUES (TRUNC(SYSDATE), TRUNC(SYSDATE) + 1, 'ACTIVE', 9104, 9101, 9104)]');
 
+    -- Constraints --------------------------------------------------------------
+    t('BR-1', 'second person with the same e-mail', -1, q'[
+        INSERT INTO person (person_id, first_name, last_name, email, date_of_birth) VALUES
+        (9107, 'Same', 'Email', 'test.member@test.example.com', DATE '1991-01-01')]');
+    t('BR-15', 'delete a machine that has a reservation', -2292, q'[BEGIN
+        INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES ('MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        DELETE FROM machine WHERE machine_id = 9101; END;]');
+    t('BR-15', 'delete a workshop that has registrations', -2292, q'[
+        DELETE FROM workshop WHERE workshop_id = 9101]');
+
     -- Cascades -----------------------------------------------------------------
     t('BR-16', 'machine to maintenance cancels its bookings', 0, q'[DECLARE v_status VARCHAR2(10); BEGIN
         INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
@@ -435,6 +446,17 @@ BEGIN
         EXECUTE IMMEDIATE 'ALTER SESSION SET TIME_ZONE = ''-10:00''';
         INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
         VALUES ('MACHINE', #N# - 1 * #H#, #N# + 1 * #H#, 'CONFIRMED', 9101, 9101); END;]');
+    t('A1', 'default times from another session time zone', 0, q'[DECLARE v_created TIMESTAMP; v_day DATE; BEGIN
+        EXECUTE IMMEDIATE 'ALTER SESSION SET TIME_ZONE = ''-12:00''';
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9101);
+        SELECT created_at INTO v_created FROM reservation WHERE reservation_id = 9101;
+        SELECT registration_date INTO v_day FROM workshop_registration WHERE workshop_id = 9102;
+        IF v_created NOT BETWEEN #N# - INTERVAL '1' MINUTE AND #N# OR v_day <> TRUNC(#N#) THEN
+            RAISE_APPLICATION_ERROR(-20999, 'created ' || v_created || ', registered ' || v_day); END IF; END;]');
     t('BR-24', 'booking moved and COMPLETED in one UPDATE', -20124, q'[BEGIN
         INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
         VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
