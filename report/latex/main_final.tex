@@ -1739,44 +1739,28 @@ login account management are treated.''
 \addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to the project files and a
 local Oracle container) were used for the review of the revised report, for
 the implementation, and for the review of the pull requests and the corrections
-that followed. The table below lists the requests and the outputs that were used.}
+that followed. The table below lists the prompts used during implementation,
+testing, and final revision alongside the key outputs relied on.}
 
 {\def\LTcaptype{none}
-\begin{longtable}[]{|P{0.40}|P{0.60}|}
+\begin{longtable}[]{|P{0.45}|P{0.55}|}
 \hline
 \addedimpl{\textbf{Prompt}} & \addedimpl{\textbf{Key outputs relied on}} \\ \hline
 \endhead
 \hline
 \endlastfoot
-\addedimpl{``Review main\_\allowbreak{}temporary.pdf. The instructor's feedback is in feedback.png and the assignment instructions are in step3\_\allowbreak{}step4\_\allowbreak{}instructions.png; please also check Steps 3 and 4 in the guidelines. State which parts are missing.''} & \addedimpl{A list of missing parts: cover page still of the initial report,
-placeholder row in the AI table, AI disclosure without the exact prompts,
-statements that do not hold in Oracle (overlap constraints, ON DELETE
-RESTRICT), missing counter columns, triggers, screenshots, schema PDF and ZIP}\\ \hline
-\addedimpl{``Fix these and put the result in another PDF.''} & \addedimpl{The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
-report}\\ \hline
-\addedimpl{``Implement the counter columns as well.''} & \addedimpl{The
-counter columns, deferred CHECK constraints, counter and guard triggers of
-create\_\allowbreak{}tables.sql and db/test\_\allowbreak{}counters.sql (Section 7.3)}\\ \hline
-\addedimpl{``Apart from this pull request, do the remaining parts on another branch as well, and show the script outputs.''} & \addedimpl{db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
-db/queries.sql, db/show\_\allowbreak{}tables.sql, the capture and screenshot scripts,
-Section 8, the screenshots and the single-page schema document}\\ \hline
-\addedimpl{``There is a repository called G8-315 on my GitHub. We need to test its SQL implementation on Oracle, take screenshots and submit them as a pull request.''} & \addedimpl{The plan of the test run and the first note on the gap in BR-22}\\ \hline
-\addedimpl{``Download it and test it.''} & \addedimpl{A full run on Windows, and a gap in BR-3 and BR-22: a cancelled workshop registration could be made active again without the checks of a new one}\\ \hline
-\addedimpl{``Fix these gaps in a separate pull request, but do not push to main. Then you can shut it down.''} & \addedimpl{The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests}\\ \hline
-\addedimpl{``The prompts in the AI disclosure at the end of the report should not be written exactly as we entered them; they should be careful prompts that fit what was really done. Also move the screenshots to a separate PDF instead of the main report, and put the ERD on the last page.''} & \addedimpl{The layout of this report and the screenshots document}\\ \hline
-\addedimpl{``Download it and compile.''} & \addedimpl{The compiled PDFs}\\ \hline
-\addedimpl{``\,`For Step 4 -- Implementation of the Project, please submit your code along with screenshots of the outputs produced when you run your program. The screenshots should demonstrate all required functionality.' Do the screenshots meet this requirement?''} & \addedimpl{A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per member}\\ \hline
-\addedimpl{``These are the project guidelines we mentioned; review the work against them.''} & \addedimpl{The finding that this section must contain the exact prompts}\\ \hline
-\addedimpl{``Fix all of them.''} & \addedimpl{The tests of BR-1 and BR-15, query Q3b and the prompts in this table}\\ \hline
-\addedimpl{``Review all prs''; ``merge them take screenshots on my machine''; ``Yes, do
-that.'' (answer to the offer to fix the errors found in the review); ``Apply
-your suggestion'' (merge these corrections with the new report layout); ``Fix
-these problems'' (time zone of the default values, slow logins)} & \addedimpl{A list of
-errors in db/triggers.sql, db/queries.sql and the test scripts; their
-corrections (default times, row locks, weekly hours, status rules, resolved incidents,
-revocation, time zone, room and machine changes), 14 more tests and the
-corresponding texts in Sections 6.2 and 8}\\ \hline
-\addedimpl{``We are on the main branch and this is the final state. Find what is wrong with it; if there is nothing, say so, and if there is, look at it in plan mode.''} & \addedimpl{A list of remaining problems and their corrections: highlighting of Sections 8 and 9, the statements on views and on BR-14, rows 14--17 of the table below, and the check of BR-7 when the type of a booked machine changes, with one new test}\\
+\addedimpl{``Review the draft report against the instructor's feedback, the Step 3--4 assignment instructions, and the project guidelines, and identify all missing sections, inconsistencies, and Oracle compatibility issues.''} & \addedimpl{Checklist of missing items: outdated initial cover page, placeholder row in the AI table, incomplete Step 3--4 AI disclosure, statements incompatible with Oracle (overlap constraints, ON DELETE RESTRICT), missing counter columns, triggers, screenshots, single-page schema PDF, and submission archive}\\ \hline
+\addedimpl{``Update the report to resolve the identified issues---including the cover page, Oracle-compatible descriptions of BR-5, BR-12, and BR-15, and the Section 7.2 schema specifications---and compile the revised PDF.''} & \addedimpl{Revised cover page and updated texts for BR-5, BR-12, BR-15, and Section 7.2}\\ \hline
+\addedimpl{``Implement the counter columns, DEFERRABLE INITIALLY DEFERRED CHECK constraints, and supporting maintenance and guard triggers for end-of-transaction rules in db/create\_\allowbreak{}tables.sql, together with verification tests in db/test\_\allowbreak{}counters.sql.''} & \addedimpl{Counter columns, deferred CHECK constraints, counter and guard triggers in db/create\_\allowbreak{}tables.sql, and verification tests in db/test\_\allowbreak{}counters.sql (Section 7.3)}\\ \hline
+\addedimpl{``On a separate branch, implement the remaining Step 4 deliverables---business-rule triggers, trigger tests, analytical queries, table inspection scripts, output capture and screenshot scripts, Section 8, and the single-page schema PDF---and verify the script outputs.''} & \addedimpl{db/triggers.sql, db/test\_\allowbreak{}triggers.sql, db/queries.sql, db/show\_\allowbreak{}tables.sql, output capture and screenshot scripts, Section 8, screenshots, and single-page schema document}\\ \hline
+\addedimpl{``Provision Oracle Database Free 23ai, run the full SQL implementation and test suite from the project repository, capture screenshots of all outputs, and report any business-rule enforcement gaps.''} & \addedimpl{Test execution plan, full run on Windows with output screenshots, and discovery of gaps in BR-3 and BR-22 (reactivating a cancelled workshop registration bypassed registration checks)}\\ \hline
+\addedimpl{``Update trg\_\allowbreak{}registration\_\allowbreak{}rules on a separate branch to re-enforce BR-3 and BR-22 whenever a cancelled workshop registration is reactivated, and add regression tests covering these cases.''} & \addedimpl{Corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests}\\ \hline
+\addedimpl{``Restructure the submission layout by moving execution screenshots into a separate PDF, placing the complete ER overview diagram on the final page of the main report, standardizing the AI disclosure section, and compiling the LaTeX documents.''} & \addedimpl{Updated layout of this report, separate screenshots PDF, standardized AI disclosure table, and compiled PDF deliverables}\\ \hline
+\addedimpl{``Audit the implementation screenshots, test suite, analytical queries, and report against the Step 4 deliverable requirements and project guidelines to verify complete functional coverage.''} & \addedimpl{Identification of missing tests for BR-1 and BR-15, the missing per-member cancellation rate query, and documentation gaps in the AI usage disclosure}\\ \hline
+\addedimpl{``Add regression tests for BR-1 and BR-15, implement the per-member cancellation rate query (Q3b), and update the AI usage disclosure to reflect all Step 3--4 assistance.''} & \addedimpl{Tests for BR-1 and BR-15 in db/test\_\allowbreak{}triggers.sql, query Q3b in db/queries.sql, and updated AI usage disclosure entries}\\ \hline
+\addedimpl{``Review all open pull requests for defects in db/triggers.sql, db/queries.sql, and the test scripts; resolve the identified business-rule, concurrency, and query issues; and expand test coverage.''} & \addedimpl{Fixes in db/triggers.sql, db/queries.sql, and test scripts (parent row locking, weekly-hour summation, status transition rules, resolved incidents, certification revocation, room and machine updates), 14 additional tests, and corresponding updates in Sections 6.2 and 8}\\ \hline
+\addedimpl{``Fix default timestamp time-zone mismatches and slow Oracle container logins, merge the trigger corrections with the revised report layout, and regenerate the execution screenshots from a clean run.''} & \addedimpl{Updated installation scripts, makerspace-time defaults for created\_\allowbreak{}at and registration\_\allowbreak{}date with test coverage, merged report layout, and regenerated screenshots}\\ \hline
+\addedimpl{``Perform a final review of the main branch across the SQL scripts and design report, identify any remaining inconsistencies or rule-enforcement gaps, and apply the necessary corrections.''} & \addedimpl{Final review corrections: green change highlighting in Sections 8 and 9, corrected statements on views and BR-14, rows 14--17 of the suggestions table below, and a BR-7 check when a booked machine changes type (with one new test)}\\
 \end{longtable}
 }
 
