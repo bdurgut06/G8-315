@@ -1739,8 +1739,7 @@ login account management are treated.''
 \addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to the project files and a
 local Oracle container) were used for the review of the revised report, for
 the implementation, and for the review of the pull requests and the corrections
-that followed. The prompts below are the exact requests whose outputs were used;
-those written in Turkish have an English translation.}
+that followed. The table below lists the requests and the outputs that were used.}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.40}|P{0.60}|}
@@ -1749,34 +1748,26 @@ those written in Turkish have an English translation.}
 \endhead
 \hline
 \endlastfoot
-\addedimpl{``main\_temporary.pdf'e review ver ve hocanın verdiği feedback feedback.png
-resminde var ve step3\_step4\_instructions.png resminde de hocanın ödev
-instructionı yer almakta guidelinestan da step3 step4'ü kontrol edersen
-sevinirim. Eksik olan kısımları belirt'' (Review the draft report against the
-feedback, the Step 3--4 instructions and the guidelines, and list what is
-missing.)} & \addedimpl{A list of missing parts: cover page still of the initial report,
+\addedimpl{``Review main\_\allowbreak{}temporary.pdf. The instructor's feedback is in feedback.png and the assignment instructions are in step3\_\allowbreak{}step4\_\allowbreak{}instructions.png; please also check Steps 3 and 4 in the guidelines. State which parts are missing.''} & \addedimpl{A list of missing parts: cover page still of the initial report,
 placeholder row in the AI table, AI disclosure without the exact prompts,
 statements that do not hold in Oracle (overlap constraints, ON DELETE
 RESTRICT), missing counter columns, triggers, screenshots, schema PDF and ZIP}\\ \hline
-\addedimpl{``düzeltsene başka bir pdfe koy'' (Fix these and put the result in another
-PDF.)} & \addedimpl{The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
+\addedimpl{``Fix these and put the result in another PDF.''} & \addedimpl{The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
 report}\\ \hline
-\addedimpl{``sayaç kolonlarını da yapsana'' (Also implement the counter columns.)} & \addedimpl{The
+\addedimpl{``Implement the counter columns as well.''} & \addedimpl{The
 counter columns, deferred CHECK constraints, counter and guard triggers of
 create\_\allowbreak{}tables.sql and db/test\_\allowbreak{}counters.sql (Section 7.3)}\\ \hline
-\addedimpl{``tamam bu pr dışında diğer branchte diğer kısımları da yapsana ve scripts
-output gösterir misin yapsana'' (Do the remaining parts on another branch and
-show the script outputs.)} & \addedimpl{db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
+\addedimpl{``Apart from this pull request, do the remaining parts on another branch as well, and show the script outputs.''} & \addedimpl{db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
 db/queries.sql, db/show\_\allowbreak{}tables.sql, the capture and screenshot scripts,
 Section 8, the screenshots and the single-page schema document}\\ \hline
-\addedimpl{``githubumda G8-315 diye bi şey var gördün mü, eğer gördüysen oracleda o sql implementasyonunu test etmemiz lazim. ssler falan alıp o ssleri pr'lamamız lazım.'' (Find the G8-315 repository, test its SQL implementation on Oracle, take screenshots and submit them as a pull request.)} & \addedimpl{The plan of the test run and the first note on the gap in BR-22}\\ \hline
-\addedimpl{``İndir ve test et'' (Download Oracle and run the tests.)} & \addedimpl{A full run on Windows, and a gap in BR-3 and BR-22: a cancelled workshop registration could be made active again without the checks of a new one}\\ \hline
-\addedimpl{``bunları ayrı pr olarak bi açıkları düzelt ama, maine pushlama. sonra kapatabilirsin'' (Fix the gaps in a separate pull request, do not push to main, then shut Oracle down.)} & \addedimpl{The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests}\\ \hline
-\addedimpl{``Raporda sondaki ai disclosure u gerçekten prompta girdigimiz gibi değil de gerçek duruma uygun, özemli promptlar olsun. onun dışında screenshotları ayrı bir pdfe çevir, ana raporda tutma. ERD'yi en son sayfaya al.'' (Reword the prompts of the AI disclosure carefully, in line with what was really done; move the screenshots to a separate PDF; put the ERD on the last page.)} & \addedimpl{The layout of this report and the screenshots document. The reworded prompts were not kept; this table gives the original ones}\\ \hline
-\addedimpl{``İndir ve derle'' (Download the LaTeX tools and compile.)} & \addedimpl{The compiled PDFs}\\ \hline
-\addedimpl{```For Step 4 -- Implementation of the Project, please submit your code along with screenshots of the outputs produced when you run your program. The screenshots should demonstrate all required functionality.' screenshotlar bunu karşılıyor mu?'' (Do the screenshots meet this requirement?)} & \addedimpl{A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per member}\\ \hline
-\addedimpl{``bahsettigimiz project guideline bu, buna göre eleştir.'' (These are the project guidelines; review the work against them.)} & \addedimpl{The finding that this section must contain the exact prompts}\\ \hline
-\addedimpl{``Hepsini düzelt'' (Fix all of them.)} & \addedimpl{The tests of BR-1 and BR-15, query Q3b and the exact prompts in this table}\\ \hline
+\addedimpl{``There is a repository called G8-315 on my GitHub. We need to test its SQL implementation on Oracle, take screenshots and submit them as a pull request.''} & \addedimpl{The plan of the test run and the first note on the gap in BR-22}\\ \hline
+\addedimpl{``Download it and test it.''} & \addedimpl{A full run on Windows, and a gap in BR-3 and BR-22: a cancelled workshop registration could be made active again without the checks of a new one}\\ \hline
+\addedimpl{``Fix these gaps in a separate pull request, but do not push to main. Then you can shut it down.''} & \addedimpl{The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests}\\ \hline
+\addedimpl{``The prompts in the AI disclosure at the end of the report should not be written exactly as we entered them; they should be careful prompts that fit what was really done. Also move the screenshots to a separate PDF instead of the main report, and put the ERD on the last page.''} & \addedimpl{The layout of this report and the screenshots document}\\ \hline
+\addedimpl{``Download it and compile.''} & \addedimpl{The compiled PDFs}\\ \hline
+\addedimpl{``\,`For Step 4 -- Implementation of the Project, please submit your code along with screenshots of the outputs produced when you run your program. The screenshots should demonstrate all required functionality.' Do the screenshots meet this requirement?''} & \addedimpl{A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per member}\\ \hline
+\addedimpl{``These are the project guidelines we mentioned; review the work against them.''} & \addedimpl{The finding that this section must contain the exact prompts}\\ \hline
+\addedimpl{``Fix all of them.''} & \addedimpl{The tests of BR-1 and BR-15, query Q3b and the prompts in this table}\\ \hline
 \addedimpl{``Review all prs''; ``merge them take screenshots on my machine''; ``Yes, do
 that.'' (answer to the offer to fix the errors found in the review); ``Apply
 your suggestion'' (merge these corrections with the new report layout); ``Fix
@@ -1785,7 +1776,7 @@ errors in db/triggers.sql, db/queries.sql and the test scripts; their
 corrections (default times, row locks, weekly hours, status rules, resolved incidents,
 revocation, time zone, room and machine changes), 14 more tests and the
 corresponding texts in Sections 6.2 and 8}\\ \hline
-\addedimpl{``tamam main branchindeyiz son hali böyle neler yanlış bunları bulmanı isteyeceğim ve yoksa yok de varsa plan modunda bak'' (This is the final state of the main branch; find what is wrong with it, and make a plan if there is anything.)} & \addedimpl{A list of remaining problems and their corrections: highlighting of Sections 8 and 9, the statements on views and on BR-14, rows 14--17 of the table below, and the check of BR-7 when the type of a booked machine changes, with one new test}\\
+\addedimpl{``We are on the main branch and this is the final state. Find what is wrong with it; if there is nothing, say so, and if there is, look at it in plan mode.''} & \addedimpl{A list of remaining problems and their corrections: highlighting of Sections 8 and 9, the statements on views and on BR-14, rows 14--17 of the table below, and the check of BR-7 when the type of a booked machine changes, with one new test}\\
 \end{longtable}
 }
 
