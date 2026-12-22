@@ -20,8 +20,17 @@
 -- table may be read. Changes that cascade to other tables (BR-14, BR-16,
 -- BR-23) are made there as well.
 --
--- "Now" is LOCALTIMESTAMP; the TIMESTAMP columns store local makerspace time
--- (A1). Date periods are compared as calendar days, both days included (A9).
+-- "Now" is g8_rules.local_now, the time at the makerspace (A1). LOCALTIMESTAMP
+-- is not used, because it depends on the time zone of the client session. The
+-- TIMESTAMP columns store local makerspace time. Date periods are compared as
+-- calendar days, both days included (A9).
+--
+-- Sessions that work at the same time: a session does not see the uncommitted
+-- rows of another one, so two overlapping bookings could both pass a check that
+-- only counts rows. Every check therefore first locks the parent rows it
+-- depends on (member, room, machine, workshop, instructor; in this order where
+-- possible). A second session waits for the first COMMIT or ROLLBACK and then
+-- sees its rows.
 --
 -- Not done by triggers, as stated in the report: BR-1, BR-20 (constraints),
 -- BR-13 (create_tables.sql, deferred CHECK), BR-14 "only a technician sets the
@@ -39,8 +48,20 @@ CREATE OR REPLACE PACKAGE g8_rules AS
     -- Raises ORA-201nn with the message "BR-n: ...".
     PROCEDURE fail(p_rule IN PLS_INTEGER, p_message IN VARCHAR2);
 
-    -- Length of a time slot in hours.
-    FUNCTION hours_between(p_start IN TIMESTAMP, p_end IN TIMESTAMP) RETURN NUMBER;
+    -- Current local time at the makerspace, whatever the session time zone is.
+    FUNCTION local_now RETURN TIMESTAMP;
+
+    -- Length of a time slot in seconds. Hours are not used, because a value
+    -- such as 1 h 40 min = 1.666...67 h is rounded and a sum can end up above
+    -- a limit that it reaches exactly.
+    FUNCTION seconds_between(p_start IN TIMESTAMP, p_end IN TIMESTAMP) RETURN NUMBER;
+
+    -- Lock a parent row until the end of the transaction (no error if it does
+    -- not exist: the foreign key reports that).
+    PROCEDURE lock_member(p_member_id IN INTEGER);
+    PROCEDURE lock_room(p_room_id IN INTEGER);
+    PROCEDURE lock_workshop(p_workshop_id IN INTEGER);
+    PROCEDURE lock_instructor(p_instructor_id IN INTEGER);
 
     -- TRUE if the member holds an ACTIVE membership whose period contains
     -- both days (BR-3).
@@ -61,12 +82,49 @@ CREATE OR REPLACE PACKAGE BODY g8_rules AS
         RAISE_APPLICATION_ERROR(-20100 - p_rule, 'BR-' || p_rule || ': ' || p_message);
     END fail;
 
-    FUNCTION hours_between(p_start IN TIMESTAMP, p_end IN TIMESTAMP) RETURN NUMBER IS
+    FUNCTION local_now RETURN TIMESTAMP IS
+    BEGIN
+        RETURN CAST(SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul' AS TIMESTAMP);
+    END local_now;
+
+    FUNCTION seconds_between(p_start IN TIMESTAMP, p_end IN TIMESTAMP) RETURN NUMBER IS
         v_length INTERVAL DAY(9) TO SECOND := p_end - p_start;
     BEGIN
-        RETURN EXTRACT(DAY FROM v_length) * 24 + EXTRACT(HOUR FROM v_length)
-             + EXTRACT(MINUTE FROM v_length) / 60 + EXTRACT(SECOND FROM v_length) / 3600;
-    END hours_between;
+        RETURN EXTRACT(DAY FROM v_length) * 86400 + EXTRACT(HOUR FROM v_length) * 3600
+             + EXTRACT(MINUTE FROM v_length) * 60 + EXTRACT(SECOND FROM v_length);
+    END seconds_between;
+
+    PROCEDURE lock_member(p_member_id IN INTEGER) IS
+        v_id INTEGER;
+    BEGIN
+        SELECT person_id INTO v_id FROM member WHERE person_id = p_member_id FOR UPDATE;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN NULL;
+    END lock_member;
+
+    PROCEDURE lock_room(p_room_id IN INTEGER) IS
+        v_id INTEGER;
+    BEGIN
+        SELECT room_id INTO v_id FROM room WHERE room_id = p_room_id FOR UPDATE;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN NULL;
+    END lock_room;
+
+    PROCEDURE lock_workshop(p_workshop_id IN INTEGER) IS
+        v_id INTEGER;
+    BEGIN
+        SELECT workshop_id INTO v_id FROM workshop WHERE workshop_id = p_workshop_id FOR UPDATE;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN NULL;
+    END lock_workshop;
+
+    PROCEDURE lock_instructor(p_instructor_id IN INTEGER) IS
+        v_id INTEGER;
+    BEGIN
+        SELECT person_id INTO v_id FROM instructor WHERE person_id = p_instructor_id FOR UPDATE;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN NULL;
+    END lock_instructor;
 
     FUNCTION has_membership(p_member_id IN INTEGER, p_first_day IN DATE,
                             p_last_day IN DATE) RETURN BOOLEAN IS
@@ -117,6 +175,7 @@ COMPOUND TRIGGER
 
     AFTER EACH ROW IS
     BEGIN
+        g8_rules.lock_member(:NEW.member_id);
         IF :NEW.status = 'ACTIVE' THEN
             g_check(g_check.COUNT + 1) := :NEW.member_id;
         END IF;
@@ -152,7 +211,7 @@ COMPOUND TRIGGER
                SET r.status = 'CANCELLED'
              WHERE r.member_id = g_cancelled(i)
                AND r.status = 'CONFIRMED'
-               AND r.start_time > LOCALTIMESTAMP
+               AND r.start_time > g8_rules.local_now
                AND NOT EXISTS (
                    SELECT 1 FROM membership m
                     WHERE m.member_id = r.member_id
@@ -167,7 +226,7 @@ COMPOUND TRIGGER
                AND EXISTS (
                    SELECT 1 FROM workshop w
                     WHERE w.workshop_id = wr.workshop_id
-                      AND w.start_time > LOCALTIMESTAMP
+                      AND w.start_time > g8_rules.local_now
                       AND NOT EXISTS (
                           SELECT 1 FROM membership m
                            WHERE m.member_id = wr.member_id
@@ -190,7 +249,7 @@ COMPOUND TRIGGER
     v_booking_changed BOOLEAN;
 
     BEFORE EACH ROW IS
-        v_now       TIMESTAMP := LOCALTIMESTAMP;
+        v_now       TIMESTAMP := g8_rules.local_now;
         v_first_day DATE := TRUNC(:NEW.start_time);
         v_last_day  DATE := TRUNC(:NEW.end_time);
         v_count     PLS_INTEGER;
@@ -199,6 +258,7 @@ COMPOUND TRIGGER
         v_capacity  INTEGER;
         v_room_id   INTEGER;
         v_type_id   INTEGER;
+        v_changed   BOOLEAN;
     BEGIN
         -- BR-24: fixed order of statuses
         IF INSERTING AND :NEW.status <> 'CONFIRMED' THEN
@@ -216,16 +276,29 @@ COMPOUND TRIGGER
             END IF;
         END IF;
 
-        -- BR-4: not in the past, checked only when the booking is created
-        IF INSERTING AND :NEW.start_time < v_now THEN
+        -- BR-24: what was booked can change only while the reservation is and
+        -- stays CONFIRMED. Otherwise a final reservation could be moved, or one
+        -- UPDATE could move a booking into the past and mark it COMPLETED.
+        v_changed := UPDATING AND (:NEW.start_time <> :OLD.start_time
+            OR :NEW.end_time <> :OLD.end_time
+            OR :NEW.member_id <> :OLD.member_id
+            OR :NEW.reservation_type <> :OLD.reservation_type
+            OR NVL(:NEW.room_id, -1) <> NVL(:OLD.room_id, -1)
+            OR NVL(:NEW.machine_id, -1) <> NVL(:OLD.machine_id, -1)
+            OR NVL(:NEW.attendee_count, -1) <> NVL(:OLD.attendee_count, -1));
+        IF v_changed AND (:OLD.status <> 'CONFIRMED' OR :NEW.status <> 'CONFIRMED') THEN
+            g8_rules.fail(24, 'the booking can be changed only while it is CONFIRMED');
+        END IF;
+
+        -- BR-4: not in the past, checked when the booking is created or moved
+        IF (INSERTING OR :NEW.start_time <> :OLD.start_time) AND :NEW.start_time < v_now THEN
             g8_rules.fail(4, 'a reservation cannot start in the past');
         END IF;
 
-        -- The booking checks run when a booking is made or its slot changes.
-        v_booking_changed := :NEW.status = 'CONFIRMED' AND (INSERTING OR
-               UPDATING('start_time') OR UPDATING('end_time') OR UPDATING('member_id')
-            OR UPDATING('room_id') OR UPDATING('machine_id') OR UPDATING('attendee_count'));
+        -- The booking checks run when a booking is made or changed.
+        v_booking_changed := INSERTING OR v_changed;
         IF v_booking_changed THEN
+            g8_rules.lock_member(:NEW.member_id);
 
             -- BR-3: an ACTIVE membership covers the first and the last day
             IF NOT g8_rules.has_membership(:NEW.member_id, v_first_day, v_last_day) THEN
@@ -236,7 +309,8 @@ COMPOUND TRIGGER
             IF :NEW.reservation_type = 'ROOM' THEN
                 SELECT is_bookable, status, capacity
                   INTO v_bookable, v_status, v_capacity
-                  FROM room WHERE room_id = :NEW.room_id;
+                  FROM room WHERE room_id = :NEW.room_id
+                   FOR UPDATE;
                 -- BR-6
                 IF NOT v_bookable OR v_status <> 'AVAILABLE' THEN
                     g8_rules.fail(6, 'room ' || :NEW.room_id || ' cannot be booked (status '
@@ -258,9 +332,15 @@ COMPOUND TRIGGER
                     g8_rules.fail(10, 'room ' || :NEW.room_id || ' hosts a workshop at that time');
                 END IF;
             ELSE
+                -- lock the room (BR-18) before the machine, then read the machine
+                SELECT room_id INTO v_room_id
+                  FROM machine WHERE machine_id = :NEW.machine_id;
+                g8_rules.lock_room(v_room_id);
                 SELECT status, room_id, machine_type_id
                   INTO v_status, v_room_id, v_type_id
-                  FROM machine WHERE machine_id = :NEW.machine_id;
+                  FROM machine WHERE machine_id = :NEW.machine_id
+                   FOR UPDATE;
+                g8_rules.lock_room(v_room_id);   -- if it was moved meanwhile
                 -- BR-6
                 IF v_status <> 'AVAILABLE' THEN
                     g8_rules.fail(6, 'machine ' || :NEW.machine_id || ' is ' || v_status);
@@ -297,7 +377,7 @@ COMPOUND TRIGGER
         v_res     reservation%ROWTYPE;
         v_count   PLS_INTEGER;
         v_limit   INTEGER;
-        v_hours   NUMBER;
+        v_seconds NUMBER;
         v_week    DATE;
     BEGIN
         FOR i IN 1 .. g_check.COUNT LOOP
@@ -328,15 +408,15 @@ COMPOUND TRIGGER
                AND m.status = 'ACTIVE'
                AND TRUNC(v_res.start_time) BETWEEN m.start_date AND m.end_date;
             v_week := TRUNC(v_res.start_time, 'IW');
-            SELECT NVL(SUM(g8_rules.hours_between(start_time, end_time)), 0) INTO v_hours
+            SELECT NVL(SUM(g8_rules.seconds_between(start_time, end_time)), 0) INTO v_seconds
               FROM reservation
              WHERE member_id = v_res.member_id
                AND status <> 'CANCELLED'
                AND start_time >= v_week
                AND start_time < v_week + 7;
-            IF v_hours > v_limit THEN
+            IF v_seconds > v_limit * 3600 THEN
                 g8_rules.fail(9, 'member ' || v_res.member_id || ' would have '
-                    || v_hours || ' reserved hours in the week of '
+                    || ROUND(v_seconds / 3600, 2) || ' reserved hours in the week of '
                     || TO_CHAR(v_week, 'YYYY-MM-DD') || ' (limit ' || v_limit || ')');
             END IF;
         END LOOP;
@@ -354,12 +434,14 @@ COMPOUND TRIGGER
     TYPE t_ids IS TABLE OF INTEGER INDEX BY PLS_INTEGER;
     g_check     t_ids;    -- workshops to check against other workshops
     g_cancelled t_ids;    -- workshops that were just cancelled
+    g_moved     t_ids;    -- workshops with a new start time
     v_slot_changed BOOLEAN;
 
     BEFORE EACH ROW IS
-        v_now      TIMESTAMP := LOCALTIMESTAMP;
+        v_now      TIMESTAMP := g8_rules.local_now;
         v_capacity INTEGER;
         v_count    PLS_INTEGER;
+        v_changed  BOOLEAN;
     BEGIN
         -- BR-24: COMPLETED only after the end; CANCELLED and COMPLETED are final
         IF UPDATING AND :NEW.status <> :OLD.status
@@ -371,25 +453,27 @@ COMPOUND TRIGGER
             g8_rules.fail(24, 'a workshop can be COMPLETED only after its end time');
         END IF;
 
-        v_slot_changed := :NEW.status <> 'CANCELLED' AND (INSERTING
-            OR UPDATING('start_time') OR UPDATING('end_time') OR UPDATING('room_id')
-            OR UPDATING('machine_type_id') OR UPDATING('capacity'));
+        -- BR-24: the slot can change only while the workshop is and stays
+        -- SCHEDULED (as for reservations)
+        v_changed := UPDATING AND (:NEW.start_time <> :OLD.start_time
+            OR :NEW.end_time <> :OLD.end_time
+            OR :NEW.room_id <> :OLD.room_id
+            OR NVL(:NEW.machine_type_id, -1) <> NVL(:OLD.machine_type_id, -1)
+            OR :NEW.capacity <> :OLD.capacity);
+        IF v_changed AND (:OLD.status <> 'SCHEDULED' OR :NEW.status <> 'SCHEDULED') THEN
+            g8_rules.fail(24, 'the workshop can be changed only while it is SCHEDULED');
+        END IF;
+
+        v_slot_changed := v_changed OR (INSERTING AND :NEW.status <> 'CANCELLED');
         IF v_slot_changed THEN
 
-            -- BR-11: capacity <= room capacity, and not below the registrations
-            SELECT capacity INTO v_capacity FROM room WHERE room_id = :NEW.room_id;
+            -- BR-11: capacity <= room capacity (the registrations are counted
+            -- in the AFTER STATEMENT part)
+            SELECT capacity INTO v_capacity FROM room WHERE room_id = :NEW.room_id
+               FOR UPDATE;
             IF :NEW.capacity > v_capacity THEN
                 g8_rules.fail(11, 'workshop capacity ' || :NEW.capacity
                     || ' exceeds the room capacity ' || v_capacity);
-            END IF;
-            IF UPDATING THEN
-                SELECT COUNT(*) INTO v_count
-                  FROM workshop_registration
-                 WHERE workshop_id = :NEW.workshop_id
-                   AND attendance_status <> 'CANCELLED';
-                IF v_count > :NEW.capacity THEN
-                    g8_rules.fail(11, 'the workshop already has ' || v_count || ' registrations');
-                END IF;
             END IF;
 
             -- BR-10: no room reservation in the room at the same time
@@ -429,12 +513,26 @@ COMPOUND TRIGGER
         IF UPDATING AND :NEW.status = 'CANCELLED' AND :OLD.status <> 'CANCELLED' THEN
             g_cancelled(g_cancelled.COUNT + 1) := :NEW.workshop_id;
         END IF;
+        IF UPDATING AND :NEW.start_time <> :OLD.start_time THEN
+            g_moved(g_moved.COUNT + 1) := :NEW.workshop_id;
+        END IF;
     END AFTER EACH ROW;
 
     AFTER STATEMENT IS
-        v_count PLS_INTEGER;
+        v_count    PLS_INTEGER;
+        v_capacity INTEGER;
     BEGIN
         FOR i IN 1 .. g_check.COUNT LOOP
+            -- BR-11: the capacity is not below the number of registrations
+            SELECT capacity INTO v_capacity FROM workshop WHERE workshop_id = g_check(i);
+            SELECT COUNT(*) INTO v_count
+              FROM workshop_registration
+             WHERE workshop_id = g_check(i)
+               AND attendance_status <> 'CANCELLED';
+            IF v_count > v_capacity THEN
+                g8_rules.fail(11, 'the workshop already has ' || v_count || ' registrations');
+            END IF;
+
             -- BR-10: no other workshop in the same room at the same time
             SELECT COUNT(*) INTO v_count
               FROM workshop a
@@ -450,6 +548,10 @@ COMPOUND TRIGGER
             END IF;
 
             -- BR-12: none of its instructors conducts another workshop then
+            FOR ins IN (SELECT instructor_id FROM workshop_instructor
+                         WHERE workshop_id = g_check(i) ORDER BY instructor_id) LOOP
+                g8_rules.lock_instructor(ins.instructor_id);
+            END LOOP;
             SELECT COUNT(*) INTO v_count
               FROM workshop a
               JOIN workshop_instructor ia ON ia.workshop_id = a.workshop_id
@@ -473,6 +575,21 @@ COMPOUND TRIGGER
              WHERE workshop_id = g_cancelled(i)
                AND attendance_status <> 'CANCELLED';
         END LOOP;
+
+        -- BR-3 / BR-23: a registration whose member has no ACTIVE membership on
+        -- the new day of a moved workshop is cancelled
+        FOR i IN 1 .. g_moved.COUNT LOOP
+            UPDATE workshop_registration wr
+               SET wr.attendance_status = 'CANCELLED'
+             WHERE wr.workshop_id = g_moved(i)
+               AND wr.attendance_status = 'REGISTERED'
+               AND NOT EXISTS (
+                   SELECT 1 FROM workshop w
+                     JOIN membership m ON m.member_id = wr.member_id
+                                      AND m.status = 'ACTIVE'
+                                      AND TRUNC(w.start_time) BETWEEN m.start_date AND m.end_date
+                    WHERE w.workshop_id = wr.workshop_id);
+        END LOOP;
     END AFTER STATEMENT;
 END trg_workshop_rules;
 /
@@ -489,6 +606,7 @@ COMPOUND TRIGGER
 
     AFTER EACH ROW IS
     BEGIN
+        g8_rules.lock_instructor(:NEW.instructor_id);
         g_instructors(g_instructors.COUNT + 1) := :NEW.instructor_id;
     END AFTER EACH ROW;
 
@@ -527,17 +645,23 @@ COMPOUND TRIGGER
     g_workshops t_ids;    -- workshops whose number of registrations grew
 
     BEFORE EACH ROW IS
-        v_status VARCHAR2(10);
-        v_start  TIMESTAMP;
+        v_status  VARCHAR2(10);
+        v_start   TIMESTAMP;
+        v_opening BOOLEAN;
     BEGIN
+        -- A cancelled registration that becomes active again counts as a new one.
+        v_opening := INSERTING OR UPDATING('workshop_id') OR UPDATING('member_id')
+            OR (:OLD.attendance_status = 'CANCELLED' AND :NEW.attendance_status <> 'CANCELLED');
+        IF v_opening THEN
+            g8_rules.lock_member(:NEW.member_id);
+            g8_rules.lock_workshop(:NEW.workshop_id);
+        END IF;
         SELECT status, start_time INTO v_status, v_start
           FROM workshop WHERE workshop_id = :NEW.workshop_id;
 
-        -- A cancelled registration that becomes active again counts as a new one.
-        IF INSERTING OR UPDATING('workshop_id') OR UPDATING('member_id')
-           OR (:OLD.attendance_status = 'CANCELLED' AND :NEW.attendance_status <> 'CANCELLED') THEN
+        IF v_opening THEN
             -- BR-22: only while SCHEDULED and before the start
-            IF v_status <> 'SCHEDULED' OR LOCALTIMESTAMP >= v_start THEN
+            IF v_status <> 'SCHEDULED' OR g8_rules.local_now >= v_start THEN
                 g8_rules.fail(22, 'workshop ' || :NEW.workshop_id
                     || ' is not open for registration');
             END IF;
@@ -551,7 +675,7 @@ COMPOUND TRIGGER
         -- BR-22: attendance only after the workshop has started
         IF :NEW.attendance_status IN ('ATTENDED', 'NO_SHOW')
            AND (INSERTING OR :OLD.attendance_status <> :NEW.attendance_status)
-           AND LOCALTIMESTAMP < v_start THEN
+           AND g8_rules.local_now < v_start THEN
             g8_rules.fail(22, 'attendance can be recorded only after the workshop has started');
         END IF;
     END BEFORE EACH ROW;
@@ -604,6 +728,7 @@ COMPOUND TRIGGER
         v_dob      DATE;
         v_count    PLS_INTEGER;
     BEGIN
+        g8_rules.lock_member(:NEW.member_id);
         SELECT cert_validity_months, requires_certification INTO v_months, v_required
           FROM machine_type WHERE machine_type_id = :NEW.machine_type_id;
 
@@ -690,9 +815,11 @@ COMPOUND TRIGGER
                SET r.status = 'CANCELLED'
              WHERE r.member_id = g_rev_members(i)
                AND r.status = 'CONFIRMED'
-               AND r.start_time > LOCALTIMESTAMP
-               AND r.machine_id IN (SELECT machine_id FROM machine
-                                     WHERE machine_type_id = g_rev_types(i))
+               AND r.start_time > g8_rules.local_now
+               AND r.machine_id IN (SELECT m.machine_id FROM machine m
+                                      JOIN machine_type mt ON mt.machine_type_id = m.machine_type_id
+                                     WHERE m.machine_type_id = g_rev_types(i)
+                                       AND mt.requires_certification)
                AND NOT EXISTS (
                    SELECT 1 FROM certification c
                     WHERE c.member_id = r.member_id
@@ -706,40 +833,68 @@ END trg_certification_rules;
 /
 
 -- -----------------------------------------------------------------------------
--- MACHINE and ROOM: BR-16 (bookings that become invalid are cancelled)
+-- MACHINE and ROOM: BR-16 (bookings that become invalid are cancelled); BR-11,
+-- BR-17, BR-18 (a change that conflicts with planned bookings is rejected)
 -- -----------------------------------------------------------------------------
 
 CREATE OR REPLACE TRIGGER trg_machine_rules
-FOR UPDATE OF status ON machine
+FOR UPDATE OF status, room_id, machine_type_id ON machine
 COMPOUND TRIGGER
     TYPE t_ids IS TABLE OF INTEGER INDEX BY PLS_INTEGER;
-    g_machines t_ids;
+    g_machines t_ids;     -- machines that are no longer AVAILABLE
+    g_moved    t_ids;     -- machines with another room or type
 
     AFTER EACH ROW IS
     BEGIN
         IF :OLD.status = 'AVAILABLE' AND :NEW.status <> 'AVAILABLE' THEN
             g_machines(g_machines.COUNT + 1) := :NEW.machine_id;
         END IF;
+        IF :OLD.room_id <> :NEW.room_id OR :OLD.machine_type_id <> :NEW.machine_type_id THEN
+            g8_rules.lock_room(:NEW.room_id);
+            g_moved(g_moved.COUNT + 1) := :NEW.machine_id;
+        END IF;
     END AFTER EACH ROW;
 
     AFTER STATEMENT IS
+        v_count PLS_INTEGER;
     BEGIN
         FOR i IN 1 .. g_machines.COUNT LOOP
             UPDATE reservation
                SET status = 'CANCELLED'
              WHERE machine_id = g_machines(i)
                AND status = 'CONFIRMED'
-               AND start_time > LOCALTIMESTAMP;
+               AND start_time > g8_rules.local_now;
+        END LOOP;
+
+        -- BR-18: no planned booking of the machine during a workshop on its
+        -- type in its (new) room
+        FOR i IN 1 .. g_moved.COUNT LOOP
+            SELECT COUNT(*) INTO v_count
+              FROM machine m
+              JOIN reservation r ON r.machine_id = m.machine_id
+              JOIN workshop w ON w.room_id = m.room_id
+                             AND w.machine_type_id = m.machine_type_id
+             WHERE m.machine_id = g_moved(i)
+               AND r.status = 'CONFIRMED'
+               AND r.end_time > g8_rules.local_now
+               AND w.status <> 'CANCELLED'
+               AND w.start_time < r.end_time
+               AND w.end_time > r.start_time;
+            IF v_count > 0 THEN
+                g8_rules.fail(18, 'machine ' || g_moved(i)
+                    || ' is reserved during a workshop on its type in that room');
+            END IF;
         END LOOP;
     END AFTER STATEMENT;
 END trg_machine_rules;
 /
 
 CREATE OR REPLACE TRIGGER trg_room_rules
-FOR UPDATE OF status, is_bookable ON room
+FOR UPDATE OF status, is_bookable, capacity ON room
 COMPOUND TRIGGER
     TYPE t_ids IS TABLE OF INTEGER INDEX BY PLS_INTEGER;
-    g_rooms t_ids;
+    g_rooms   t_ids;      -- rooms that can no longer be booked
+    g_smaller t_ids;      -- rooms with a lower capacity
 
     AFTER EACH ROW IS
     BEGIN
@@ -747,23 +902,55 @@ COMPOUND TRIGGER
            OR (:OLD.is_bookable AND NOT :NEW.is_bookable) THEN
             g_rooms(g_rooms.COUNT + 1) := :NEW.room_id;
         END IF;
+        IF :NEW.capacity < :OLD.capacity THEN
+            g_smaller(g_smaller.COUNT + 1) := :NEW.room_id;
+        END IF;
     END AFTER EACH ROW;
 
     AFTER STATEMENT IS
+        v_capacity INTEGER;
+        v_count    PLS_INTEGER;
     BEGIN
         FOR i IN 1 .. g_rooms.COUNT LOOP
             UPDATE reservation
                SET status = 'CANCELLED'
              WHERE room_id = g_rooms(i)
                AND status = 'CONFIRMED'
-               AND start_time > LOCALTIMESTAMP;
+               AND start_time > g8_rules.local_now;
+        END LOOP;
+
+        FOR i IN 1 .. g_smaller.COUNT LOOP
+            SELECT capacity INTO v_capacity FROM room WHERE room_id = g_smaller(i);
+            -- BR-11: planned workshops still fit into the room
+            SELECT COUNT(*) INTO v_count
+              FROM workshop
+             WHERE room_id = g_smaller(i)
+               AND status = 'SCHEDULED'
+               AND end_time > g8_rules.local_now
+               AND capacity > v_capacity;
+            IF v_count > 0 THEN
+                g8_rules.fail(11, 'room ' || g_smaller(i)
+                    || ' has a planned workshop with a capacity above ' || v_capacity);
+            END IF;
+            -- BR-17: so do planned room reservations
+            SELECT COUNT(*) INTO v_count
+              FROM reservation
+             WHERE room_id = g_smaller(i)
+               AND status = 'CONFIRMED'
+               AND end_time > g8_rules.local_now
+               AND attendee_count > v_capacity;
+            IF v_count > 0 THEN
+                g8_rules.fail(17, 'room ' || g_smaller(i)
+                    || ' has a reservation for more than ' || v_capacity || ' attendees');
+            END IF;
         END LOOP;
     END AFTER STATEMENT;
 END trg_room_rules;
 /
 
 -- -----------------------------------------------------------------------------
--- INCIDENT: BR-14 (a HIGH or CRITICAL incident puts its machines out of order)
+-- INCIDENT: BR-14 (an OPEN incident that is HIGH or CRITICAL puts its machines
+-- out of order; recording an incident that is already RESOLVED does not)
 -- -----------------------------------------------------------------------------
 
 CREATE OR REPLACE TRIGGER trg_incident_machine_rules
@@ -771,9 +958,11 @@ AFTER INSERT OR UPDATE OF incident_id, machine_id ON incident_machine
 FOR EACH ROW
 DECLARE
     v_severity VARCHAR2(10);
+    v_status   VARCHAR2(10);
 BEGIN
-    SELECT severity INTO v_severity FROM incident WHERE incident_id = :NEW.incident_id;
-    IF v_severity IN ('HIGH', 'CRITICAL') THEN
+    SELECT severity, status INTO v_severity, v_status
+      FROM incident WHERE incident_id = :NEW.incident_id;
+    IF v_severity IN ('HIGH', 'CRITICAL') AND v_status = 'OPEN' THEN
         UPDATE machine
            SET status = 'OUT_OF_ORDER'
          WHERE machine_id = :NEW.machine_id
@@ -783,9 +972,10 @@ END;
 /
 
 CREATE OR REPLACE TRIGGER trg_incident_severity_rules
-AFTER UPDATE OF severity ON incident
+AFTER UPDATE OF severity, status ON incident
 FOR EACH ROW
-WHEN (NEW.severity IN ('HIGH', 'CRITICAL') AND OLD.severity NOT IN ('HIGH', 'CRITICAL'))
+WHEN (NEW.severity IN ('HIGH', 'CRITICAL') AND NEW.status = 'OPEN'
+      AND (OLD.severity NOT IN ('HIGH', 'CRITICAL') OR OLD.status <> 'OPEN'))
 BEGIN
     UPDATE machine
        SET status = 'OUT_OF_ORDER'
