@@ -21,6 +21,9 @@
 --    calendar days (A9), so each one has a CHECK that its time part is
 --    midnight; otherwise period comparisons (BR-2, BR-3, BR-7, BR-8) and the
 --    MEMBERSHIP key (member_id, start_date) would be wrong.
+--  * Default times are local makerspace time (A1). CURRENT_TIMESTAMP and
+--    CURRENT_DATE depend on the time zone of the client session, so they are
+--    not used.
 --  * Oracle stores '' as NULL, so NOT NULL also rules out empty strings.
 --  * The three "checked at the end of the transaction" rules of Section 7.3
 --    (S1 total, BR-12 at least one LEAD, BR-13 at least one member, room or
@@ -221,7 +224,7 @@ CREATE TABLE reservation (
     start_time        TIMESTAMP     NOT NULL,
     end_time          TIMESTAMP     NOT NULL,
     status            VARCHAR2(10)  NOT NULL,
-    created_at        TIMESTAMP     DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_at        TIMESTAMP     DEFAULT CAST(SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul' AS TIMESTAMP) NOT NULL,
     purpose           VARCHAR2(200),
     member_id         INTEGER       NOT NULL,        -- MAKES (R8)
     room_id           INTEGER,                       -- BOOKS_ROOM (R9), ROOM rows only
@@ -307,7 +310,7 @@ CREATE UNIQUE INDEX uk_workshop_one_lead ON workshop_instructor (
 CREATE TABLE workshop_registration (
     workshop_id         INTEGER      NOT NULL,
     member_id           INTEGER      NOT NULL,
-    registration_date   DATE         DEFAULT TRUNC(CURRENT_DATE) NOT NULL,
+    registration_date   DATE         DEFAULT TRUNC(CAST(SYSTIMESTAMP AT TIME ZONE 'Europe/Istanbul' AS DATE)) NOT NULL,
     attendance_status   VARCHAR2(10) DEFAULT 'REGISTERED' NOT NULL,
     CONSTRAINT pk_workshop_registration PRIMARY KEY (workshop_id, member_id),
     CONSTRAINT fk_workshop_registration_ws FOREIGN KEY (workshop_id)
