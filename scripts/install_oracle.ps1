@@ -160,9 +160,15 @@ function Wait-UntilReady {
     $waited = 0
     while ($waited -lt $ReadyTimeout) {
         if (-not (Test-ContainerRunning)) { Stop-WithError "the container stopped. See: scripts\install_oracle.ps1 logs" }
-        $health = & $script:Rt container inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' $Container 2> $null
+        # The log line appears when the first start has created the app user. It
+        # stays in the log after a restart, so also ask the database itself.
         $logs = & $script:Rt logs $Container 2>&1 | Out-String
-        if ("$health".Trim() -eq 'healthy' -or $logs -match 'DATABASE IS READY TO USE') {
+        $ready = $false
+        if ($logs -match 'DATABASE IS READY TO USE') {
+            & $script:Rt exec $Container healthcheck.sh *> $null
+            $ready = $LASTEXITCODE -eq 0
+        }
+        if ($ready) {
             Write-Step 'Database is ready.'
             return
         }
@@ -171,6 +177,15 @@ function Wait-UntilReady {
         if ($waited % 60 -eq 0) { Write-Step "  still starting... (${waited}s)" }
     }
     Stop-WithError "database not ready after ${ReadyTimeout}s. See: scripts\install_oracle.ps1 logs"
+}
+
+# Look up FREEPDB1 in tnsnames.ora first. The image tries it as a host name
+# first (EZCONNECT), and on some networks that DNS lookup only times out after
+# about 30 seconds, at every login. The setting is kept in the data volume.
+function Set-FastLogin {
+    $inner = 'sed -i --follow-symlinks ''s/(EZCONNECT, *TNSNAMES)/(TNSNAMES, EZCONNECT)/'' $ORACLE_HOME/network/admin/sqlnet.ora'
+    & $script:Rt exec $Container sh -c $inner
+    if ($LASTEXITCODE -ne 0) { Write-Host 'warning: could not change sqlnet.ora; logins may be slow.' -ForegroundColor Yellow }
 }
 
 function Get-DataLocation {
@@ -242,6 +257,7 @@ function Invoke-Install {
         $Image | Out-Null
 
     Wait-UntilReady
+    Set-FastLogin
     Show-Info
 }
 
@@ -253,6 +269,7 @@ function Invoke-Start {
         Invoke-Runtime start $Container | Out-Null
         Wait-UntilReady
     }
+    Set-FastLogin
     Show-Info
 }
 

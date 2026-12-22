@@ -96,12 +96,13 @@ EOF
 
 wait_until_ready() {
     log "Waiting for the database to become ready (first start takes a few minutes)..."
-    local waited=0 status
+    local waited=0
     while (( waited < READY_TIMEOUT )); do
         container_running || die "the container stopped. See: $0 logs"
-        status="$("$RT" container inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$ORACLE_CONTAINER" 2>/dev/null || true)"
-        if [[ "$status" == "healthy" ]] \
-           || "$RT" logs "$ORACLE_CONTAINER" 2>&1 | grep -q 'DATABASE IS READY TO USE'; then
+        # The log line appears when the first start has created the app user. It
+        # stays in the log after a restart, so also ask the database itself.
+        if grep -q 'DATABASE IS READY TO USE' <<<"$("$RT" logs "$ORACLE_CONTAINER" 2>&1)" \
+           && "$RT" exec "$ORACLE_CONTAINER" healthcheck.sh >/dev/null 2>&1; then
             log "Database is ready."
             return 0
         fi
@@ -110,6 +111,15 @@ wait_until_ready() {
         (( waited % 60 == 0 )) && log "  still starting... (${waited}s)"
     done
     die "database not ready after ${READY_TIMEOUT}s. See: $0 logs"
+}
+
+# Look up FREEPDB1 in tnsnames.ora first. The image tries it as a host name
+# first (EZCONNECT), and on some networks that DNS lookup only times out after
+# about 30 seconds, at every login. The setting is kept in the data directory.
+speed_up_logins() {
+    "$RT" exec "$ORACLE_CONTAINER" sh -c \
+        'sed -i --follow-symlinks "s/(EZCONNECT, *TNSNAMES)/(TNSNAMES, EZCONNECT)/" $ORACLE_HOME/network/admin/sqlnet.ora' \
+        || warn "could not change sqlnet.ora; logins may be slow."
 }
 
 print_info() {
@@ -176,6 +186,7 @@ cmd_install() {
         "$ORACLE_IMAGE" >/dev/null
 
     wait_until_ready
+    speed_up_logins
     print_info
 }
 
@@ -187,6 +198,7 @@ cmd_start() {
         "$RT" start "$ORACLE_CONTAINER" >/dev/null
         wait_until_ready
     fi
+    speed_up_logins
     print_info
 }
 

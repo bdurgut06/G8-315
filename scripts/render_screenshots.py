@@ -52,6 +52,8 @@ SECTION = {
     "queries": re.compile(r"^==== Q\d"),
     "show": re.compile(r"^==== [A-Z_]+$"),
 }
+# The second line of a long answer in db/test_triggers.sql (indented 65 columns).
+WRAPPED = re.compile(r"^ {65}\S")
 TITLES = {
     "rebuild": "Rebuild: drop, create, populate, triggers, row counts",
     "test": "Constraint and trigger tests",
@@ -86,6 +88,14 @@ def table_header(block):
     return [block[0] + "  (continued)"]
 
 
+def page_end(lines, limit):
+    """Where to cut lines so that a wrapped answer of a test stays together."""
+    cut = limit
+    while 1 < cut < len(lines) and WRAPPED.match(lines[cut]):
+        cut -= 1
+    return cut
+
+
 def pages(lines, pattern, max_lines=MAX_LINES):
     """Group blocks into pages of at most max_lines lines."""
     result, page = [], []
@@ -101,11 +111,13 @@ def pages(lines, pattern, max_lines=MAX_LINES):
             page = block
             continue
         head = table_header(block)
-        first, rest = block[:max_lines], block[max_lines:]
+        cut = page_end(block, max_lines)
+        first, rest = block[:cut], block[cut:]
         result.append(first)
         step = max_lines - len(head)
         while rest:
-            chunk, rest = head + rest[:step], rest[step:]
+            cut = page_end(rest, step)
+            chunk, rest = head + rest[:cut], rest[cut:]
             if rest:
                 result.append(chunk)
             else:
