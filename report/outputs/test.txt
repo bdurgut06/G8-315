@@ -114,7 +114,7 @@ PASS   BR-6   machine that is OUT_OF_ORDER                     ORA-20106: BR-6: 
 PASS   BR-17  attendee_count above the room capacity (10)      ORA-20117: BR-17: attendee_count 11 exceeds the room capacity 10
 PASS   BR-17  room booking without attendee_count              ORA-02290: check constraint (G8.CK_RESERVATION_SUBCLASS) violated
 PASS   BR-9   booking just within the weekly limit             accepted
-PASS   BR-9   bookings above the weekly limit                  ORA-20109: BR-9: member 9101 would have 41 reserved hours in the week of 2026-12-28
+PASS   BR-9   bookings above the weekly limit                  ORA-20109: BR-9: member 9101 would have 41 reserved hours in the week of 2027-01-04
                                                                  (limit 40)
 PASS   BR-7   hazardous machine without certification          ORA-20107: BR-7: member 9101 has no valid certification for machine type 9101
 PASS   BR-7   hazardous machine after certification            accepted
@@ -137,6 +137,9 @@ PASS   BR-12  second LEAD in one workshop                      ORA-00001: unique
 PASS   BR-22  registration for a completed workshop            ORA-20122: BR-22: workshop 1 is not open for registration
 PASS   BR-22  attendance recorded before the start             ORA-20122: BR-22: attendance can be recorded only after the workshop has started
 PASS   BR-3   workshop registration without membership         ORA-20103: BR-3: member 9102 has no ACTIVE membership on the workshop day
+PASS   BR-22  cancelled registration made active again         accepted
+PASS   BR-22  active again in a cancelled workshop             ORA-20122: BR-22: workshop 9102 is not open for registration
+PASS   BR-3   active again after the membership is cancelled   ORA-20103: BR-3: member 9101 has no ACTIVE membership on the workshop day
 PASS   BR-23  cancelled workshop cancels its registrations     accepted
 PASS   BR-2   second overlapping ACTIVE membership             ORA-20102: BR-2: member 9101 would hold two overlapping ACTIVE memberships
 PASS   BR-2   renewal that starts the day after the end        accepted
@@ -157,7 +160,7 @@ PASS   BR-16  revoked certification cancels bookings           accepted
 PASS   BR-14  HIGH incident sets the machine OUT_OF_ORDER      accepted
 PASS   BR-14  severity raised to CRITICAL later                accepted
 
-50 passed, 0 failed
+53 passed, 0 failed
 
 == Rows left behind by the tests (expected: 0)
 
