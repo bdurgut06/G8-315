@@ -1,7 +1,7 @@
 -- =============================================================================
 -- CENG315 G8 - Makerspace Management System
 -- Drops every table created by db/create_tables.sql (and all of their data),
--- together with their triggers and the g8_counters package.
+-- together with their triggers and the packages g8_counters and g8_rules.
 -- Run as the application user (G8). Tables are dropped children first, so no
 -- CASCADE CONSTRAINTS is needed; IF EXISTS (Oracle 23ai) skips missing ones.
 -- =============================================================================
@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS member PURGE;
 DROP TABLE IF EXISTS person_phone PURGE;
 DROP TABLE IF EXISTS person PURGE;
 
--- Package used by the counter triggers of create_tables.sql (the triggers are
--- dropped with their tables).
+-- Packages used by the triggers of create_tables.sql and triggers.sql (the
+-- triggers are dropped with their tables).
+DROP PACKAGE IF EXISTS g8_rules;
 DROP PACKAGE IF EXISTS g8_counters;
