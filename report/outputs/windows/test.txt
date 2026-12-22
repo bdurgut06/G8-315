@@ -1,0 +1,167 @@
+$ pwsh -File scripts\rebuild_db.ps1 test
+==> Running db/run_tests.sql as G8 ...
+
+######## Counter columns and deferred CHECK constraints (db/test_counters.sql)
+
+== Counters of the sample data (all must satisfy the rules)
+
+VIOLATION                                    CNT
+------------------------------------- ----------
+PERSON with role_count < 1                     0
+WORKSHOP with lead_count <> 1                  0
+INCIDENT with no member/room/machine           0
+role_count differs from subclass rows          0
+lead_count differs from LEAD rows              0
+involvement_count differs from rows            0
+
+== Test 1: a person inserted together with a MEMBER row (expected: OK)
+
+ PERSON_ID ROLE_COUNT
+---------- ----------
+      9001          1
+OK
+
+== Test 2: a workshop inserted together with its LEAD (expected: OK)
+
+WORKSHOP_ID LEAD_COUNT
+----------- ----------
+       9001          1
+OK
+
+== Test 3: an incident inserted together with an involved machine (expected: OK)
+
+INCIDENT_ID    ROOM_ID INVOLVEMENT_COUNT
+----------- ---------- -----------------
+       9001                            1
+OK
+
+== Test 4: a person without any role (expected: error at COMMIT, ORA-02091 / ORA-02290)
+COMMIT
+*
+ERROR at line 1:
+ORA-02091: transaction rolled back
+ORA-02290: check constraint (G8.CK_PERSON_ROLE_COUNT) violated
+Help: https://docs.oracle.com/error-help/db/ora-02091/
+
+
+
+== Test 5: a workshop without a LEAD instructor (expected: error at COMMIT)
+COMMIT
+*
+ERROR at line 1:
+ORA-02091: transaction rolled back
+ORA-02290: check constraint (G8.CK_WORKSHOP_LEAD_COUNT) violated
+Help: https://docs.oracle.com/error-help/db/ora-02091/
+
+
+
+== Test 6: an incident with no member, room or machine (expected: error at COMMIT)
+COMMIT
+*
+ERROR at line 1:
+ORA-02091: transaction rolled back
+ORA-02290: check constraint (G8.CK_INCIDENT_INVOLVEMENT) violated
+Help: https://docs.oracle.com/error-help/db/ora-02091/
+
+
+
+== Test 7: changing a counter directly (expected: ORA-20001, ORA-20002, ORA-20003)
+UPDATE person SET role_count = 5 WHERE person_id = (SELECT MIN(person_id) FROM person)
+       *
+ERROR at line 1:
+ORA-20001: PERSON.role_count is maintained by triggers and cannot be changed directly
+ORA-06512: at "G8.TRG_PERSON_ROLE_COUNT_GUARD", line 5
+ORA-04088: error during execution of trigger 'G8.TRG_PERSON_ROLE_COUNT_GUARD'
+
+
+UPDATE workshop SET lead_count = 0 WHERE workshop_id = (SELECT MIN(workshop_id) FROM workshop)
+       *
+ERROR at line 1:
+ORA-20002: WORKSHOP.lead_count is maintained by triggers and cannot be changed directly
+ORA-06512: at "G8.TRG_WORKSHOP_LEAD_COUNT_GUARD", line 5
+ORA-04088: error during execution of trigger 'G8.TRG_WORKSHOP_LEAD_COUNT_GUARD'
+
+
+UPDATE incident SET involvement_count = 9 WHERE incident_id = (SELECT MIN(incident_id) FROM incident)
+       *
+ERROR at line 1:
+ORA-20003: INCIDENT.involvement_count is maintained by triggers and cannot be changed directly
+ORA-06512: at "G8.TRG_INCIDENT_INVOLVEMENT_GUARD", line 5
+ORA-04088: error during execution of trigger 'G8.TRG_INCIDENT_INVOLVEMENT_GUARD'
+
+
+
+== Rows left behind by the tests (expected: 0)
+
+ TEST_ROWS
+----------
+         0
+
+######## Business-rule triggers (db/test_triggers.sql)
+
+Result Rule   Test                                             Answer of the database
+------ ------ ------------------------------------------------ ----------------------------------------------------------------------------------------
+PASS   BR-5   room booking, free slot                          accepted
+PASS   BR-5   overlapping booking of the same room             ORA-20105: BR-5: room 9101 is already booked at that time
+PASS   BR-5   back-to-back bookings 10-12 and 12-14            accepted
+PASS   BR-5   overlapping booking of the same machine          ORA-20105: BR-5: machine 9101 is already booked at that time
+PASS   BR-5   a cancelled booking does not block the slot      accepted
+PASS   BR-4   reservation that starts in the past              ORA-20104: BR-4: a reservation cannot start in the past
+PASS   BR-3   member without an ACTIVE membership              ORA-20103: BR-3: member 9102 has no ACTIVE membership for the whole booking
+PASS   BR-3   reservation after the membership ends            ORA-20103: BR-3: member 9101 has no ACTIVE membership for the whole booking
+PASS   BR-6   room that is not bookable                        ORA-20106: BR-6: room 9102 cannot be booked (status AVAILABLE, bookable FALSE)
+PASS   BR-6   machine that is OUT_OF_ORDER                     ORA-20106: BR-6: machine 9103 is OUT_OF_ORDER
+PASS   BR-17  attendee_count above the room capacity (10)      ORA-20117: BR-17: attendee_count 11 exceeds the room capacity 10
+PASS   BR-17  room booking without attendee_count              ORA-02290: check constraint (G8.CK_RESERVATION_SUBCLASS) violated
+PASS   BR-9   booking just within the weekly limit             accepted
+PASS   BR-9   bookings above the weekly limit                  ORA-20109: BR-9: member 9101 would have 41 reserved hours in the week of 2027-01-04
+                                                                 (limit 40)
+PASS   BR-7   hazardous machine without certification          ORA-20107: BR-7: member 9101 has no valid certification for machine type 9101
+PASS   BR-7   hazardous machine after certification            accepted
+PASS   BR-24  new reservation that is not CONFIRMED            ORA-20124: BR-24: a new reservation must be CONFIRMED
+PASS   BR-24  cancel a future reservation                      accepted
+PASS   BR-24  CANCELLED -> CONFIRMED (final status)            ORA-20124: BR-24: status CANCELLED is final
+PASS   BR-24  COMPLETED before the end time                    ORA-20124: BR-24: COMPLETED can be recorded only after the end time
+PASS   BR-24  COMPLETED -> CANCELLED (final status)            ORA-20124: BR-24: status COMPLETED is final
+PASS   BR-24  workshop COMPLETED before its end time           ORA-20124: BR-24: a workshop can be COMPLETED only after its end time
+PASS   BR-10  workshop in a room that is reserved              ORA-20110: BR-10: room 9101 is reserved at that time
+PASS   BR-10  room booking during a workshop                   ORA-20110: BR-10: room 9101 hosts a workshop at that time
+PASS   BR-10  two workshops in one room at the same time       ORA-20110: BR-10: another workshop is held in the same room at that time
+PASS   BR-18  machine booking during a workshop on its type    ORA-20118: BR-18: a workshop on this machine type is held in room 9101 at that time
+PASS   BR-18  workshop over a booking of a covered machine     ORA-20118: BR-18: machines of this type in room 9101 are reserved at that time
+PASS   BR-11  workshop capacity above the room capacity        ORA-20111: BR-11: workshop capacity 11 exceeds the room capacity 10
+PASS   BR-11  more registrations than the capacity (1)         ORA-20111: BR-11: workshop 9102 is full (capacity 1)
+PASS   BR-12  instructor in two overlapping workshops          ORA-20112: BR-12: instructor 9105 would conduct two overlapping workshops
+PASS   BR-12  second LEAD in one workshop                      ORA-00001: unique constraint (G8.UK_WORKSHOP_ONE_LEAD) violated on table
+                                                                 G8.WORKSHOP_INSTRUCTOR columns (SYS_NC00004$)
+PASS   BR-22  registration for a completed workshop            ORA-20122: BR-22: workshop 1 is not open for registration
+PASS   BR-22  attendance recorded before the start             ORA-20122: BR-22: attendance can be recorded only after the workshop has started
+PASS   BR-3   workshop registration without membership         ORA-20103: BR-3: member 9102 has no ACTIVE membership on the workshop day
+PASS   BR-23  cancelled workshop cancels its registrations     accepted
+PASS   BR-2   second overlapping ACTIVE membership             ORA-20102: BR-2: member 9101 would hold two overlapping ACTIVE memberships
+PASS   BR-2   renewal that starts the day after the end        accepted
+PASS   BR-23  cancelled membership cancels future bookings     accepted
+PASS   BR-19  certification after the completed workshop       accepted
+PASS   BR-8   expiry_date is set to issue_date + 12 months     accepted
+PASS   BR-8   second overlapping ACTIVE certification          ORA-20108: BR-8: member 9101 would hold two overlapping ACTIVE certifications of type
+                                                                 9101
+PASS   BR-19  issued by an instructor who did not teach it     ORA-20119: BR-19: member 9101 attended no completed workshop of type 9101 run by
+                                                                 instructor 9105
+PASS   BR-19  member who did not attend a workshop             ORA-20119: BR-19: member 9102 attended no completed workshop of type 9101 run by
+                                                                 instructor 9104
+PASS   BR-21  member under 18 (attended the workshop)          ORA-20121: BR-21: member 9103 is under 18 on the issue date
+PASS   BR-20  instructor certifies themselves                  ORA-02290: check constraint (G8.CK_CERTIFICATION_NOT_SELF) violated
+PASS   BR-16  machine to maintenance cancels its bookings      accepted
+PASS   BR-16  room closed cancels its bookings                 accepted
+PASS   BR-16  revoked certification cancels bookings           accepted
+PASS   BR-14  HIGH incident sets the machine OUT_OF_ORDER      accepted
+PASS   BR-14  severity raised to CRITICAL later                accepted
+
+50 passed, 0 failed
+
+== Rows left behind by the tests (expected: 0)
+
+ TEST_ROWS
+----------
+         0
+==> db/run_tests.sql finished.
