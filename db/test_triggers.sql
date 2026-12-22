@@ -301,6 +301,27 @@ BEGIN
         VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
         INSERT INTO workshop_instructor (workshop_id, instructor_id, role) VALUES (9102, 9105, 'LEAD');
         INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9102); END;]');
+    t('BR-22', 'cancelled registration made active again', 0, q'[BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        INSERT INTO workshop_instructor (workshop_id, instructor_id, role) VALUES (9102, 9105, 'LEAD');
+        INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9101);
+        UPDATE workshop_registration SET attendance_status = 'CANCELLED' WHERE workshop_id = 9102;
+        UPDATE workshop_registration SET attendance_status = 'REGISTERED' WHERE workshop_id = 9102; END;]');
+    t('BR-22', 'active again in a cancelled workshop', -20122, q'[BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        INSERT INTO workshop_instructor (workshop_id, instructor_id, role) VALUES (9102, 9105, 'LEAD');
+        INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9101);
+        UPDATE workshop SET status = 'CANCELLED' WHERE workshop_id = 9102;
+        UPDATE workshop_registration SET attendance_status = 'REGISTERED' WHERE workshop_id = 9102; END;]');
+    t('BR-3', 'active again after the membership is cancelled', -20103, q'[BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        INSERT INTO workshop_instructor (workshop_id, instructor_id, role) VALUES (9102, 9105, 'LEAD');
+        INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9101);
+        UPDATE membership SET status = 'CANCELLED' WHERE member_id = 9101;
+        UPDATE workshop_registration SET attendance_status = 'REGISTERED' WHERE workshop_id = 9102; END;]');
     t('BR-23', 'cancelled workshop cancels its registrations', 0, q'[DECLARE v_left PLS_INTEGER; BEGIN
         INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
         VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);

@@ -533,7 +533,9 @@ COMPOUND TRIGGER
         SELECT status, start_time INTO v_status, v_start
           FROM workshop WHERE workshop_id = :NEW.workshop_id;
 
-        IF INSERTING OR UPDATING('workshop_id') OR UPDATING('member_id') THEN
+        -- A cancelled registration that becomes active again counts as a new one.
+        IF INSERTING OR UPDATING('workshop_id') OR UPDATING('member_id')
+           OR (:OLD.attendance_status = 'CANCELLED' AND :NEW.attendance_status <> 'CANCELLED') THEN
             -- BR-22: only while SCHEDULED and before the start
             IF v_status <> 'SCHEDULED' OR LOCALTIMESTAMP >= v_start THEN
                 g8_rules.fail(22, 'workshop ' || :NEW.workshop_id
