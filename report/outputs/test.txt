@@ -165,8 +165,21 @@ PASS   BR-16  room closed cancels its bookings                 accepted
 PASS   BR-16  revoked certification cancels bookings           accepted
 PASS   BR-14  HIGH incident sets the machine OUT_OF_ORDER      accepted
 PASS   BR-14  severity raised to CRITICAL later                accepted
+PASS   BR-9   bookings of 1 h 40 min up to the exact limit     accepted
+PASS   BR-4   booking moved into the past                      ORA-20104: BR-4: a reservation cannot start in the past
+PASS   BR-4   past booking from another session time zone      ORA-20104: BR-4: a reservation cannot start in the past
+PASS   BR-24  booking moved and COMPLETED in one UPDATE        ORA-20124: BR-24: the booking can be changed only while it is CONFIRMED
+PASS   BR-24  new time slot for a COMPLETED booking            ORA-20124: BR-24: the booking can be changed only while it is CONFIRMED
+PASS   BR-24  workshop moved and COMPLETED in one UPDATE       ORA-20124: BR-24: the workshop can be changed only while it is SCHEDULED
+PASS   BR-11  room capacity below a planned workshop           ORA-20111: BR-11: room 9101 has a planned workshop with a capacity above 4
+PASS   BR-17  room capacity below a planned reservation        ORA-20117: BR-17: room 9101 has a reservation for more than 3 attendees
+PASS   BR-18  booked machine moved to a workshop on its type   ORA-20118: BR-18: machine 9101 is reserved during a workshop on its type in that room
+PASS   BR-3   moved workshop cancels uncovered registrations   accepted
+PASS   BR-16  revocation, type needs no certification          accepted
+PASS   BR-14  RESOLVED incident leaves the machine AVAILABLE   accepted
+PASS   BR-14  reopened HIGH incident                           accepted
 
-56 passed, 0 failed
+69 passed, 0 failed
 
 == Rows left behind by the tests (expected: 0)
 

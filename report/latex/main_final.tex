@@ -863,10 +863,11 @@ membership contains the workshop's date. & Trigger on RESERVATION and
 WORKSHOP\_\allowbreak{}REGISTRATION \\ \hline
 BR-4 & A reservation ends after it starts. When a reservation is
 created, its start time cannot be in the past. This is checked only at
-creation, so a past reservation can later be marked COMPLETED or
+creation \addedimpl{and when the booking is moved to another start time},
+so a past reservation can later be marked COMPLETED or
 NO\_\allowbreak{}SHOW. & Check constraint (end\_\allowbreak{}time after
 start\_\allowbreak{}time) + trigger that runs only when a reservation is
-inserted \\ \hline
+inserted \addedimpl{or its start time changes} \\ \hline
 BR-5 & No overlapping bookings: two non-cancelled reservations of the
 same room, or of the same machine, may not overlap. Slots are half-open
 {[}start, end), so 14:00--16:00 and 16:00--18:00 do not conflict. \added{The
@@ -920,11 +921,12 @@ the three is rejected.} & NOT NULL foreign key + \deleted{check at the end of th
 transaction} \addedimpl{deferred CHECK on INCIDENT.room\_\allowbreak{}id and
 INCIDENT.involvement\_\allowbreak{}count, kept by triggers on
 INCIDENT\_\allowbreak{}MEMBER and INCIDENT\_\allowbreak{}MACHINE (Section 7.3)} \\ \hline
-BR-14 & When an incident with severity HIGH or CRITICAL involves a
+BR-14 & When an \addedimpl{OPEN} incident with severity HIGH or CRITICAL involves a
 machine, the system automatically sets that machine's status to
 OUT\_\allowbreak{}OF\_\allowbreak{}ORDER. Only a technician can set it
 back to AVAILABLE after the repair. & Trigger on
-INCIDENT\_\allowbreak{}MACHINE and on changes to INCIDENT.severity +
+INCIDENT\_\allowbreak{}MACHINE and on changes to INCIDENT.severity \addedimpl{or
+INCIDENT.status} +
 update permission on MACHINE.status given only to technicians \\ \hline
 BR-15 & Records with history are never deleted. Their status changes
 instead: reservations, workshop registrations, memberships and workshops
@@ -968,14 +970,18 @@ through a view of their own workshops \\ \hline
 BR-23 & When a workshop is CANCELLED, all of its registrations become
 CANCELLED. When a membership is CANCELLED, the member's future CONFIRMED
 reservations and workshop registrations that are no longer covered by
-another ACTIVE membership become CANCELLED. & Trigger on WORKSHOP and
+another ACTIVE membership become CANCELLED. \addedimpl{The same holds for
+registrations that are no longer covered because the workshop is moved to
+another day.} & Trigger on WORKSHOP and
 MEMBERSHIP \\ \hline
 BR-24 & Status changes follow a fixed order. A reservation can be
 CANCELLED only before its start\_\allowbreak{}time, marked
 NO\_\allowbreak{}SHOW only after its start\_\allowbreak{}time and marked
 COMPLETED only after its end\_\allowbreak{}time. A workshop can be marked
 COMPLETED only after its end\_\allowbreak{}time. CANCELLED, COMPLETED and
-NO\_\allowbreak{}SHOW are final and cannot be changed. & Trigger on
+NO\_\allowbreak{}SHOW are final and cannot be changed. \addedimpl{What was booked
+(time slot, member, room, machine, capacity) can be changed only while the
+reservation is CONFIRMED or the workshop is SCHEDULED.} & Trigger on
 RESERVATION and WORKSHOP \\
 \end{longtable}
 }
@@ -996,7 +1002,8 @@ RESERVATION and WORKSHOP \\
   \textbf{Past reservations (BR-4):} ``not in the past'' depends on the
   current time, so it cannot be a permanent constraint on the row; an
   old reservation would break it as soon as its status is updated. It is
-  checked once, at creation.
+  checked at creation\addedimpl{ and when the start time is changed; otherwise a
+  booking could be moved into the past and then marked COMPLETED}.
 \item
   \textbf{Overlapping bookings (BR-5):} rooms and machines are checked
   separately because a room reservation has no machine and a machine
@@ -1551,7 +1558,8 @@ time}.
 trg\_\allowbreak{}reservation\_\allowbreak{}rules & RESERVATION & BR-3, BR-4, BR-5, BR-6, BR-7,
 BR-9, BR-10, BR-17, BR-18, BR-24 \\ \hline
 trg\_\allowbreak{}workshop\_\allowbreak{}rules & WORKSHOP & BR-10, BR-11, BR-12, BR-18, BR-24;
-BR-23 (cancels the registrations of a cancelled workshop) \\ \hline
+BR-23 (cancels the registrations of a cancelled workshop and those no longer
+covered when a workshop is moved) \\ \hline
 trg\_\allowbreak{}workshop\_\allowbreak{}instructor\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}INSTRUCTOR & BR-12
 (overlapping workshops of an instructor) \\ \hline
 trg\_\allowbreak{}registration\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}REGISTRATION & BR-3, BR-11,
@@ -1560,7 +1568,8 @@ trg\_\allowbreak{}membership\_\allowbreak{}rules & MEMBERSHIP & BR-2; BR-23 (can
 bookings and registrations of a cancelled membership) \\ \hline
 trg\_\allowbreak{}certification\_\allowbreak{}rules & CERTIFICATION & BR-8 (sets expiry\_\allowbreak{}date,
 no overlapping ACTIVE certifications), BR-19, BR-21; BR-16 (revocation) \\ \hline
-trg\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}room\_\allowbreak{}rules & MACHINE, ROOM & BR-16 \\ \hline
+trg\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}room\_\allowbreak{}rules & MACHINE, ROOM & BR-16; BR-11,
+BR-17 (lower room capacity) and BR-18 (machine moved to another room) \\ \hline
 trg\_\allowbreak{}incident\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}incident\_\allowbreak{}severity\_\allowbreak{}rules
 & INCIDENT\_\allowbreak{}MACHINE, INCIDENT & BR-14 \\ \hline
 trg\_\allowbreak{}*\_\allowbreak{}role\_\allowbreak{}count, trg\_\allowbreak{}*\_\allowbreak{}lead\_\allowbreak{}count,
@@ -1587,6 +1596,26 @@ INCIDENT\_\allowbreak{}MACHINE & S1 total, BR-12 (exactly one LEAD), BR-13 (Sect
   not when only its status changes; so a booking that was valid when it was
   made can later be marked COMPLETED or NO\_\allowbreak{}SHOW (BR-4).
 \item
+  \textbf{Concurrent sessions.} A session does not see the uncommitted rows
+  of another session, so two overlapping bookings made at the same moment
+  could both pass a check that only counts rows. The triggers therefore first
+  lock the parent rows that the check depends on (member, room, machine,
+  workshop or instructor) with SELECT ... FOR UPDATE; the second session waits
+  until the first one commits and then sees its booking.
+\item
+  \textbf{Current time.} ``Now'' is the time in Turkey, computed from
+  SYSTIMESTAMP by the function g8\_\allowbreak{}rules.local\_\allowbreak{}now. LOCALTIMESTAMP
+  is not used, because it depends on the time zone of the client session.
+\item
+  \textbf{Weekly hours (BR-9).} The time slots are added up in seconds. In
+  hours, 1 h 40 min is rounded to 1.666...67, and a member who reaches the
+  limit exactly could be rejected.
+\item
+  \textbf{Later changes of rooms and machines.} Lowering a room's capacity
+  below a planned workshop or reservation (BR-11, BR-17) and moving a booked
+  machine to a room where a workshop on its type is held at that time (BR-18)
+  are rejected.
+\item
   \textbf{BR-24 at insertion.} A new reservation must be inserted as
   CONFIRMED; CANCELLED, COMPLETED and NO\_\allowbreak{}SHOW can only be reached by
   a later status change.
@@ -1605,12 +1634,14 @@ db/test\_\allowbreak{}triggers.sql. The first shows that the three
 end-of-transaction rules accept a correct transaction and reject an
 incorrect one at COMMIT (ORA-02091 / ORA-02290), and that the counters
 cannot be changed directly. The second inserts its own test rows and runs
-56 tests: for every rule at least one change that must be rejected and,
+69 tests: for every rule at least one change that must be rejected and,
 where it matters, one that must be accepted (for example, back-to-back
 bookings 10:00--12:00 and 12:00--14:00, or a renewal that starts the day
 after the previous membership ends). Each test runs in a savepoint that is
-rolled back, so the sample data is not changed. All 56 tests pass
-(CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf, Section 2). A separate check confirmed that the sample data itself
+rolled back, so the sample data is not changed. All 69 tests pass
+(CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf, Section 2). If a test fails, the script ends with an error. The locks
+cannot be tested in one session; they were checked separately with pairs of
+sessions that made conflicting changes at the same time. A separate check confirmed that the sample data itself
 satisfies the rules that the triggers check.
 
 \subsection{8.4 Analysis queries}\label{impl-queries}
@@ -1703,9 +1734,10 @@ login account management are treated.''
 
 \addedimpl{\textbf{Implementation and final revision (Step 3 and Step 4).}}
 \addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to the project files and a
-local Oracle container) were used for the review of the revised report and for
-the implementation. The prompts below are the exact requests whose outputs were used, written in
-Turkish, with an English translation.}
+local Oracle container) were used for the review of the revised report, for
+the implementation, and for the review of the pull requests and the corrections
+that followed. The prompts below are the exact requests whose outputs were used;
+those written in Turkish have an English translation.}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.40}|P{0.60}|}
@@ -1750,7 +1782,14 @@ A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per mem
 ``bahsettigimiz project guideline bu, buna göre eleştir.'' (These are the project guidelines; review the work against them.) &
 The finding that this section must contain the exact prompts \\ \hline
 ``Hepsini düzelt'' (Fix all of them.) &
-The tests of BR-1 and BR-15, query Q3b and the exact prompts in this table \\
+The tests of BR-1 and BR-15, query Q3b and the exact prompts in this table \\ \hline
+``Review all prs''; ``merge them take screenshots on my machine''; ``Yes, do
+that.'' (answer to the offer to fix the errors found in the review); ``Apply
+your suggestion'' (merge these corrections with the new report layout) & A list of
+errors in db/triggers.sql, db/queries.sql and the test scripts; their
+corrections (row locks, weekly hours, status rules, resolved incidents,
+revocation, time zone, room and machine changes), 13 more tests and the
+corresponding texts in Sections 6.2 and 8 \\
 \end{longtable}
 }
 

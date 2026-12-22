@@ -8,7 +8,8 @@
 --
 -- The script inserts its own test rows (ids 9101..9199), runs every test in a
 -- savepoint that is rolled back afterwards, and rolls everything back at the
--- end, so the sample data is unchanged. Each line shows PASS or FAIL, the rule,
+-- end, so the sample data is unchanged. If a test fails, the script ends with
+-- an error (and a non-zero exit code of SQL*Plus). Each line shows PASS or FAIL, the rule,
 -- what was tried and how the database answered. Times are relative to today
 -- (most tests use the Monday two weeks ahead), so the script can be run on
 -- any day. It takes about 5 seconds: one fixture workshop has to start and
@@ -20,6 +21,7 @@ SET FEEDBACK OFF
 SET DEFINE OFF
 SET SERVEROUTPUT ON SIZE UNLIMITED FORMAT WRAPPED
 SET LINESIZE 200
+VARIABLE g_failed NUMBER
 
 -- -----------------------------------------------------------------------------
 -- Fixture: test people, rooms, machines and a completed training workshop
@@ -77,8 +79,8 @@ BEGIN
     -- A training workshop on the hazardous type that starts in 2 seconds and
     -- ends 1 second later: 9101 registers, attends, the workshop completes.
     INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id, machine_type_id)
-        VALUES (9101, 'Test Safety Training', LOCALTIMESTAMP + INTERVAL '2' SECOND,
-                LOCALTIMESTAMP + INTERVAL '3' SECOND, 5, 0, 'SCHEDULED', 9103, 9101);
+        VALUES (9101, 'Test Safety Training', g8_rules.local_now + INTERVAL '2' SECOND,
+                g8_rules.local_now + INTERVAL '3' SECOND, 5, 0, 'SCHEDULED', 9103, 9101);
     INSERT INTO workshop_instructor (workshop_id, instructor_id, role) VALUES (9101, 9104, 'LEAD');
     INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9101, 9101);
     INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9101, 9103);
@@ -95,10 +97,11 @@ DECLARE
     g_pass  PLS_INTEGER := 0;
     g_fail  PLS_INTEGER := 0;
     g_limit INTEGER;
+    g_zone  VARCHAR2(64) := SESSIONTIMEZONE;
 
     -- Runs p_sql (one statement or a BEGIN ... END block) in a savepoint and
     -- compares the error code with p_expect (0 = must be accepted).
-    -- #M# = Monday two weeks ahead, 00:00; #H# = one hour; #L# = weekly limit.
+    -- #M# = Monday two weeks ahead, 00:00; #N# = now; #H# = one hour; #L# = weekly limit.
     PROCEDURE t(p_rule IN VARCHAR2, p_test IN VARCHAR2, p_expect IN PLS_INTEGER, p_sql IN VARCHAR2) IS
         v_sql  VARCHAR2(32767);
         v_code PLS_INTEGER := 0;
@@ -107,8 +110,9 @@ DECLARE
         v_line VARCHAR2(200);
         v_cut  PLS_INTEGER;
     BEGIN
-        v_sql := REPLACE(REPLACE(REPLACE(p_sql,
-                     '#M#', 'CAST(TRUNC(LOCALTIMESTAMP + 14, ''IW'') AS TIMESTAMP)'),
+        v_sql := REPLACE(REPLACE(REPLACE(REPLACE(p_sql,
+                     '#M#', 'CAST(TRUNC(g8_rules.local_now + 14, ''IW'') AS TIMESTAMP)'),
+                     '#N#', 'g8_rules.local_now'),
                      '#H#', 'INTERVAL ''1'' HOUR'),
                      '#L#', TO_CHAR(g_limit));
         SAVEPOINT before_test;
@@ -120,6 +124,7 @@ DECLARE
                 v_msg  := SQLERRM;
         END;
         ROLLBACK TO before_test;
+        EXECUTE IMMEDIATE 'ALTER SESSION SET TIME_ZONE = ''' || g_zone || '''';
         IF v_code = p_expect THEN
             g_pass := g_pass + 1;
         ELSE
@@ -176,7 +181,7 @@ BEGIN
         VALUES ('MACHINE', #M# + 10 * #H#, #M# + 12 * #H#, 'CONFIRMED', 9103, 9101); END;]');
     t('BR-4', 'reservation that starts in the past', -20104, q'[
         INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
-        VALUES ('MACHINE', LOCALTIMESTAMP - 24 * #H#, LOCALTIMESTAMP - 23 * #H#, 'CONFIRMED', 9101, 9101)]');
+        VALUES ('MACHINE', #N# - 24 * #H#, #N# - 23 * #H#, 'CONFIRMED', 9101, 9101)]');
     t('BR-3', 'member without an ACTIVE membership', -20103, q'[
         INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
         VALUES ('MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9102, 9101)]');
@@ -413,7 +418,7 @@ BEGIN
         INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
         VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
         INSERT INTO incident (incident_id, occurred_at, description, severity, status, reported_by)
-        VALUES (9101, LOCALTIMESTAMP, 'Test fire', 'HIGH', 'OPEN', 9106);
+        VALUES (9101, #N#, 'Test fire', 'HIGH', 'OPEN', 9106);
         INSERT INTO incident_machine (incident_id, machine_id) VALUES (9101, 9101);
         SELECT status INTO v_machine FROM machine WHERE machine_id = 9101;
         SELECT status INTO v_res FROM reservation WHERE reservation_id = 9101;
@@ -421,13 +426,86 @@ BEGIN
             RAISE_APPLICATION_ERROR(-20999, 'machine ' || v_machine || ', booking ' || v_res); END IF; END;]');
     t('BR-14', 'severity raised to CRITICAL later', 0, q'[DECLARE v_machine VARCHAR2(20); BEGIN
         INSERT INTO incident (incident_id, occurred_at, description, severity, status, reported_by)
-        VALUES (9101, LOCALTIMESTAMP, 'Test smoke', 'LOW', 'OPEN', 9106);
+        VALUES (9101, #N#, 'Test smoke', 'LOW', 'OPEN', 9106);
         INSERT INTO incident_machine (incident_id, machine_id) VALUES (9101, 9101);
         UPDATE incident SET severity = 'CRITICAL' WHERE incident_id = 9101;
         SELECT status INTO v_machine FROM machine WHERE machine_id = 9101;
         IF v_machine <> 'OUT_OF_ORDER' THEN RAISE_APPLICATION_ERROR(-20999, 'machine ' || v_machine); END IF; END;]');
 
+    -- Changes of existing rows -------------------------------------------------
+    t('BR-9', 'bookings of 1 h 40 min up to the exact limit', 0, q'[BEGIN
+        FOR k IN 0 .. #L# * 60 / 100 - 1 LOOP
+            INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
+            VALUES ('MACHINE', #M# + k * 2 * #H#, #M# + k * 2 * #H# + INTERVAL '100' MINUTE, 'CONFIRMED', 9101, 9101);
+        END LOOP; END;]');
+    t('BR-4', 'booking moved into the past', -20104, q'[BEGIN
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        UPDATE reservation SET start_time = #N# - 3 * #H#, end_time = #N# - 2 * #H# WHERE reservation_id = 9101; END;]');
+    t('BR-4', 'past booking from another session time zone', -20104, q'[BEGIN
+        EXECUTE IMMEDIATE 'ALTER SESSION SET TIME_ZONE = ''-10:00''';
+        INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES ('MACHINE', #N# - 1 * #H#, #N# + 1 * #H#, 'CONFIRMED', 9101, 9101); END;]');
+    t('BR-24', 'booking moved and COMPLETED in one UPDATE', -20124, q'[BEGIN
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        UPDATE reservation SET status = 'COMPLETED', start_time = #N# - 3 * #H#, end_time = #N# - 2 * #H#
+         WHERE reservation_id = 9101; END;]');
+    t('BR-24', 'new time slot for a COMPLETED booking', -20124, q'[
+        UPDATE reservation SET start_time = #M# + 10 * #H#, end_time = #M# + 11 * #H#
+         WHERE reservation_id = (SELECT MIN(reservation_id) FROM reservation
+                                  WHERE status = 'COMPLETED')]');
+    t('BR-24', 'workshop moved and COMPLETED in one UPDATE', -20124, q'[BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        UPDATE workshop SET status = 'COMPLETED', start_time = #N# - 3 * #H#, end_time = #N# - 2 * #H#
+         WHERE workshop_id = 9102; END;]');
+    t('BR-11', 'room capacity below a planned workshop', -20111, q'[BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        UPDATE room SET capacity = 4 WHERE room_id = 9101; END;]');
+    t('BR-17', 'room capacity below a planned reservation', -20117, q'[BEGIN
+        INSERT INTO reservation (reservation_type, start_time, end_time, status, member_id, room_id, attendee_count)
+        VALUES ('ROOM', #M# + 10 * #H#, #M# + 12 * #H#, 'CONFIRMED', 9101, 9101, 4);
+        UPDATE room SET capacity = 3 WHERE room_id = 9101; END;]');
+    t('BR-18', 'booked machine moved to a workshop on its type', -20118, q'[BEGIN
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id, machine_type_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9103, 9102);
+        UPDATE machine SET room_id = 9103 WHERE machine_id = 9101; END;]');
+    t('BR-3', 'moved workshop cancels uncovered registrations', 0, q'[DECLARE v_status VARCHAR2(10); BEGIN
+        INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
+        VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);
+        INSERT INTO workshop_registration (workshop_id, member_id) VALUES (9102, 9101);
+        UPDATE workshop SET start_time = #M# + 400, end_time = #M# + 400 + #H# WHERE workshop_id = 9102;
+        SELECT attendance_status INTO v_status FROM workshop_registration WHERE workshop_id = 9102;
+        IF v_status <> 'CANCELLED' THEN RAISE_APPLICATION_ERROR(-20999, 'still ' || v_status); END IF; END;]');
+    t('BR-16', 'revocation, type needs no certification', 0, q'[DECLARE v_status VARCHAR2(10); BEGIN
+        INSERT INTO certification (cert_id, issue_date, expiry_date, status, member_id, machine_type_id, issued_by)
+        VALUES (9101, TRUNC(SYSDATE), TRUNC(SYSDATE) + 1, 'ACTIVE', 9101, 9101, 9104);
+        UPDATE machine_type SET requires_certification = FALSE WHERE machine_type_id = 9101;
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9102);
+        UPDATE certification SET status = 'REVOKED' WHERE cert_id = 9101;
+        SELECT status INTO v_status FROM reservation WHERE reservation_id = 9101;
+        IF v_status <> 'CONFIRMED' THEN RAISE_APPLICATION_ERROR(-20999, 'now ' || v_status); END IF; END;]');
+    t('BR-14', 'RESOLVED incident leaves the machine AVAILABLE', 0, q'[DECLARE v_machine VARCHAR2(20); BEGIN
+        INSERT INTO incident (incident_id, occurred_at, description, severity, status, resolution_notes, resolved_at, reported_by)
+        VALUES (9101, #N# - 48 * #H#, 'Test, repaired', 'HIGH', 'RESOLVED', 'Fixed', #N# - 24 * #H#, 9106);
+        INSERT INTO incident_machine (incident_id, machine_id) VALUES (9101, 9101);
+        SELECT status INTO v_machine FROM machine WHERE machine_id = 9101;
+        IF v_machine <> 'AVAILABLE' THEN RAISE_APPLICATION_ERROR(-20999, 'machine ' || v_machine); END IF; END;]');
+    t('BR-14', 'reopened HIGH incident', 0, q'[DECLARE v_machine VARCHAR2(20); BEGIN
+        INSERT INTO incident (incident_id, occurred_at, description, severity, status, resolution_notes, resolved_at, reported_by)
+        VALUES (9101, #N# - 48 * #H#, 'Test, repaired', 'HIGH', 'RESOLVED', 'Fixed', #N# - 24 * #H#, 9106);
+        INSERT INTO incident_machine (incident_id, machine_id) VALUES (9101, 9101);
+        UPDATE incident SET status = 'OPEN', resolved_at = NULL WHERE incident_id = 9101;
+        SELECT status INTO v_machine FROM machine WHERE machine_id = 9101;
+        IF v_machine <> 'OUT_OF_ORDER' THEN RAISE_APPLICATION_ERROR(-20999, 'machine ' || v_machine); END IF; END;]');
+
     DBMS_OUTPUT.PUT_LINE(CHR(10) || g_pass || ' passed, ' || g_fail || ' failed');
+    :g_failed := g_fail;
 END;
 /
 
@@ -439,3 +517,11 @@ SELECT (SELECT COUNT(*) FROM person WHERE person_id BETWEEN 9100 AND 9199)
      + (SELECT COUNT(*) FROM room WHERE room_id BETWEEN 9100 AND 9199)
      + (SELECT COUNT(*) FROM workshop WHERE workshop_id BETWEEN 9100 AND 9199) AS test_rows
   FROM dual;
+
+-- Tell the caller (scripts/rebuild_db.sh) when a test failed.
+BEGIN
+    IF :g_failed > 0 THEN
+        RAISE_APPLICATION_ERROR(-20000, :g_failed || ' trigger test(s) failed');
+    END IF;
+END;
+/

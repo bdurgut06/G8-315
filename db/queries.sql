@@ -63,8 +63,8 @@ SELECT mt.type_name AS machine_type,
 
 PROMPT
 PROMPT ==== Q3. Cancellation and no-show rates per membership type
-PROMPT ====     (RESERVATION, MEMBERSHIP, MEMBERSHIP_TYPE; the membership that was
-PROMPT ====     ACTIVE at the start of each booking)
+PROMPT ====     (RESERVATION, MEMBERSHIP, MEMBERSHIP_TYPE; the membership that covers
+PROMPT ====     the start of each booking, also if it was cancelled later)
 SELECT mt.type_name AS membership_type,
        COUNT(*) AS bookings,
        SUM(CASE WHEN r.status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled,
@@ -72,10 +72,14 @@ SELECT mt.type_name AS membership_type,
        TO_CHAR(100 * AVG(CASE WHEN r.status = 'CANCELLED' THEN 1 ELSE 0 END), 'FM990.0') || ' %' AS cancel_rate,
        TO_CHAR(100 * AVG(CASE WHEN r.status = 'NO_SHOW' THEN 1 ELSE 0 END), 'FM990.0') || ' %' AS no_show_rate
   FROM reservation r
-  JOIN membership ms
-    ON ms.member_id = r.member_id
-   AND ms.status = 'ACTIVE'
-   AND TRUNC(r.start_time) BETWEEN ms.start_date AND ms.end_date
+       -- one membership per booking: a cancelled one can overlap its successor
+ CROSS JOIN LATERAL (
+       SELECT m.type_id
+         FROM membership m
+        WHERE m.member_id = r.member_id
+          AND TRUNC(r.start_time) BETWEEN m.start_date AND m.end_date
+        ORDER BY CASE m.status WHEN 'ACTIVE' THEN 0 ELSE 1 END, m.start_date DESC
+        FETCH FIRST 1 ROW ONLY) ms
   JOIN membership_type mt ON mt.type_id = ms.type_id
  GROUP BY mt.type_name
  ORDER BY bookings DESC;

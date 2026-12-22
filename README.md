@@ -26,7 +26,7 @@ Oracle Database Free 23ai runs in a container (Docker or Podman):
 ```bash
 scripts/install_oracle.sh            # Windows: pwsh -File scripts\install_oracle.ps1
 scripts/rebuild_db.sh rebuild -y     # create and fill everything
-scripts/rebuild_db.sh test           # run all tests (56 rule tests + deferred constraints)
+scripts/rebuild_db.sh test           # run all tests (69 rule tests + deferred constraints)
 scripts/rebuild_db.sh queries        # analysis queries
 scripts/rebuild_db.sh show           # contents of every table
 ```
