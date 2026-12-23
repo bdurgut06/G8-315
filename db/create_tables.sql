@@ -61,7 +61,7 @@ CREATE TABLE person (
         DEFERRABLE INITIALLY DEFERRED
 );
 
--- Multivalued attribute PERSON.{phone} (Section 7.1, Step 4)
+-- Multivalued attribute PERSON.{phone} (Section 7.1, Step 1)
 CREATE TABLE person_phone (
     person_id         INTEGER      NOT NULL,
     phone             VARCHAR2(20) NOT NULL,
