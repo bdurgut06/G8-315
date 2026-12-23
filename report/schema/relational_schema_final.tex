@@ -23,8 +23,6 @@
 \end{center}
 
 Underlined attributes form the primary key.
-A \emph{certification} is linked to two persons, so the key \emph{person\_id} is
-called \emph{member\_id} and \emph{instructor\_id} there.
 \begin{itemize}
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
 \item person\_phone (\underline{person\_id}, \underline{phone})
@@ -56,11 +54,10 @@ called \emph{member\_id} and \emph{instructor\_id} there.
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
 \end{itemize}
-\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, member\_id, machine\_type\_id, instructor\_id)
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, person\_id, machine\_type\_id)
 \begin{itemize}
-\item member\_id \textup{referencing the} member \textup{relation}
+\item person\_id \textup{referencing the} member \textup{relation}
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
-\item instructor\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
 \item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, person\_id)
 \begin{itemize}
@@ -85,6 +82,11 @@ called \emph{member\_id} and \emph{instructor\_id} there.
 \begin{itemize}
 \item person\_id \textup{referencing the} staff \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item issues (\underline{cert\_id}, person\_id)
+\begin{itemize}
+\item cert\_id \textup{referencing the} certification \textup{relation}
+\item person\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
 \item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
 \begin{itemize}

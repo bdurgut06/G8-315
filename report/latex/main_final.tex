@@ -1511,8 +1511,7 @@ The composite attribute \emph{name} becomes \emph{first\_name} and
 \emph{last\_name}; the multivalued attribute \emph{phone} becomes
 \emph{person\_phone}. The weak entity set \emph{membership} takes the key of
 \emph{member}, and lower-level entity sets take the key of the higher-level one.
-Derived attributes are left out. A \emph{certification} is linked to two persons, so the key \emph{person\_id} is
-called \emph{member\_id} and \emph{instructor\_id} there.
+Derived attributes are left out.
 
 Entity sets:
 {\small
@@ -1541,9 +1540,9 @@ Many-to-one relationship sets:
 \begin{itemize}[relations]
 \item holds (\underline{person\_id}, \underline{start\_date})
 \item of\_type (\underline{person\_id}, \underline{start\_date}, type\_id)
-\item earns (\underline{cert\_id}, member\_id)
+\item earns (\underline{cert\_id}, person\_id)
 \item for\_type (\underline{cert\_id}, machine\_type\_id)
-\item issues (\underline{cert\_id}, instructor\_id)
+\item issues (\underline{cert\_id}, person\_id)
 \item classified\_as (\underline{machine\_id}, machine\_type\_id)
 \item located\_in (\underline{machine\_id}, room\_id)
 \item makes (\underline{reservation\_id}, person\_id)
@@ -1573,6 +1572,9 @@ A many-to-one relationship set needs no relation of its own: the key of the
 ``one'' side is added to the ``many'' side (\relnew{blue}) and the relation of
 the relationship set is dropped (\relgone{crossed out}). \emph{holds} links a weak
 entity set to its owner, so \emph{membership} already contains it.
+Both \emph{earns} and \emph{issues} would add \emph{person\_id} to
+\emph{certification}. Only \emph{earns} is merged; \emph{issues} stays a relation of
+its own, so every attribute keeps its name from the ER diagram.
 {\small
 \begin{itemize}[relations]
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
@@ -1585,7 +1587,7 @@ entity set to its owner, so \emph{membership} already contains it.
 \item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
 \item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
 \item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, \relnew{machine\_type\_id}, \relnew{room\_id})
-\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, \relnew{member\_id}, \relnew{machine\_type\_id}, \relnew{instructor\_id})
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, \relnew{person\_id}, \relnew{machine\_type\_id})
 \item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, \relnew{person\_id})
 \item room\_reservation (\underline{reservation\_id}, attendee\_count, \relnew{room\_id})
 \item machine\_reservation (\underline{reservation\_id}, \relnew{machine\_id})
@@ -1595,9 +1597,8 @@ entity set to its owner, so \emph{membership} already contains it.
 \begin{itemize}[relations]
 \item \relgone{holds (\underline{person\_id}, \underline{start\_date})} \relnote{already contained in membership}
 \item \relgone{of\_type (\underline{person\_id}, \underline{start\_date}, type\_id)} \relnote{merged into membership}
-\item \relgone{earns (\underline{cert\_id}, member\_id)} \relnote{merged into certification}
+\item \relgone{earns (\underline{cert\_id}, person\_id)} \relnote{merged into certification}
 \item \relgone{for\_type (\underline{cert\_id}, machine\_type\_id)} \relnote{merged into certification}
-\item \relgone{issues (\underline{cert\_id}, instructor\_id)} \relnote{merged into certification}
 \item \relgone{classified\_as (\underline{machine\_id}, machine\_type\_id)} \relnote{merged into machine}
 \item \relgone{located\_in (\underline{machine\_id}, room\_id)} \relnote{merged into machine}
 \item \relgone{makes (\underline{reservation\_id}, person\_id)} \relnote{merged into reservation}
@@ -1609,6 +1610,7 @@ entity set to its owner, so \emph{membership} already contains it.
 \item \relgone{occurred\_in (\underline{incident\_id}, room\_id)} \relnote{merged into incident}
 \end{itemize}
 \begin{itemize}[relations]
+\item issues (\underline{cert\_id}, person\_id)
 \item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
 \item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
 \item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
@@ -1650,11 +1652,10 @@ entity set to its owner, so \emph{membership} already contains it.
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
 \end{itemize}
-\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, member\_id, machine\_type\_id, instructor\_id)
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, person\_id, machine\_type\_id)
 \begin{itemize}[relations]
-\item member\_id \textup{referencing the} member \textup{relation}
+\item person\_id \textup{referencing the} member \textup{relation}
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
-\item instructor\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
 \item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, person\_id)
 \begin{itemize}[relations]
@@ -1679,6 +1680,11 @@ entity set to its owner, so \emph{membership} already contains it.
 \begin{itemize}[relations]
 \item person\_id \textup{referencing the} staff \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item issues (\underline{cert\_id}, person\_id)
+\begin{itemize}[relations]
+\item cert\_id \textup{referencing the} certification \textup{relation}
+\item person\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
 \item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
 \begin{itemize}[relations]
@@ -2007,7 +2013,7 @@ errors in db/triggers.sql, db/queries.sql and the test scripts; their
 corrections (default times, row locks, weekly hours, status rules, resolved incidents,
 revocation, time zone, room and machine changes), 14 more tests and the
 corresponding texts in Sections 6.2 and 8 \\ \hline
-``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.); ``relational schemayi oracleda kullanılacak gibi yapma. issued\_by mesela oracle icin lazim relational schemada buna gerek yok, ER Diyagramında olmayan hiçbir şeyi final relational schemada gösterme. hatta SADECE ERD üzerinden git. bir de son halini ek bi pdf olarak yolla bana 2 pdf üret.'' (Do not write the schema for Oracle; show nothing that is not in the ER diagram, and also produce the final schema as a separate PDF.); ``bu relational schemayi rapora eklerken üstte CENG315G8 FALAN yazma rapora uygun tut ve dedikleri gibi oracle implementasyonu icin ERD'de olmayan relationlar ekliyorsun. Relationlara sabit kal, düzelt rapora implement et ve yine son halini ek bir pdf olarak gönder.'' (Put the schema into the report in the style of the report, without its own title; keep to the relations of the ER diagram; send the final schema as a separate PDF again.) &
+``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.); ``relational schemayi oracleda kullanılacak gibi yapma. issued\_by mesela oracle icin lazim relational schemada buna gerek yok, ER Diyagramında olmayan hiçbir şeyi final relational schemada gösterme. hatta SADECE ERD üzerinden git. bir de son halini ek bi pdf olarak yolla bana 2 pdf üret.'' (Do not write the schema for Oracle; show nothing that is not in the ER diagram, and also produce the final schema as a separate PDF.); ``bu relational schemayi rapora eklerken üstte CENG315G8 FALAN yazma rapora uygun tut ve dedikleri gibi oracle implementasyonu icin ERD'de olmayan relationlar ekliyorsun. Relationlara sabit kal, düzelt rapora implement et ve yine son halini ek bir pdf olarak gönder.'' (Put the schema into the report in the style of the report, without its own title; keep to the relations of the ER diagram; send the final schema as a separate PDF again.); ``ulan yine hata yapıyon issues(cert\_id, instructor\_id) yaziyo ben gruyom burda'' (There is still an error: it says issues(cert\_id, instructor\_id).) &
 The step-by-step reduction in Section 7.5, and the final schema in CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema\_\allowbreak{}Final.pdf \\
 \end{longtable}
 }
