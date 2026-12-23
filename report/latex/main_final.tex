@@ -159,8 +159,8 @@ Project Design Report\par}
 \includegraphics[width=4.0625in]{figures/logo.png}
 \vspace{1cm}
 
-\added{CENG315 -- Final Project Design Report - 23 December 2026}\par
-{\small\added{(revised version of the Initial Project Design Report of 11 November 2026)}}
+CENG315 -- Final Project Design Report - 23 December 2026\par
+{\small (revised version of the Initial Project Design Report of 11 November 2026)}
 \ifshowchanges
 \par\vspace{0.5cm}
 {\small\added{Revision marks: yellow highlight = text added or changed
@@ -193,7 +193,7 @@ Rıfat Gürer Solak & 330201115 \\
 
 \clearpage
 
-\section{\texorpdfstring{\added{Changes after the feedback}}{Changes after the feedback}}\label{changes}
+\section{Changes after the feedback}\label{changes}
 
 \added{Each feedback item of the initial report (11 November 2026) and the part
 of this report that answers it. The revised passages are highlighted in
@@ -1091,13 +1091,13 @@ role\_\allowbreak{}count, lead\_\allowbreak{}count and involvement\_\allowbreak{
 are not attributes of the ER model: they exist only so that the DBMS can
 check three rules at the end of a transaction (Section 7.3).}
 
-\subsection{\texorpdfstring{\added{7.1 Reduction of the ER diagram to relations}}{7.1 Reduction of the ER diagram to relations}}\label{mapping-steps}
+\subsection{7.1 Reduction of the ER diagram to relations}\label{mapping-steps}
 \added{This section reduces the ER diagram of Section 5 to relation schemas. It
 uses only the entity sets, relationship sets and attributes of the diagram and
 does not depend on the implementation. The implemented tables are
 described in Section 7.2. Underlined attributes form the primary key.}
 
-\added{\textbf{Step 1: One relation per entity set and per relationship set}}
+\textbf{Step 1: One relation per entity set and per relationship set}
 
 \added{The composite attribute \emph{name} becomes \emph{first\_name} and
 \emph{last\_name}; the multivalued attribute \emph{phone} becomes
@@ -1164,7 +1164,7 @@ Derived attributes are left out.}
 }
 
 \clearpage
-\added{\textbf{Step 2: Remove the redundant relations}}
+\textbf{Step 2: Remove the redundant relations}
 
 \added{A many-to-one relationship set needs no relation of its own: the key of the
 ``one'' side is added to the ``many'' side (}\relnew{blue}\added{) and the relation of
@@ -1219,7 +1219,7 @@ its own, so every attribute keeps its name from the ER diagram.}
 }
 
 \clearpage
-\added{\textbf{Step 3: Final relational schema with foreign keys}}
+\textbf{Step 3: Final relational schema with foreign keys}
 {\small
 \begin{addedlist}
 \begin{itemize}[relations]
