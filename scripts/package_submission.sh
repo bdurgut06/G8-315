@@ -10,10 +10,11 @@
 #
 # Usage: scripts/package_submission.sh
 #
-# It compiles report/latex/main_final.tex, report/latex/screenshots.tex,
-# report/schema/schema.tex and report/schema/relational_schema_final.tex with
-# pdflatex first, so the PDFs always match their sources. Nothing outside dist/ is
-# changed except the four PDFs in report/.
+# The report is taken as it is from report/: its Section 9 was written outside
+# LaTeX, so compiling report/latex/main_final.tex would bring back the old one.
+# report/latex/screenshots.tex, report/schema/schema.tex and
+# report/schema/relational_schema_final.tex are compiled with pdflatex first.
+# Nothing outside dist/ is changed except these three PDFs in report/.
 
 set -euo pipefail
 
@@ -41,7 +42,7 @@ build_pdf() {   # build_pdf <dir> <file.tex> <target pdf>
     done
     cp "$BUILD/${2%.tex}.pdf" "$3"
 }
-build_pdf report/latex main_final.tex "$REPO_ROOT/report/$REPORT"
+[[ -f "$REPO_ROOT/report/$REPORT" ]] || die "report/$REPORT is missing"
 build_pdf report/latex screenshots.tex "$REPO_ROOT/report/$SHOTS"
 build_pdf report/schema schema.tex "$REPO_ROOT/report/$SCHEMA"
 build_pdf report/schema relational_schema_final.tex "$REPO_ROOT/report/$RELATIONAL"
