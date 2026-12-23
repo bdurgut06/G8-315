@@ -485,6 +485,10 @@ BEGIN
         INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id, machine_type_id)
         VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9103, 9102);
         UPDATE machine SET room_id = 9103 WHERE machine_id = 9101; END;]');
+    t('BR-7', 'booked machine changed to a hazardous type', -20107, q'[BEGIN
+        INSERT INTO reservation (reservation_id, reservation_type, start_time, end_time, status, member_id, machine_id)
+        VALUES (9101, 'MACHINE', #M# + 10 * #H#, #M# + 11 * #H#, 'CONFIRMED', 9101, 9101);
+        UPDATE machine SET machine_type_id = 9101 WHERE machine_id = 9101; END;]');
     t('BR-3', 'moved workshop cancels uncovered registrations', 0, q'[DECLARE v_status VARCHAR2(10); BEGIN
         INSERT INTO workshop (workshop_id, title, start_time, end_time, capacity, fee, status, room_id)
         VALUES (9102, 'Test', #M# + 10 * #H#, #M# + 12 * #H#, 5, 0, 'SCHEDULED', 9101);

@@ -175,12 +175,14 @@ PASS   BR-24  workshop moved and COMPLETED in one UPDATE       ORA-20124: BR-24:
 PASS   BR-11  room capacity below a planned workshop           ORA-20111: BR-11: room 9101 has a planned workshop with a capacity above 4
 PASS   BR-17  room capacity below a planned reservation        ORA-20117: BR-17: room 9101 has a reservation for more than 3 attendees
 PASS   BR-18  booked machine moved to a workshop on its type   ORA-20118: BR-18: machine 9101 is reserved during a workshop on its type in that room
+PASS   BR-7   booked machine changed to a hazardous type       ORA-20107: BR-7: machine 9101 is reserved by member 9101, who has no valid certification
+                                                                 for machine type 9101
 PASS   BR-3   moved workshop cancels uncovered registrations   accepted
 PASS   BR-16  revocation, type needs no certification          accepted
 PASS   BR-14  RESOLVED incident leaves the machine AVAILABLE   accepted
 PASS   BR-14  reopened HIGH incident                           accepted
 
-70 passed, 0 failed
+71 passed, 0 failed
 
 == Rows left behind by the tests (expected: 0)
 
