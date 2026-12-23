@@ -120,6 +120,12 @@
 \newsavebox{\relbox}
 \newcommand{\relgone}[1]{\leavevmode\sbox{\relbox}{#1}\rlap{\rule[0.55ex]{\wd\relbox}{0.6pt}}\usebox{\relbox}}
 \newcommand{\relnote}[1]{\textup{\footnotesize\textcolor{gray}{\quad #1}}}
+% yellow bar in the left margin = new list (soul cannot highlight the
+% underlined, blue and crossed-out items of these lists)
+\usepackage[most]{tcolorbox}
+\newtcolorbox{addedbar}{breakable,blanker,parbox=false,before skip=8pt,after skip=8pt,
+  borderline west={3pt}{-8pt}{yellow}}
+\newenvironment{addedlist}{\ifshowchanges\begin{addedbar}\fi}{\ifshowchanges\end{addedbar}\fi}
 % ------------------------------------------------------------------------
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
@@ -153,12 +159,13 @@ Project Design Report\par}
 \includegraphics[width=4.0625in]{figures/logo.png}
 \vspace{1cm}
 
-CENG315 -- Final Project Design Report - 23 December 2026\par
-{\small (revised version of the Initial Project Design Report of 11 November 2026)}
+\added{CENG315 -- Final Project Design Report - 23 December 2026}\par
+{\small\added{(revised version of the Initial Project Design Report of 11 November 2026)}}
 \ifshowchanges
 \par\vspace{0.5cm}
 {\small\added{Revision marks: yellow highlight = text added or changed
-after the feedback; red strikethrough = text removed.}\par}
+after the feedback; red strikethrough = text removed;
+a yellow bar in the left margin = new list.}\par}
 {\small\addedimpl{Green highlight = text added or changed for the Oracle implementation
 (Sections 1, 4, 6.2, 7, 8 and 9). Section 8 is completely new.}\par}
 \fi
@@ -186,11 +193,11 @@ Rıfat Gürer Solak & 330201115 \\
 
 \clearpage
 
-\section{Changes after the feedback}\label{changes}
+\section{\texorpdfstring{\added{Changes after the feedback}}{Changes after the feedback}}\label{changes}
 
-Each feedback item of the initial report (11 November 2026) and the part
+\added{Each feedback item of the initial report (11 November 2026) and the part
 of this report that answers it. The revised passages are highlighted in
-yellow; text added for the Oracle implementation is highlighted in green.
+yellow; text added for the Oracle implementation is highlighted in green.}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.07}|P{0.33}|P{0.38}|P{0.22}|}
@@ -657,8 +664,8 @@ bookings together.
 \section{5. ER Diagram}\label{er-diagram}
 
 The ER diagrams use the notation of the course material (Silberschatz,
-Korth \& Sudarshan, \emph{Database System Concepts}). Figure 1, on the last
-page of this report, shows the complete model on a single page: every entity set with all of its
+Korth \& Sudarshan, \emph{Database System Concepts}). Figure 1\added{, on the last
+page of this report,} shows the complete model on a single page: every entity set with all of its
 attributes, every relationship set, the mapping cardinalities, the
 participation constraints and the two specializations. Figures 2--6 show
 the same model divided into functional areas at a larger size. As in the
@@ -1074,9 +1081,9 @@ RESERVATION and WORKSHOP \\
 
 \section{7. Relational Schema}\label{relational-schema}
 
-Section 7.1 reduces the ER diagram to relation schemas step by step. Section 7.2
+\added{Section 7.1 reduces the ER diagram to relation schemas step by step. Section 7.2
 describes the \textbf{18 implemented tables} with the data type, nullability and
-constraints of every attribute. Derived attributes (age, is\_\allowbreak{}valid,
+constraints of every attribute.} Derived attributes (age, is\_\allowbreak{}valid,
 duration, registered\_\allowbreak{}count) are not stored; they are computed in
 \deleted{views}\addedimpl{queries when they are needed}.
 \addedimpl{The only stored counts are three technical columns,
@@ -1084,22 +1091,23 @@ role\_\allowbreak{}count, lead\_\allowbreak{}count and involvement\_\allowbreak{
 are not attributes of the ER model: they exist only so that the DBMS can
 check three rules at the end of a transaction (Section 7.3).}
 
-\subsection{7.1 Reduction of the ER diagram to relations}\label{mapping-steps}
+\subsection{\texorpdfstring{\added{7.1 Reduction of the ER diagram to relations}}{7.1 Reduction of the ER diagram to relations}}\label{mapping-steps}
 \added{This section reduces the ER diagram of Section 5 to relation schemas. It
 uses only the entity sets, relationship sets and attributes of the diagram and
 does not depend on the implementation. The implemented tables are
 described in Section 7.2. Underlined attributes form the primary key.}
 
-\textbf{Step 1: One relation per entity set and per relationship set}
+\added{\textbf{Step 1: One relation per entity set and per relationship set}}
 
-The composite attribute \emph{name} becomes \emph{first\_name} and
+\added{The composite attribute \emph{name} becomes \emph{first\_name} and
 \emph{last\_name}; the multivalued attribute \emph{phone} becomes
 \emph{person\_phone}. The weak entity set \emph{membership} takes the key of
 \emph{member}, and lower-level entity sets take the key of the higher-level one.
-Derived attributes are left out.
+Derived attributes are left out.}
 
-Entity sets:
+\added{Entity sets:}
 {\small
+\begin{addedlist}
 \begin{itemize}[relations]
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
 \item person\_phone (\underline{person\_id}, \underline{phone})
@@ -1118,10 +1126,12 @@ Entity sets:
 \item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status)
 \item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at)
 \end{itemize}
+\end{addedlist}
 }
 
-Many-to-one relationship sets:
+\added{Many-to-one relationship sets:}
 {\small
+\begin{addedlist}
 \begin{itemize}[relations]
 \item holds (\underline{person\_id}, \underline{start\_date})
 \item of\_type (\underline{person\_id}, \underline{start\_date}, type\_id)
@@ -1138,29 +1148,33 @@ Many-to-one relationship sets:
 \item reports (\underline{incident\_id}, person\_id)
 \item occurred\_in (\underline{incident\_id}, room\_id)
 \end{itemize}
+\end{addedlist}
 }
 
-Many-to-many relationship sets:
+\added{Many-to-many relationship sets:}
 {\small
+\begin{addedlist}
 \begin{itemize}[relations]
 \item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
 \item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
 \item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
 \item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
 \end{itemize}
+\end{addedlist}
 }
 
 \clearpage
-\textbf{Step 2: Remove the redundant relations}
+\added{\textbf{Step 2: Remove the redundant relations}}
 
-A many-to-one relationship set needs no relation of its own: the key of the
-``one'' side is added to the ``many'' side (\relnew{blue}) and the relation of
-the relationship set is dropped (\relgone{crossed out}). \emph{holds} links a weak
+\added{A many-to-one relationship set needs no relation of its own: the key of the
+``one'' side is added to the ``many'' side (}\relnew{blue}\added{) and the relation of
+the relationship set is dropped (}\relgone{crossed out}\added{). \emph{holds} links a weak
 entity set to its owner, so \emph{membership} already contains it.
 Both \emph{earns} and \emph{issues} would add \emph{person\_id} to
 \emph{certification}. Only \emph{earns} is merged; \emph{issues} stays a relation of
-its own, so every attribute keeps its name from the ER diagram.
+its own, so every attribute keeps its name from the ER diagram.}
 {\small
+\begin{addedlist}
 \begin{itemize}[relations]
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
 \item person\_phone (\underline{person\_id}, \underline{phone})
@@ -1201,11 +1215,13 @@ its own, so every attribute keeps its name from the ER diagram.
 \item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
 \item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
 \end{itemize}
+\end{addedlist}
 }
 
 \clearpage
-\textbf{Step 3: Final relational schema with foreign keys}
+\added{\textbf{Step 3: Final relational schema with foreign keys}}
 {\small
+\begin{addedlist}
 \begin{itemize}[relations]
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
 \item person\_phone (\underline{person\_id}, \underline{phone})
@@ -1292,6 +1308,7 @@ its own, so every attribute keeps its name from the ER diagram.
 \item machine\_id \textup{referencing the} machine \textup{relation}
 \end{itemize}
 \end{itemize}
+\end{addedlist}
 }
 
 \clearpage
