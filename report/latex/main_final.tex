@@ -1493,14 +1493,14 @@ rules}\label{how-the-schema-supports-the-key-rules}
 
 \clearpage
 \subsection{7.5 Reduction of the ER diagram, step by step}\label{schema-reduction}
-\addedimpl{The next pages show the mapping of Section 7.1 in the notation of the
-course slides: one relation per entity set and relationship set (Step 1), the
-redundant relations crossed out and merged (Step 2), and the final schema with
-its foreign keys (Step 3). The same pages are in
-CENG315\_G8\_Relational\_Schema.pdf.}
+\addedimpl{The next pages reduce the ER diagram to relations in the notation of the
+course slides and use only what the diagram contains. The Oracle tables of
+Section 7.2 differ in three ways: the two kinds of reservation are merged into
+RESERVATION (Section 7.1, S2), the M:N relations have table names such as
+WORKSHOP\_INSTRUCTOR, and some foreign keys have role names such as issued\_by.}
 
 \begin{center}
-\includegraphics[page=1,width=\linewidth,height=0.82\textheight,keepaspectratio,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
+\includegraphics[page=1,width=\linewidth,height=0.80\textheight,keepaspectratio,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
 \end{center}
 \clearpage
 \begin{center}
@@ -1815,8 +1815,8 @@ errors in db/triggers.sql, db/queries.sql and the test scripts; their
 corrections (default times, row locks, weekly hours, status rules, resolved incidents,
 revocation, time zone, room and machine changes), 14 more tests and the
 corresponding texts in Sections 6.2 and 8 \\ \hline
-``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.) &
-The step-by-step reduction in Section 7.5 and CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema.pdf \\
+``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.); ``relational schemayi oracleda kullanılacak gibi yapma. issued\_by mesela oracle icin lazim relational schemada buna gerek yok, ER Diyagramında olmayan hiçbir şeyi final relational schemada gösterme. hatta SADECE ERD üzerinden git. bir de son halini ek bi pdf olarak yolla bana 2 pdf üret.'' (Do not write the schema for Oracle; show nothing that is not in the ER diagram, and also produce the final schema as a separate PDF.) &
+The step-by-step reduction in Section 7.5 and CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema.pdf, and the final schema in CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema\_\allowbreak{}Final.pdf \\
 \end{longtable}
 }
 
