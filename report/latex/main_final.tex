@@ -113,6 +113,13 @@
 % are checked at the end of the transaction (deferred CHECK constraints)
 \definecolor{implchange}{HTML}{9EF09E}
 \newcommand{\addedimpl}[1]{\ifshowchanges{\sethlcolor{implchange}\hl{#1}}\else#1\fi}
+% ---- relation schemas of Section 7.5 --------------------------------------
+\definecolor{erdblue}{HTML}{C5E1EC}
+\SetEnumitemKey{relations}{leftmargin=1.4em,itemsep=0.5pt,topsep=1pt,parsep=0pt,before=\itshape\raggedright}
+\newcommand{\relnew}[1]{{\setlength{\fboxsep}{1pt}\colorbox{erdblue}{#1}}}
+\newsavebox{\relbox}
+\newcommand{\relgone}[1]{\leavevmode\sbox{\relbox}{#1}\rlap{\rule[0.55ex]{\wd\relbox}{0.6pt}}\usebox{\relbox}}
+\newcommand{\relnote}[1]{\textup{\footnotesize\textcolor{gray}{\quad #1}}}
 % ------------------------------------------------------------------------
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
@@ -228,8 +235,8 @@ and calendar-day CHECKs stated & Section 1, BR-5, BR-12, BR-15, Sections
 triggers, tests and analysis queries; screenshots of the outputs and the
 contents of every table in a separate PDF; AI use during the
 implementation & Section 8, Section 9, Screenshots PDF \\ \hline
---- & Reduction of the ER diagram (green) & The mapping to relations shown step
-by step in the notation of the course slides & Section 7.5 \\
+--- & Reduction of the ER diagram to relations & New section: the relational schema
+derived step by step from the ER diagram only & Section 7.5 \\
 \end{longtable}
 }
 
@@ -1492,24 +1499,209 @@ rules}\label{how-the-schema-supports-the-key-rules}
 \end{itemize}
 
 \clearpage
-\subsection{7.5 Reduction of the ER diagram, step by step}\label{schema-reduction}
-\addedimpl{The next pages reduce the ER diagram to relations in the notation of the
-course slides and use only what the diagram contains. The Oracle tables of
-Section 7.2 differ in three ways: the two kinds of reservation are merged into
-RESERVATION (Section 7.1, S2), the M:N relations have table names such as
-WORKSHOP\_INSTRUCTOR, and some foreign keys have role names such as issued\_by.}
+\subsection{7.5 Reduction of the ER diagram to relations}\label{schema-reduction}
+\added{This section reduces the ER diagram of Section 5 to relation schemas. It
+uses only the entity sets, relationship sets and attributes of the diagram and
+does not depend on the implementation; the implemented tables are described in
+Section 7.2. Underlined attributes form the primary key.}
 
-\begin{center}
-\includegraphics[page=1,width=\linewidth,height=0.80\textheight,keepaspectratio,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
-\end{center}
+\textbf{Step 1: One relation per entity set and per relationship set}
+
+The composite attribute \emph{name} becomes \emph{first\_name} and
+\emph{last\_name}; the multivalued attribute \emph{phone} becomes
+\emph{person\_phone}. The weak entity set \emph{membership} takes the key of
+\emph{member}, and lower-level entity sets take the key of the higher-level one.
+Derived attributes are left out. A \emph{certification} is linked to two persons, so the key \emph{person\_id} is
+called \emph{member\_id} and \emph{instructor\_id} there.
+
+Entity sets:
+{\small
+\begin{itemize}[relations]
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{person\_id}, \underline{start\_date}, end\_date, amount\_paid, status)
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status)
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status)
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose)
+\item room\_reservation (\underline{reservation\_id}, attendee\_count)
+\item machine\_reservation (\underline{reservation\_id})
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status)
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at)
+\end{itemize}
+}
+
+Many-to-one relationship sets:
+{\small
+\begin{itemize}[relations]
+\item holds (\underline{person\_id}, \underline{start\_date})
+\item of\_type (\underline{person\_id}, \underline{start\_date}, type\_id)
+\item earns (\underline{cert\_id}, member\_id)
+\item for\_type (\underline{cert\_id}, machine\_type\_id)
+\item issues (\underline{cert\_id}, instructor\_id)
+\item classified\_as (\underline{machine\_id}, machine\_type\_id)
+\item located\_in (\underline{machine\_id}, room\_id)
+\item makes (\underline{reservation\_id}, person\_id)
+\item books\_room (\underline{reservation\_id}, room\_id)
+\item books\_machine (\underline{reservation\_id}, machine\_id)
+\item held\_in (\underline{workshop\_id}, room\_id)
+\item covers (\underline{workshop\_id}, machine\_type\_id)
+\item reports (\underline{incident\_id}, person\_id)
+\item occurred\_in (\underline{incident\_id}, room\_id)
+\end{itemize}
+}
+
+Many-to-many relationship sets:
+{\small
+\begin{itemize}[relations]
+\item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
+\item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
+\item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
+\item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\end{itemize}
+}
+
 \clearpage
-\begin{center}
-\includegraphics[page=2,width=\linewidth,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
-\end{center}
+\textbf{Step 2: Remove the redundant relations}
+
+A many-to-one relationship set needs no relation of its own: the key of the
+``one'' side is added to the ``many'' side (\relnew{blue}) and the relation of
+the relationship set is dropped (\relgone{crossed out}). \emph{holds} links a weak
+entity set to its owner, so \emph{membership} already contains it.
+{\small
+\begin{itemize}[relations]
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{person\_id}, \underline{start\_date}, end\_date, amount\_paid, status, \relnew{type\_id})
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, \relnew{machine\_type\_id}, \relnew{room\_id})
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, \relnew{member\_id}, \relnew{machine\_type\_id}, \relnew{instructor\_id})
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, \relnew{person\_id})
+\item room\_reservation (\underline{reservation\_id}, attendee\_count, \relnew{room\_id})
+\item machine\_reservation (\underline{reservation\_id}, \relnew{machine\_id})
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, \relnew{room\_id}, \relnew{machine\_type\_id})
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, \relnew{person\_id}, \relnew{room\_id})
+\end{itemize}
+\begin{itemize}[relations]
+\item \relgone{holds (\underline{person\_id}, \underline{start\_date})} \relnote{already contained in membership}
+\item \relgone{of\_type (\underline{person\_id}, \underline{start\_date}, type\_id)} \relnote{merged into membership}
+\item \relgone{earns (\underline{cert\_id}, member\_id)} \relnote{merged into certification}
+\item \relgone{for\_type (\underline{cert\_id}, machine\_type\_id)} \relnote{merged into certification}
+\item \relgone{issues (\underline{cert\_id}, instructor\_id)} \relnote{merged into certification}
+\item \relgone{classified\_as (\underline{machine\_id}, machine\_type\_id)} \relnote{merged into machine}
+\item \relgone{located\_in (\underline{machine\_id}, room\_id)} \relnote{merged into machine}
+\item \relgone{makes (\underline{reservation\_id}, person\_id)} \relnote{merged into reservation}
+\item \relgone{books\_room (\underline{reservation\_id}, room\_id)} \relnote{merged into room\_reservation}
+\item \relgone{books\_machine (\underline{reservation\_id}, machine\_id)} \relnote{merged into machine\_reservation}
+\item \relgone{held\_in (\underline{workshop\_id}, room\_id)} \relnote{merged into workshop}
+\item \relgone{covers (\underline{workshop\_id}, machine\_type\_id)} \relnote{merged into workshop}
+\item \relgone{reports (\underline{incident\_id}, person\_id)} \relnote{merged into incident}
+\item \relgone{occurred\_in (\underline{incident\_id}, room\_id)} \relnote{merged into incident}
+\end{itemize}
+\begin{itemize}[relations]
+\item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
+\item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
+\item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
+\item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\end{itemize}
+}
+
 \clearpage
-\begin{center}
-\includegraphics[page=3,width=\linewidth,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
-\end{center}
+\textbf{Step 3: Final relational schema with foreign keys}
+{\small
+\begin{itemize}[relations]
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{person\_id}, \underline{start\_date}, end\_date, amount\_paid, status, type\_id)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} member \textup{relation}
+\item type\_id \textup{referencing the} membership\_type \textup{relation}
+\end{itemize}
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, machine\_type\_id, room\_id)
+\begin{itemize}[relations]
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, member\_id, machine\_type\_id, instructor\_id)
+\begin{itemize}[relations]
+\item member\_id \textup{referencing the} member \textup{relation}
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
+\item instructor\_id \textup{referencing the} instructor \textup{relation}
+\end{itemize}
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, person\_id)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} member \textup{relation}
+\end{itemize}
+\item room\_reservation (\underline{reservation\_id}, attendee\_count, room\_id)
+\begin{itemize}[relations]
+\item reservation\_id \textup{referencing the} reservation \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item machine\_reservation (\underline{reservation\_id}, machine\_id)
+\begin{itemize}[relations]
+\item reservation\_id \textup{referencing the} reservation \textup{relation}
+\item machine\_id \textup{referencing the} machine \textup{relation}
+\end{itemize}
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, room\_id, machine\_type\_id)
+\begin{itemize}[relations]
+\item room\_id \textup{referencing the} room \textup{relation}
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
+\end{itemize}
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, person\_id, room\_id)
+\begin{itemize}[relations]
+\item person\_id \textup{referencing the} staff \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
+\begin{itemize}[relations]
+\item workshop\_id \textup{referencing the} workshop \textup{relation}
+\item person\_id \textup{referencing the} instructor \textup{relation}
+\end{itemize}
+\item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
+\begin{itemize}[relations]
+\item workshop\_id \textup{referencing the} workshop \textup{relation}
+\item person\_id \textup{referencing the} member \textup{relation}
+\end{itemize}
+\item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
+\begin{itemize}[relations]
+\item incident\_id \textup{referencing the} incident \textup{relation}
+\item person\_id \textup{referencing the} member \textup{relation}
+\end{itemize}
+\item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\begin{itemize}[relations]
+\item incident\_id \textup{referencing the} incident \textup{relation}
+\item machine\_id \textup{referencing the} machine \textup{relation}
+\end{itemize}
+\end{itemize}
+}
 
 \clearpage
 \section{8. Implementation in Oracle}\label{implementation}
@@ -1815,8 +2007,8 @@ errors in db/triggers.sql, db/queries.sql and the test scripts; their
 corrections (default times, row locks, weekly hours, status rules, resolved incidents,
 revocation, time zone, room and machine changes), 14 more tests and the
 corresponding texts in Sections 6.2 and 8 \\ \hline
-``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.); ``relational schemayi oracleda kullanılacak gibi yapma. issued\_by mesela oracle icin lazim relational schemada buna gerek yok, ER Diyagramında olmayan hiçbir şeyi final relational schemada gösterme. hatta SADECE ERD üzerinden git. bir de son halini ek bi pdf olarak yolla bana 2 pdf üret.'' (Do not write the schema for Oracle; show nothing that is not in the ER diagram, and also produce the final schema as a separate PDF.) &
-The step-by-step reduction in Section 7.5 and CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema.pdf, and the final schema in CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema\_\allowbreak{}Final.pdf \\
+``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.); ``relational schemayi oracleda kullanılacak gibi yapma. issued\_by mesela oracle icin lazim relational schemada buna gerek yok, ER Diyagramında olmayan hiçbir şeyi final relational schemada gösterme. hatta SADECE ERD üzerinden git. bir de son halini ek bi pdf olarak yolla bana 2 pdf üret.'' (Do not write the schema for Oracle; show nothing that is not in the ER diagram, and also produce the final schema as a separate PDF.); ``bu relational schemayi rapora eklerken üstte CENG315G8 FALAN yazma rapora uygun tut ve dedikleri gibi oracle implementasyonu icin ERD'de olmayan relationlar ekliyorsun. Relationlara sabit kal, düzelt rapora implement et ve yine son halini ek bir pdf olarak gönder.'' (Put the schema into the report in the style of the report, without its own title; keep to the relations of the ER diagram; send the final schema as a separate PDF again.) &
+The step-by-step reduction in Section 7.5, and the final schema in CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema\_\allowbreak{}Final.pdf \\
 \end{longtable}
 }
 
