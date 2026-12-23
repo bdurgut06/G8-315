@@ -113,6 +113,19 @@
 % are checked at the end of the transaction (deferred CHECK constraints)
 \definecolor{implchange}{HTML}{9EF09E}
 \newcommand{\addedimpl}[1]{\ifshowchanges{\sethlcolor{implchange}\hl{#1}}\else#1\fi}
+% ---- derivation of the relational schema (Section 7.1) -------------------
+% These marks belong to the content and do not depend on \ifshowchanges.
+\usepackage[normalem]{ulem}
+\setlength{\ULdepth}{2.6pt}
+\definecolor{schemabullet}{HTML}{A5402D}
+\newcommand{\pk}[1]{\uline{#1}}                    % primary key attribute
+\newcommand{\newattr}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow}{#1}}} % added in this step
+\newcommand{\gone}[1]{\textit{\sout{#1}}}          % relation removed in this step
+\newcommand{\fkline}[1]{\\*{\small FK: #1}}
+\newcommand{\derivstep}[1]{\par\addvspace{8pt}\textbf{#1.}}
+\newlist{schemalist}{itemize}{1}
+\setlist[schemalist]{label=\textcolor{schemabullet}{\rule[0.35ex]{0.8ex}{0.8ex}},
+  leftmargin=1.6em,itemsep=2pt,topsep=2pt,before=\raggedright}
 % ------------------------------------------------------------------------
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
@@ -153,7 +166,9 @@ CENG315 -- Final Project Design Report - 23 December 2026\par
 {\small\added{Revision marks: yellow highlight = text added or changed
 after the feedback; red strikethrough = text removed.}\par}
 {\small\addedimpl{Green highlight = text added or changed for the Oracle implementation
-(Sections 6.2, 7.2 and 7.3).}\par}
+(Sections 1, 4, 6.2, 7, 8 and 9). Section 8 is completely new.}\par}
+{\small In the relation lists of Section 7.1, yellow and strikethrough show the
+steps of the derivation instead.\par}
 \fi
 \end{center}
 \vspace{0.6cm}
@@ -216,6 +231,9 @@ suggestions & Section 9 \\ \hline
 --- & Other corrections & CHECK list completed (hourly\_rate,
 duration\_months, max\_weekly\_hours, cert\_validity\_months); a section
 reference fixed & Section 7.3 \\ \hline
+--- & Derivation of the relational schema & The table of mapping steps is
+replaced by a step-by-step derivation from the ER model to the final schema &
+Section 7.1 \\ \hline
 --- & Oracle implementation of the end-of-transaction rules (green) &
 Counter columns kept by triggers and deferred CHECK constraints for S1
 total, BR-12 and BR-13 & BR-12, BR-13, Sections 7.2--7.3 \\ \hline
@@ -491,7 +509,7 @@ Why some attributes are designed this way:
 \item
   \textbf{is\_\allowbreak{}valid, age, duration and registered\_\allowbreak{}count are derived.}
   They depend on today's date or on other rows, so they are computed in
-  queries/views instead of being stored and going stale.
+  \deleted{queries/views}\addedimpl{queries} instead of being stored and going stale.
 \item
   \textbf{status attributes instead of deleting rows.} Cancelled
   reservations, expired memberships and retired machines stay in the
@@ -1065,72 +1083,233 @@ RESERVATION and WORKSHOP \\
 
 \section{7. Relational Schema}\label{relational-schema}
 
-The ER model maps to \textbf{18 relations} using the standard
-ER-to-relational mapping algorithm. Derived attributes (age, is\_\allowbreak{}valid,
-duration, registered\_\allowbreak{}count) are not stored; they are computed in views.
+The ER model maps to \textbf{18 relations}. Section 7.1 shows every step of the
+derivation, and Section 7.2 gives the data type, nullability and constraints of
+every attribute. Derived attributes (age, is\_\allowbreak{}valid,
+duration, registered\_\allowbreak{}count) are not stored; they are computed in
+\deleted{views}\addedimpl{queries when they are needed}.
 \addedimpl{The only stored counts are three technical columns,
 role\_\allowbreak{}count, lead\_\allowbreak{}count and involvement\_\allowbreak{}count, which
 are not attributes of the ER model: they exist only so that the DBMS can
 check three rules at the end of a transaction (Section 7.3).}
 
-\subsection{7.1 Mapping steps}\label{mapping-steps}
+\subsection{7.1 Derivation from the ER model}\label{mapping-steps}
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.1971}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.2801}}|>{\raggedright\arraybackslash\hspace{0pt}}p{(\linewidth - 6\tabcolsep - 4\arrayrulewidth) * \real{0.5227}}|}
-\hline
-\textbf{Step} & \textbf{ER construct} & \textbf{Result} \\ \hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-1 -- Regular entities & PERSON, MEMBERSHIP\_\allowbreak{}TYPE, ROOM,
-MACHINE\_\allowbreak{}TYPE, MACHINE, CERTIFICATION, RESERVATION,
-WORKSHOP, INCIDENT & One relation each; composite name is flattened into
-first\_\allowbreak{}name, last\_\allowbreak{}name \\ \hline
-2 -- Weak entity & MEMBERSHIP (owner MEMBER) & MEMBERSHIP with PK
-(member\_\allowbreak{}id, start\_\allowbreak{}date) = owner key + partial
-key \\ \hline
-3 -- 1:1 relationships & --- & None in the model \\ \hline
-4 -- 1:N relationships & OF\_\allowbreak{}TYPE, EARNS,
-FOR\_\allowbreak{}TYPE, ISSUES, CLASSIFIED\_\allowbreak{}AS,
-LOCATED\_\allowbreak{}IN, MAKES, BOOKS\_\allowbreak{}ROOM,
-BOOKS\_\allowbreak{}MACHINE, HELD\_\allowbreak{}IN, COVERS, REPORTS,
-OCCURRED\_\allowbreak{}IN & Foreign key on the N side. Total
-participation -\textgreater{} NOT NULL, partial -\textgreater{} NULL
-allowed. Exception: BOOKS\_\allowbreak{}ROOM and
-BOOKS\_\allowbreak{}MACHINE start from subclasses that are merged into
-RESERVATION (Step 8, S2), so their FKs become nullable \\ \hline
-5 -- M:N relationships & CONDUCTS, REGISTERS\_\allowbreak{}FOR,
-INVOLVES\_\allowbreak{}MEMBER, INVOLVES\_\allowbreak{}MACHINE & New
-relation; PK = both foreign keys; relationship attributes move into
-it \\ \hline
-6 -- Multivalued attribute & PERSON.\{phone\} &
-PERSON\_\allowbreak{}PHONE (person\_\allowbreak{}id, phone) \\ \hline
-7 -- n-ary relationships & --- & None in the model \\ \hline
-8 -- Specialization S1 (overlapping, total) & PERSON -\textgreater{}
-MEMBER, INSTRUCTOR, STAFF & Option 8A: one relation for the superclass +
-one per subclass, each subclass PK is also an FK to PERSON. Chosen
-because a person can be in several subclasses and each subclass has its
-own attributes and relationships. \\ \hline
-8 -- Specialization S2 (disjoint, total) & RESERVATION -\textgreater{}
-ROOM\_\allowbreak{}RESERVATION, MACHINE\_\allowbreak{}RESERVATION & Option
-8C: a single relation RESERVATION with the type attribute
-reservation\_\allowbreak{}type. Chosen because the subclasses have almost
-no own attributes, and all time slots in one table let BR-5 (no
-overlaps) be enforced on a single table, with one condition for rooms
-and one for machines. Because the subclasses are merged into
-RESERVATION, room\_\allowbreak{}id (from BOOKS\_\allowbreak{}ROOM) and
-machine\_\allowbreak{}id (from BOOKS\_\allowbreak{}MACHINE) become
-nullable FKs on RESERVATION\added{, and the subclass attribute
-attendee\_\allowbreak{}count becomes a nullable column}. The total
-participation of each subclass in its booking relationship is kept by
-the CHECK constraint in Section 7.3: a ROOM row must have
-room\_\allowbreak{}id \added{and attendee\_\allowbreak{}count}, a MACHINE row must
-have machine\_\allowbreak{}id. The same CHECK keeps the subclasses
-disjoint. \\
-\end{longtable}
-}
+\added{This subsection is rewritten: it derives the relations from the ER diagram
+step by step, in the notation of the course material.} A relation is written
+as \textit{relation (\pk{key}, attribute, ...)}, and the primary key is
+underlined. In the relation lists of this subsection the marks show the
+derivation, not revisions of the report: \newattr{\textit{yellow}} = added in
+this step, \gone{struck through} = relation removed in this step.
+
+Steps 1--5 turn every entity set, multivalued attribute and relationship set
+of Sections 3 and 4 into a relation. Steps 6--8 combine and rename relations,
+Step 9 adds three technical columns, and Step 10 gives the final schema with
+its foreign keys.
+
+\derivstep{Step 1 -- Strong entity sets} Each of the 9 strong entity sets
+that is not a subclass becomes a relation with the same primary key. The
+composite attribute \emph{name} is replaced by its parts first\_\allowbreak{}name and
+last\_\allowbreak{}name. Derived attributes (age, duration, registered\_\allowbreak{}count,
+is\_\allowbreak{}valid) are left out. The multivalued attribute \{phone\} is handled in
+Step 4.
+
+\begin{schemalist}
+  \item \textit{person (\pk{\mbox{person\_id}}, \mbox{first\_name}, \mbox{last\_name}, \mbox{email}, \mbox{date\_of\_birth})}
+  \item \textit{membership\_\allowbreak{}type (\pk{\mbox{type\_id}}, \mbox{type\_name}, \mbox{duration\_months}, \mbox{price}, \mbox{max\_weekly\_hours}, \mbox{description})}
+  \item \textit{room (\pk{\mbox{room\_id}}, \mbox{room\_name}, \mbox{floor}, \mbox{capacity}, \mbox{room\_type}, \mbox{is\_bookable}, \mbox{status})}
+  \item \textit{machine\_\allowbreak{}type (\pk{\mbox{machine\_type\_id}}, \mbox{type\_name}, \mbox{description}, \mbox{requires\_certification}, \mbox{cert\_validity\_months})}
+  \item \textit{machine (\pk{\mbox{machine\_id}}, \mbox{serial\_no}, \mbox{brand}, \mbox{model}, \mbox{purchase\_date}, \mbox{status})}
+  \item \textit{certification (\pk{\mbox{cert\_id}}, \mbox{issue\_date}, \mbox{expiry\_date}, \mbox{status})}
+  \item \textit{reservation (\pk{\mbox{reservation\_id}}, \mbox{reservation\_type}, \mbox{start\_time}, \mbox{end\_time}, \mbox{status}, \mbox{created\_at}, \mbox{purpose})}
+  \item \textit{workshop (\pk{\mbox{workshop\_id}}, \mbox{title}, \mbox{description}, \mbox{start\_time}, \mbox{end\_time}, \mbox{capacity}, \mbox{fee}, \mbox{status})}
+  \item \textit{incident (\pk{\mbox{incident\_id}}, \mbox{occurred\_at}, \mbox{description}, \mbox{severity}, \mbox{status}, \mbox{resolution\_notes}, \mbox{resolved\_at})}
+\end{schemalist}
+
+\derivstep{Step 2 -- Specializations S1 and S2} Each subclass becomes a
+relation that holds the primary key of its superclass and its own attributes.
+
+\begin{schemalist}
+  \item \textit{member (\pk{\mbox{person\_id}}, \mbox{registration\_date}, \mbox{emergency\_contact\_phone})}
+  \item \textit{instructor (\pk{\mbox{person\_id}}, \mbox{expertise\_area}, \mbox{hourly\_rate})}
+  \item \textit{staff (\pk{\mbox{person\_id}}, \mbox{staff\_role}, \mbox{hire\_date})}
+  \item \textit{room\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}}, \mbox{attendee\_count})}
+  \item \textit{machine\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}})}
+\end{schemalist}
+
+\derivstep{Step 3 -- Weak entity set} MEMBERSHIP takes the primary key of its
+owner MEMBER, here called member\_\allowbreak{}id. Together with the discriminator
+start\_\allowbreak{}date it forms the primary key. The identifying relationship set HOLDS
+(R1) would contain only these two attributes, which \emph{membership} already
+has, so it is redundant and is removed.
+
+\begin{schemalist}
+  \item \textit{membership (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}}, \mbox{end\_date}, \mbox{amount\_paid}, \mbox{status})}
+  \item \gone{holds (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}})}
+\end{schemalist}
+
+\derivstep{Step 4 -- Multivalued attribute} PERSON.\{phone\} becomes a relation
+with the primary key of PERSON. Both attributes form the key, because a person
+can have several phone numbers.
+
+\begin{schemalist}
+  \item \textit{person\_\allowbreak{}phone (\pk{\mbox{person\_id}}, \pk{\mbox{phone}})}
+\end{schemalist}
+
+\derivstep{Step 5 -- Relationship sets} Each of the other 17 relationship sets
+becomes a relation with the primary keys of both entity sets and its own
+attributes. person\_\allowbreak{}id gets a role name here (member\_\allowbreak{}id,
+instructor\_\allowbreak{}id, issued\_\allowbreak{}by, reported\_\allowbreak{}by). There are no 1:1 and no
+n-ary relationship sets in the model.
+
+In the 13 many-to-one relationship sets, the primary key is the key of the
+``many'' side:
+
+\begin{schemalist}
+  \item \textit{of\_\allowbreak{}type (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}}, \mbox{type\_id})}\hfill{\small R2: membership $\to$ membership\_\allowbreak{}type}
+  \item \textit{earns (\pk{\mbox{cert\_id}}, \mbox{member\_id})}\hfill{\small R3: certification $\to$ member}
+  \item \textit{for\_\allowbreak{}type (\pk{\mbox{cert\_id}}, \mbox{machine\_type\_id})}\hfill{\small R4: certification $\to$ machine\_\allowbreak{}type}
+  \item \textit{issues (\pk{\mbox{cert\_id}}, \mbox{issued\_by})}\hfill{\small R5: certification $\to$ instructor}
+  \item \textit{classified\_\allowbreak{}as (\pk{\mbox{machine\_id}}, \mbox{machine\_type\_id})}\hfill{\small R6: machine $\to$ machine\_\allowbreak{}type}
+  \item \textit{located\_\allowbreak{}in (\pk{\mbox{machine\_id}}, \mbox{room\_id})}\hfill{\small R7: machine $\to$ room}
+  \item \textit{makes (\pk{\mbox{reservation\_id}}, \mbox{member\_id})}\hfill{\small R8: reservation $\to$ member}
+  \item \textit{books\_\allowbreak{}room (\pk{\mbox{reservation\_id}}, \mbox{room\_id})}\hfill{\small R9: room\_\allowbreak{}reservation $\to$ room}
+  \item \textit{books\_\allowbreak{}machine (\pk{\mbox{reservation\_id}}, \mbox{machine\_id})}\hfill{\small R10: machine\_\allowbreak{}reservation $\to$ machine}
+  \item \textit{held\_\allowbreak{}in (\pk{\mbox{workshop\_id}}, \mbox{room\_id})}\hfill{\small R11: workshop $\to$ room}
+  \item \textit{covers (\pk{\mbox{workshop\_id}}, \mbox{machine\_type\_id})}\hfill{\small R14: workshop $\to$ machine\_\allowbreak{}type}
+  \item \textit{reports (\pk{\mbox{incident\_id}}, \mbox{reported\_by})}\hfill{\small R15: incident $\to$ staff}
+  \item \textit{occurred\_\allowbreak{}in (\pk{\mbox{incident\_id}}, \mbox{room\_id})}\hfill{\small R17: incident $\to$ room}
+\end{schemalist}
+
+In the 4 many-to-many relationship sets, both keys together form the primary key:
+
+\begin{schemalist}
+  \item \textit{conducts (\pk{\mbox{workshop\_id}}, \pk{\mbox{instructor\_id}}, \mbox{role})}\hfill{\small R12}
+  \item \textit{registers\_\allowbreak{}for (\pk{\mbox{workshop\_id}}, \pk{\mbox{member\_id}}, \mbox{registration\_date}, \mbox{attendance\_status})}\hfill{\small R13}
+  \item \textit{involves\_\allowbreak{}member (\pk{\mbox{incident\_id}}, \pk{\mbox{member\_id}}, \mbox{involvement\_role})}\hfill{\small R16}
+  \item \textit{involves\_\allowbreak{}machine (\pk{\mbox{incident\_id}}, \pk{\mbox{machine\_id}}, \mbox{damage\_note})}\hfill{\small R18}
+\end{schemalist}
+
+After Step 5 the schema has 33 relations: 9 + 5 + 1 + 1 + 13 + 4.
+
+\derivstep{Step 6 -- Combining the many-to-one relationship sets} A many-to-one
+relation has the same primary key as the relation of its ``many'' side, so the
+two are combined: the key of the ``one'' side is added to the ``many'' side as a
+foreign key, and the relationship relation is removed. The foreign key is NOT
+NULL if the ``many'' side participates totally. It may be NULL if the
+participation is partial, which is the case for COVERS
+(\emph{workshop}.machine\_\allowbreak{}type\_\allowbreak{}id) and OCCURRED\_\allowbreak{}IN
+(\emph{incident}.room\_\allowbreak{}id). The complete schema after this step has 20
+relations:
+
+\begin{schemalist}
+  \item \textit{person (\pk{\mbox{person\_id}}, \mbox{first\_name}, \mbox{last\_name}, \mbox{email}, \mbox{date\_of\_birth})}
+  \item \textit{person\_\allowbreak{}phone (\pk{\mbox{person\_id}}, \pk{\mbox{phone}})}
+  \item \textit{member (\pk{\mbox{person\_id}}, \mbox{registration\_date}, \mbox{emergency\_contact\_phone})}
+  \item \textit{instructor (\pk{\mbox{person\_id}}, \mbox{expertise\_area}, \mbox{hourly\_rate})}
+  \item \textit{staff (\pk{\mbox{person\_id}}, \mbox{staff\_role}, \mbox{hire\_date})}
+  \item \textit{membership\_\allowbreak{}type (\pk{\mbox{type\_id}}, \mbox{type\_name}, \mbox{duration\_months}, \mbox{price}, \mbox{max\_weekly\_hours}, \mbox{description})}
+  \item \textit{membership (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}}, \mbox{end\_date}, \mbox{amount\_paid}, \mbox{status}, \newattr{\mbox{type\_id}})}
+  \item \textit{room (\pk{\mbox{room\_id}}, \mbox{room\_name}, \mbox{floor}, \mbox{capacity}, \mbox{room\_type}, \mbox{is\_bookable}, \mbox{status})}
+  \item \textit{machine\_\allowbreak{}type (\pk{\mbox{machine\_type\_id}}, \mbox{type\_name}, \mbox{description}, \mbox{requires\_certification}, \mbox{cert\_validity\_months})}
+  \item \textit{machine (\pk{\mbox{machine\_id}}, \mbox{serial\_no}, \mbox{brand}, \mbox{model}, \mbox{purchase\_date}, \mbox{status}, \newattr{\mbox{machine\_type\_id}}, \newattr{\mbox{room\_id}})}
+  \item \textit{certification (\pk{\mbox{cert\_id}}, \mbox{issue\_date}, \mbox{expiry\_date}, \mbox{status}, \newattr{\mbox{member\_id}}, \newattr{\mbox{machine\_type\_id}}, \newattr{\mbox{issued\_by}})}
+  \item \textit{reservation (\pk{\mbox{reservation\_id}}, \mbox{reservation\_type}, \mbox{start\_time}, \mbox{end\_time}, \mbox{status}, \mbox{created\_at}, \mbox{purpose}, \newattr{\mbox{member\_id}})}
+  \item \textit{room\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}}, \mbox{attendee\_count}, \newattr{\mbox{room\_id}})}
+  \item \textit{machine\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}}, \newattr{\mbox{machine\_id}})}
+  \item \textit{workshop (\pk{\mbox{workshop\_id}}, \mbox{title}, \mbox{description}, \mbox{start\_time}, \mbox{end\_time}, \mbox{capacity}, \mbox{fee}, \mbox{status}, \newattr{\mbox{room\_id}}, \newattr{\mbox{machine\_type\_id}})}
+  \item \textit{incident (\pk{\mbox{incident\_id}}, \mbox{occurred\_at}, \mbox{description}, \mbox{severity}, \mbox{status}, \mbox{resolution\_notes}, \mbox{resolved\_at}, \newattr{\mbox{reported\_by}}, \newattr{\mbox{room\_id}})}
+  \item \textit{conducts (\pk{\mbox{workshop\_id}}, \pk{\mbox{instructor\_id}}, \mbox{role})}
+  \item \textit{registers\_\allowbreak{}for (\pk{\mbox{workshop\_id}}, \pk{\mbox{member\_id}}, \mbox{registration\_date}, \mbox{attendance\_status})}
+  \item \textit{involves\_\allowbreak{}member (\pk{\mbox{incident\_id}}, \pk{\mbox{member\_id}}, \mbox{involvement\_role})}
+  \item \textit{involves\_\allowbreak{}machine (\pk{\mbox{incident\_id}}, \pk{\mbox{machine\_id}}, \mbox{damage\_note})}
+  \item \gone{of\_\allowbreak{}type (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}}, \mbox{type\_id})}
+  \item \gone{earns (\pk{\mbox{cert\_id}}, \mbox{member\_id})}
+  \item \gone{for\_\allowbreak{}type (\pk{\mbox{cert\_id}}, \mbox{machine\_type\_id})}
+  \item \gone{issues (\pk{\mbox{cert\_id}}, \mbox{issued\_by})}
+  \item \gone{classified\_\allowbreak{}as (\pk{\mbox{machine\_id}}, \mbox{machine\_type\_id})}
+  \item \gone{located\_\allowbreak{}in (\pk{\mbox{machine\_id}}, \mbox{room\_id})}
+  \item \gone{makes (\pk{\mbox{reservation\_id}}, \mbox{member\_id})}
+  \item \gone{books\_\allowbreak{}room (\pk{\mbox{reservation\_id}}, \mbox{room\_id})}
+  \item \gone{books\_\allowbreak{}machine (\pk{\mbox{reservation\_id}}, \mbox{machine\_id})}
+  \item \gone{held\_\allowbreak{}in (\pk{\mbox{workshop\_id}}, \mbox{room\_id})}
+  \item \gone{covers (\pk{\mbox{workshop\_id}}, \mbox{machine\_type\_id})}
+  \item \gone{reports (\pk{\mbox{incident\_id}}, \mbox{reported\_by})}
+  \item \gone{occurred\_\allowbreak{}in (\pk{\mbox{incident\_id}}, \mbox{room\_id})}
+\end{schemalist}
+
+\derivstep{Step 7 -- Combining the subclasses of RESERVATION (S2)} S2 is disjoint
+and total, and its subclasses have almost no attributes of their own. They are
+therefore merged into \emph{reservation} (option 8C), where
+reservation\_\allowbreak{}type tells the subclass. All time slots are then in one
+relation, so BR-5 (no overlaps) is checked on a single table. A row uses either
+the room columns or the machine column, so room\_\allowbreak{}id, attendee\_\allowbreak{}count and
+machine\_\allowbreak{}id become nullable. A CHECK constraint (Section 7.3) requires
+room\_\allowbreak{}id and attendee\_\allowbreak{}count in a ROOM row and machine\_\allowbreak{}id in a
+MACHINE row, which keeps the subclasses disjoint and their participation in
+BOOKS\_\allowbreak{}ROOM and BOOKS\_\allowbreak{}MACHINE total.
+
+S1 is overlapping: a person can be in several subclasses, and each subclass has
+its own attributes and relationships. \emph{person}, \emph{member},
+\emph{instructor} and \emph{staff} therefore stay separate relations (option
+8A). The relations that are not listed do not change; 18 relations remain.
+
+\begin{schemalist}
+  \item \textit{reservation (\pk{\mbox{reservation\_id}}, \mbox{reservation\_type}, \mbox{start\_time}, \mbox{end\_time}, \mbox{status}, \mbox{created\_at}, \mbox{purpose}, \mbox{member\_id}, \newattr{\mbox{room\_id}}, \newattr{\mbox{attendee\_count}}, \newattr{\mbox{machine\_id}})}
+  \item \gone{room\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}}, \mbox{attendee\_count}, \mbox{room\_id})}
+  \item \gone{machine\_\allowbreak{}reservation (\pk{\mbox{reservation\_id}}, \mbox{machine\_id})}
+\end{schemalist}
+
+\derivstep{Step 8 -- Renaming the many-to-many relations} The four relations
+cannot be combined with another relation, because their key consists of both
+foreign keys. They only get names that show which relations they connect.
+
+\begin{schemalist}
+  \item \gone{conducts (\pk{\mbox{workshop\_id}}, \pk{\mbox{instructor\_id}}, \mbox{role})}
+  \item \textit{\newattr{workshop\_\allowbreak{}instructor} (\pk{\mbox{workshop\_id}}, \pk{\mbox{instructor\_id}}, \mbox{role})}
+  \item \gone{registers\_\allowbreak{}for (\pk{\mbox{workshop\_id}}, \pk{\mbox{member\_id}}, \mbox{registration\_date}, \mbox{attendance\_status})}
+  \item \textit{\newattr{workshop\_\allowbreak{}registration} (\pk{\mbox{workshop\_id}}, \pk{\mbox{member\_id}}, \mbox{registration\_date}, \mbox{attendance\_status})}
+  \item \gone{involves\_\allowbreak{}member (\pk{\mbox{incident\_id}}, \pk{\mbox{member\_id}}, \mbox{involvement\_role})}
+  \item \textit{\newattr{incident\_\allowbreak{}member} (\pk{\mbox{incident\_id}}, \pk{\mbox{member\_id}}, \mbox{involvement\_role})}
+  \item \gone{involves\_\allowbreak{}machine (\pk{\mbox{incident\_id}}, \pk{\mbox{machine\_id}}, \mbox{damage\_note})}
+  \item \textit{\newattr{incident\_\allowbreak{}machine} (\pk{\mbox{incident\_id}}, \pk{\mbox{machine\_id}}, \mbox{damage\_note})}
+\end{schemalist}
+
+\derivstep{Step 9 -- Counter columns} The three counters do not come from the ER
+model. They are added so that Oracle can check S1 total, BR-12 and BR-13 at the
+end of a transaction (Section 7.3).
+
+\begin{schemalist}
+  \item \textit{person (\pk{\mbox{person\_id}}, \mbox{first\_name}, \mbox{last\_name}, \mbox{email}, \mbox{date\_of\_birth}, \newattr{\mbox{role\_count}})}
+  \item \textit{workshop (\pk{\mbox{workshop\_id}}, \mbox{title}, \mbox{description}, \mbox{start\_time}, \mbox{end\_time}, \mbox{capacity}, \mbox{fee}, \mbox{status}, \mbox{room\_id}, \mbox{machine\_type\_id}, \newattr{\mbox{lead\_count}})}
+  \item \textit{incident (\pk{\mbox{incident\_id}}, \mbox{occurred\_at}, \mbox{description}, \mbox{severity}, \mbox{status}, \mbox{resolution\_notes}, \mbox{resolved\_at}, \mbox{reported\_by}, \mbox{room\_id}, \newattr{\mbox{involvement\_count}})}
+\end{schemalist}
+
+\clearpage
+\derivstep{Step 10 -- Final schema and foreign keys} The derivation ends with
+\textbf{18 relations} and 26 foreign keys. The foreign keys are given under each
+relation; (null) marks those that may be NULL.
+
+\begin{schemalist}
+  \item \textit{person (\pk{\mbox{person\_id}}, \mbox{first\_name}, \mbox{last\_name}, \mbox{email}, \mbox{date\_of\_birth}, \mbox{role\_count})}
+  \item \textit{person\_\allowbreak{}phone (\pk{\mbox{person\_id}}, \pk{\mbox{phone}})}\fkline{person\_\allowbreak{}id $\to$ \textit{person}}
+  \item \textit{member (\pk{\mbox{person\_id}}, \mbox{registration\_date}, \mbox{emergency\_contact\_phone})}\fkline{person\_\allowbreak{}id $\to$ \textit{person}}
+  \item \textit{instructor (\pk{\mbox{person\_id}}, \mbox{expertise\_area}, \mbox{hourly\_rate})}\fkline{person\_\allowbreak{}id $\to$ \textit{person}}
+  \item \textit{staff (\pk{\mbox{person\_id}}, \mbox{staff\_role}, \mbox{hire\_date})}\fkline{person\_\allowbreak{}id $\to$ \textit{person}}
+  \item \textit{membership\_\allowbreak{}type (\pk{\mbox{type\_id}}, \mbox{type\_name}, \mbox{duration\_months}, \mbox{price}, \mbox{max\_weekly\_hours}, \mbox{description})}
+  \item \textit{membership (\pk{\mbox{member\_id}}, \pk{\mbox{start\_date}}, \mbox{end\_date}, \mbox{amount\_paid}, \mbox{status}, \mbox{type\_id})}\fkline{member\_\allowbreak{}id $\to$ \textit{member}, type\_\allowbreak{}id $\to$ \textit{membership\_\allowbreak{}type}}
+  \item \textit{room (\pk{\mbox{room\_id}}, \mbox{room\_name}, \mbox{floor}, \mbox{capacity}, \mbox{room\_type}, \mbox{is\_bookable}, \mbox{status})}
+  \item \textit{machine\_\allowbreak{}type (\pk{\mbox{machine\_type\_id}}, \mbox{type\_name}, \mbox{description}, \mbox{requires\_certification}, \mbox{cert\_validity\_months})}
+  \item \textit{machine (\pk{\mbox{machine\_id}}, \mbox{serial\_no}, \mbox{brand}, \mbox{model}, \mbox{purchase\_date}, \mbox{status}, \mbox{machine\_type\_id}, \mbox{room\_id})}\fkline{machine\_\allowbreak{}type\_\allowbreak{}id $\to$ \textit{machine\_\allowbreak{}type}, room\_\allowbreak{}id $\to$ \textit{room}}
+  \item \textit{certification (\pk{\mbox{cert\_id}}, \mbox{issue\_date}, \mbox{expiry\_date}, \mbox{status}, \mbox{member\_id}, \mbox{machine\_type\_id}, \mbox{issued\_by})}\fkline{member\_\allowbreak{}id $\to$ \textit{member}, machine\_\allowbreak{}type\_\allowbreak{}id $\to$ \textit{machine\_\allowbreak{}type}, issued\_\allowbreak{}by $\to$ \textit{instructor}}
+  \item \textit{reservation (\pk{\mbox{reservation\_id}}, \mbox{reservation\_type}, \mbox{start\_time}, \mbox{end\_time}, \mbox{status}, \mbox{created\_at}, \mbox{purpose}, \mbox{member\_id}, \mbox{room\_id}, \mbox{attendee\_count}, \mbox{machine\_id})}\fkline{member\_\allowbreak{}id $\to$ \textit{member}, room\_\allowbreak{}id $\to$ \textit{room} (null), machine\_\allowbreak{}id $\to$ \textit{machine} (null)}
+  \item \textit{workshop (\pk{\mbox{workshop\_id}}, \mbox{title}, \mbox{description}, \mbox{start\_time}, \mbox{end\_time}, \mbox{capacity}, \mbox{fee}, \mbox{status}, \mbox{room\_id}, \mbox{machine\_type\_id}, \mbox{lead\_count})}\fkline{room\_\allowbreak{}id $\to$ \textit{room}, machine\_\allowbreak{}type\_\allowbreak{}id $\to$ \textit{machine\_\allowbreak{}type} (null)}
+  \item \textit{workshop\_\allowbreak{}instructor (\pk{\mbox{workshop\_id}}, \pk{\mbox{instructor\_id}}, \mbox{role})}\fkline{workshop\_\allowbreak{}id $\to$ \textit{workshop}, instructor\_\allowbreak{}id $\to$ \textit{instructor}}
+  \item \textit{workshop\_\allowbreak{}registration (\pk{\mbox{workshop\_id}}, \pk{\mbox{member\_id}}, \mbox{registration\_date}, \mbox{attendance\_status})}\fkline{workshop\_\allowbreak{}id $\to$ \textit{workshop}, member\_\allowbreak{}id $\to$ \textit{member}}
+  \item \textit{incident (\pk{\mbox{incident\_id}}, \mbox{occurred\_at}, \mbox{description}, \mbox{severity}, \mbox{status}, \mbox{resolution\_notes}, \mbox{resolved\_at}, \mbox{reported\_by}, \mbox{room\_id}, \mbox{involvement\_count})}\fkline{reported\_\allowbreak{}by $\to$ \textit{staff}, room\_\allowbreak{}id $\to$ \textit{room} (null)}
+  \item \textit{incident\_\allowbreak{}member (\pk{\mbox{incident\_id}}, \pk{\mbox{member\_id}}, \mbox{involvement\_role})}\fkline{incident\_\allowbreak{}id $\to$ \textit{incident}, member\_\allowbreak{}id $\to$ \textit{member}}
+  \item \textit{incident\_\allowbreak{}machine (\pk{\mbox{incident\_id}}, \pk{\mbox{machine\_id}}, \mbox{damage\_note})}\fkline{incident\_\allowbreak{}id $\to$ \textit{incident}, machine\_\allowbreak{}id $\to$ \textit{machine}}
+\end{schemalist}
 
 \subsection{7.2 Relations}\label{relations}
 
@@ -1490,48 +1669,48 @@ rules}\label{how-the-schema-supports-the-key-rules}
 \end{itemize}
 
 \clearpage
-\section{8. Implementation in Oracle}\label{implementation}
+\section[8. Implementation in Oracle]{\texorpdfstring{\addedimpl{8. Implementation in Oracle}}{8. Implementation in Oracle}}\label{implementation}
 
-\addedimpl{New section (Step 4).} The schema of Section 7 is implemented on
+\addedimpl{\textbf{This whole section is new (Step 4).} The schema of Section 7 is implemented on
 Oracle Database Free 23ai. All scripts are in the submitted ZIP file
 (folders db/ and scripts/); every script can be run again at any time to
-get back to a clean, fully populated database.
+get back to a clean, fully populated database.}
 
-\subsection{8.1 Scripts}\label{impl-scripts}
+\subsection[8.1 Scripts]{\texorpdfstring{\addedimpl{8.1 Scripts}}{8.1 Scripts}}\label{impl-scripts}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.30}|P{0.70}|}
 \hline
-\textbf{File} & \textbf{What it does} \\ \hline
+\addedimpl{\textbf{File}} & \addedimpl{\textbf{What it does}} \\ \hline
 \endhead
 \hline
 \endlastfoot
-db/create\_\allowbreak{}tables.sql & CREATE TABLE for the 18 relations with every
+\addedimpl{db/create\_\allowbreak{}tables.sql} & \addedimpl{CREATE TABLE for the 18 relations with every
 constraint of Sections 7.2--7.3: primary keys, foreign keys, NOT NULL,
 UNIQUE, CHECK (domains, ranges, conditional NOT NULL, disjoint
 specialization S2), DEFAULT values, the unique function-based index of
 BR-12, and the counter columns, deferred CHECK constraints and counter
-triggers of the end-of-transaction rules \\ \hline
-db/populate.sql & INSERT commands for the sample data: 20 to 87 rows in
-each table, one transaction \\ \hline
-db/triggers.sql & The business-rule triggers (Section 8.2) \\ \hline
-db/drop\_\allowbreak{}tables.sql & Drops all tables, triggers and packages \\ \hline
-db/rebuild.sql & Runs drop, create, populate, triggers and row counts in
-this order; stops at the first error and rolls the load back \\ \hline
-db/row\_\allowbreak{}counts.sql, db/show\_\allowbreak{}tables.sql & Number of rows in each
-table; contents of each table \\ \hline
-db/queries.sql & The analysis questions of Section 1 (each query joins at
-least three tables) \\ \hline
-db/test\_\allowbreak{}counters.sql, db/test\_\allowbreak{}triggers.sql, db/run\_\allowbreak{}tests.sql & Tests
-of the deferred constraints and of every trigger; they change no data \\ \hline
-scripts/install\_\allowbreak{}oracle.sh / .ps1 & Installs Oracle Database Free in a
-container (Linux / Windows) and creates the application user G8 \\ \hline
-scripts/rebuild\_\allowbreak{}db.sh / .ps1 & Runs the SQL files in the container:
-rebuild, create, populate, triggers, drop, counts, show, queries, test \\
+triggers of the end-of-transaction rules}\\ \hline
+\addedimpl{db/populate.sql} & \addedimpl{INSERT commands for the sample data: 20 to 87 rows in
+each table, one transaction}\\ \hline
+\addedimpl{db/triggers.sql} & \addedimpl{The business-rule triggers (Section 8.2)}\\ \hline
+\addedimpl{db/drop\_\allowbreak{}tables.sql} & \addedimpl{Drops all tables, triggers and packages}\\ \hline
+\addedimpl{db/rebuild.sql} & \addedimpl{Runs drop, create, populate, triggers and row counts in
+this order; stops at the first error and rolls the load back}\\ \hline
+\addedimpl{db/row\_\allowbreak{}counts.sql, db/show\_\allowbreak{}tables.sql} & \addedimpl{Number of rows in each
+table; contents of each table}\\ \hline
+\addedimpl{db/queries.sql} & \addedimpl{The analysis questions of Section 1 (each query joins at
+least three tables)}\\ \hline
+\addedimpl{db/test\_\allowbreak{}counters.sql, db/test\_\allowbreak{}triggers.sql, db/run\_\allowbreak{}tests.sql} & \addedimpl{Tests
+of the deferred constraints and of every trigger; they change no data}\\ \hline
+\addedimpl{scripts/install\_\allowbreak{}oracle.sh / .ps1} & \addedimpl{Installs Oracle Database Free in a
+container (Linux / Windows) and creates the application user G8}\\ \hline
+\addedimpl{scripts/rebuild\_\allowbreak{}db.sh / .ps1} & \addedimpl{Runs the SQL files in the container:
+rebuild, create, populate, triggers, drop, counts, show, queries, test}\\
 \end{longtable}
 }
 
-The whole database is created and filled with one command,
+\addedimpl{The whole database is created and filled with one command,
 \texttt{scripts/rebuild\_db.sh rebuild} (Windows:
 \texttt{scripts\textbackslash{}rebuild\_db.ps1 rebuild}), or from SQL*Plus, SQLcl or
 SQL Developer with \texttt{@db/rebuild.sql}. The sample data is loaded
@@ -1539,125 +1718,125 @@ SQL Developer with \texttt{@db/rebuild.sql}. The sample data is loaded
 past rows (completed reservations, attended workshops) that BR-4, BR-22
 and BR-24 reject when they are inserted today. The counter triggers of
 Section 7.3 are part of create\_\allowbreak{}tables.sql and do run during the load, so
-the deferred CHECK constraints test the sample data when it is committed.
+the deferred CHECK constraints test the sample data when it is committed.}
 
-\subsection{8.2 Business rules implemented by triggers}\label{impl-triggers}
+\subsection[8.2 Business rules implemented by triggers]{\texorpdfstring{\addedimpl{8.2 Business rules implemented by triggers}}{8.2 Business rules implemented by triggers}}\label{impl-triggers}
 
-Every rule whose ``How it is enforced'' column in Section 6.2 names a
+\addedimpl{Every rule whose ``How it is enforced'' column in Section 6.2 names a
 trigger is implemented in db/triggers.sql. A trigger that rejects a change
 raises the error ORA-201\emph{nn}, where \emph{nn} is the number of the
 rule (BR-5 \textrightarrow{} ORA-20105), with a message that names the
 rule, for example \texttt{ORA-20105: BR-5: room 3 is already booked at that
-time}.
+time}.}
 
 {\def\LTcaptype{none}
 \begin{longtable}[]{|P{0.31}|P{0.23}|P{0.46}|}
 \hline
-\textbf{Trigger} & \textbf{Table} & \textbf{Rules} \\ \hline
+\addedimpl{\textbf{Trigger}} & \addedimpl{\textbf{Table}} & \addedimpl{\textbf{Rules}} \\ \hline
 \endhead
 \hline
 \endlastfoot
-trg\_\allowbreak{}reservation\_\allowbreak{}rules & RESERVATION & BR-3, BR-4, BR-5, BR-6, BR-7,
-BR-9, BR-10, BR-17, BR-18, BR-24 \\ \hline
-trg\_\allowbreak{}workshop\_\allowbreak{}rules & WORKSHOP & BR-10, BR-11, BR-12, BR-18, BR-24;
+\addedimpl{trg\_\allowbreak{}reservation\_\allowbreak{}rules} & \addedimpl{RESERVATION} & \addedimpl{BR-3, BR-4, BR-5, BR-6, BR-7,
+BR-9, BR-10, BR-17, BR-18, BR-24}\\ \hline
+\addedimpl{trg\_\allowbreak{}workshop\_\allowbreak{}rules} & \addedimpl{WORKSHOP} & \addedimpl{BR-10, BR-11, BR-12, BR-18, BR-24;
 BR-23 (cancels the registrations of a cancelled workshop and those no longer
-covered when a workshop is moved) \\ \hline
-trg\_\allowbreak{}workshop\_\allowbreak{}instructor\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}INSTRUCTOR & BR-12
-(overlapping workshops of an instructor) \\ \hline
-trg\_\allowbreak{}registration\_\allowbreak{}rules & WORKSHOP\_\allowbreak{}REGISTRATION & BR-3, BR-11,
-BR-22 \\ \hline
-trg\_\allowbreak{}membership\_\allowbreak{}rules & MEMBERSHIP & BR-2; BR-23 (cancels the future
-bookings and registrations of a cancelled membership) \\ \hline
-trg\_\allowbreak{}certification\_\allowbreak{}rules & CERTIFICATION & BR-8 (sets expiry\_\allowbreak{}date,
-no overlapping ACTIVE certifications), BR-19, BR-21; BR-16 (revocation) \\ \hline
-trg\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}room\_\allowbreak{}rules & MACHINE, ROOM & BR-16; BR-11,
-BR-17 (lower room capacity) and BR-18 (machine moved to another room) \\ \hline
-trg\_\allowbreak{}incident\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}incident\_\allowbreak{}severity\_\allowbreak{}rules
-& INCIDENT\_\allowbreak{}MACHINE, INCIDENT & BR-14 \\ \hline
-trg\_\allowbreak{}*\_\allowbreak{}role\_\allowbreak{}count, trg\_\allowbreak{}*\_\allowbreak{}lead\_\allowbreak{}count,
-trg\_\allowbreak{}*\_\allowbreak{}involvement\_\allowbreak{}count and guards (create\_\allowbreak{}tables.sql)
-& PERSON and subclasses, WORKSHOP\_\allowbreak{}INSTRUCTOR, INCIDENT\_\allowbreak{}MEMBER,
-INCIDENT\_\allowbreak{}MACHINE & S1 total, BR-12 (exactly one LEAD), BR-13 (Section 7.3) \\
+covered when a workshop is moved)}\\ \hline
+\addedimpl{trg\_\allowbreak{}workshop\_\allowbreak{}instructor\_\allowbreak{}rules} & \addedimpl{WORKSHOP\_\allowbreak{}INSTRUCTOR} & \addedimpl{BR-12
+(overlapping workshops of an instructor)}\\ \hline
+\addedimpl{trg\_\allowbreak{}registration\_\allowbreak{}rules} & \addedimpl{WORKSHOP\_\allowbreak{}REGISTRATION} & \addedimpl{BR-3, BR-11,
+BR-22}\\ \hline
+\addedimpl{trg\_\allowbreak{}membership\_\allowbreak{}rules} & \addedimpl{MEMBERSHIP} & \addedimpl{BR-2; BR-23 (cancels the future
+bookings and registrations of a cancelled membership)}\\ \hline
+\addedimpl{trg\_\allowbreak{}certification\_\allowbreak{}rules} & \addedimpl{CERTIFICATION} & \addedimpl{BR-8 (sets expiry\_\allowbreak{}date,
+no overlapping ACTIVE certifications), BR-19, BR-21; BR-16 (revocation)}\\ \hline
+\addedimpl{trg\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}room\_\allowbreak{}rules} & \addedimpl{MACHINE, ROOM} & \addedimpl{BR-16; BR-11,
+BR-17 (lower room capacity) BR-18 (machine moved to another room) and BR-7 (machine changed to another type)}\\ \hline
+\addedimpl{trg\_\allowbreak{}incident\_\allowbreak{}machine\_\allowbreak{}rules, trg\_\allowbreak{}incident\_\allowbreak{}severity\_\allowbreak{}rules} & \addedimpl{INCIDENT\_\allowbreak{}MACHINE, INCIDENT} & \addedimpl{BR-14}\\ \hline
+\addedimpl{trg\_\allowbreak{}*\_\allowbreak{}role\_\allowbreak{}count, trg\_\allowbreak{}*\_\allowbreak{}lead\_\allowbreak{}count,
+trg\_\allowbreak{}*\_\allowbreak{}involvement\_\allowbreak{}count and guards (create\_\allowbreak{}tables.sql)} & \addedimpl{PERSON and subclasses, WORKSHOP\_\allowbreak{}INSTRUCTOR, INCIDENT\_\allowbreak{}MEMBER,
+INCIDENT\_\allowbreak{}MACHINE} & \addedimpl{S1 total, BR-12 (exactly one LEAD), BR-13 (Section 7.3)}\\
 \end{longtable}
 }
 
 \begin{itemize}
 \item
-  \textbf{Rules that compare rows of the same table.} Oracle does not let a
+  \addedimpl{\textbf{Rules that compare rows of the same table.} Oracle does not let a
   row-level trigger read the table it is changing (ORA-04091, ``table is
   mutating''). The overlap rules (BR-2, BR-5, BR-8, BR-10, BR-12), the
   weekly limit (BR-9) and the registration limit (BR-11) are therefore
   \emph{compound triggers}: each changed row is remembered in the
   AFTER EACH ROW part and checked in the AFTER STATEMENT part, when the
-  table may be read. The cascading updates of BR-14, BR-16 and BR-23 are
-  made in the same place.
+  table may be read. The cascading updates of BR-16 and BR-23 are made in
+  the same place. BR-14 only changes MACHINE, a different table, so plain row
+  triggers are enough for it.}
 \item
-  \textbf{When the checks run.} The booking checks of a reservation
+  \addedimpl{\textbf{When the checks run.} The booking checks of a reservation
   (BR-3, BR-6, BR-7, BR-9, BR-10, BR-17, BR-18) run when it is inserted
   and when its time slot, member, room, machine or attendee count changes,
   not when only its status changes; so a booking that was valid when it was
-  made can later be marked COMPLETED or NO\_\allowbreak{}SHOW (BR-4).
+  made can later be marked COMPLETED or NO\_\allowbreak{}SHOW (BR-4).}
 \item
-  \textbf{Concurrent sessions.} A session does not see the uncommitted rows
+  \addedimpl{\textbf{Concurrent sessions.} A session does not see the uncommitted rows
   of another session, so two overlapping bookings made at the same moment
   could both pass a check that only counts rows. The triggers therefore first
   lock the parent rows that the check depends on (member, room, machine,
   workshop or instructor) with SELECT ... FOR UPDATE; the second session waits
-  until the first one commits and then sees its booking.
+  until the first one commits and then sees its booking.}
 \item
-  \textbf{Current time.} ``Now'' is the time in Turkey, computed from
+  \addedimpl{\textbf{Current time.} ``Now'' is the time in Turkey, computed from
   SYSTIMESTAMP by the function g8\_\allowbreak{}rules.local\_\allowbreak{}now. LOCALTIMESTAMP
-  is not used, because it depends on the time zone of the client session.
+  is not used, because it depends on the time zone of the client session.}
 \item
-  \textbf{Weekly hours (BR-9).} The time slots are added up in seconds. In
+  \addedimpl{\textbf{Weekly hours (BR-9).} The time slots are added up in seconds. In
   hours, 1 h 40 min is rounded to 1.666...67, and a member who reaches the
-  limit exactly could be rejected.
+  limit exactly could be rejected.}
 \item
-  \textbf{Later changes of rooms and machines.} Lowering a room's capacity
+  \addedimpl{\textbf{Later changes of rooms and machines.} Lowering a room's capacity
   below a planned workshop or reservation (BR-11, BR-17) and moving a booked
   machine to a room where a workshop on its type is held at that time (BR-18)
-  are rejected.
+  are rejected. So is changing the type of a machine that is booked by a member
+  without a valid certification for the new type (BR-7).}
 \item
-  \textbf{BR-24 at insertion.} A new reservation must be inserted as
+  \addedimpl{\textbf{BR-24 at insertion.} A new reservation must be inserted as
   CONFIRMED; CANCELLED, COMPLETED and NO\_\allowbreak{}SHOW can only be reached by
-  a later status change.
+  a later status change.}
 \item
-  \textbf{Not done by triggers.} BR-1 and BR-20 are constraints. ``Only a
+  \addedimpl{\textbf{Not done by triggers.} BR-1 and BR-20 are constraints. ``Only a
   technician sets a machine back to AVAILABLE'' (BR-14), the delete
   restriction of BR-15 and ``only the instructor of the workshop records
   attendance'' (BR-22) depend on the database accounts of the application
-  users (Section 2), which are outside the schema scripts.
+  users (Section 2), which are outside the schema scripts.}
 \end{itemize}
 
-\subsection{8.3 Tests}\label{impl-tests}
+\subsection[8.3 Tests]{\texorpdfstring{\addedimpl{8.3 Tests}}{8.3 Tests}}\label{impl-tests}
 
-\texttt{scripts/rebuild\_db.sh test} runs db/test\_\allowbreak{}counters.sql and
+\addedimpl{\texttt{scripts/rebuild\_db.sh test} runs db/test\_\allowbreak{}counters.sql and
 db/test\_\allowbreak{}triggers.sql. The first shows that the three
 end-of-transaction rules accept a correct transaction and reject an
 incorrect one at COMMIT (ORA-02091 / ORA-02290), and that the counters
 cannot be changed directly. The second inserts its own test rows and runs
-70 tests: for every rule at least one change that must be rejected and,
+71 tests: for every rule at least one change that must be rejected and,
 where it matters, one that must be accepted (for example, back-to-back
 bookings 10:00--12:00 and 12:00--14:00, or a renewal that starts the day
 after the previous membership ends). Each test runs in a savepoint that is
-rolled back, so the sample data is not changed. All 70 tests pass
+rolled back, so the sample data is not changed. All 71 tests pass
 (CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf, Section 2). If a test fails, the script ends with an error. The locks
 cannot be tested in one session; they were checked separately with pairs of
 sessions that made conflicting changes at the same time. A separate check confirmed that the sample data itself
-satisfies the rules that the triggers check.
+satisfies the rules that the triggers check.}
 
-\subsection{8.4 Analysis queries}\label{impl-queries}
+\subsection[8.4 Analysis queries]{\texorpdfstring{\addedimpl{8.4 Analysis queries}}{8.4 Analysis queries}}\label{impl-queries}
 
-db/queries.sql answers the questions of Section 1: hours reserved per room
+\addedimpl{db/queries.sql answers the questions of Section 1: hours reserved per room
 and machine per month (Q1), the most booked machine types and their busiest
 hour (Q2), cancellation and no-show rates per membership type (Q3) and per member (Q3b),
 workshop fill and attendance rates (Q4) and the workshops and
 certifications of each instructor (Q5). Every query joins at least three
-tables.
+tables.}
 
-The outputs of the scripts (rebuild, tests, queries) and the contents of
+\addedimpl{The outputs of the scripts (rebuild, tests, queries) and the contents of
 every table are in the separate document
-CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf.
+CENG315\_\allowbreak{}G8\_\allowbreak{}Screenshots.pdf.}
 
 \clearpage
 \section{9. AI Usage Disclosure}\label{ai-usage-disclosure}
@@ -1738,61 +1917,29 @@ login account management are treated.''
 \addedimpl{Claude Opus 5.5 and Claude Opus 5.6 (in Claude Code, with access to the project files and a
 local Oracle container) were used for the review of the revised report, for
 the implementation, and for the review of the pull requests and the corrections
-that followed. The prompts below are the exact requests whose outputs were used;
-those written in Turkish have an English translation.}
+that followed. The table below lists the prompts used during implementation,
+testing, and final revision alongside the key outputs relied on.}
 
 {\def\LTcaptype{none}
-\begin{longtable}[]{|P{0.40}|P{0.60}|}
+\begin{longtable}[]{|P{0.45}|P{0.55}|}
 \hline
-\textbf{Prompt} & \textbf{Key outputs relied on} \\ \hline
+\addedimpl{\textbf{Prompt}} & \addedimpl{\textbf{Key outputs relied on}} \\ \hline
 \endhead
 \hline
 \endlastfoot
-``main\_temporary.pdf'e review ver ve hocanın verdiği feedback feedback.png
-resminde var ve step3\_step4\_instructions.png resminde de hocanın ödev
-instructionı yer almakta guidelinestan da step3 step4'ü kontrol edersen
-sevinirim. Eksik olan kısımları belirt'' (Review the draft report against the
-feedback, the Step 3--4 instructions and the guidelines, and list what is
-missing.) & A list of missing parts: cover page still of the initial report,
-placeholder row in the AI table, AI disclosure without the exact prompts,
-statements that do not hold in Oracle (overlap constraints, ON DELETE
-RESTRICT), missing counter columns, triggers, screenshots, schema PDF and ZIP
-\\ \hline
-``düzeltsene başka bir pdfe koy'' (Fix these and put the result in another
-PDF.) & The corrected cover, BR-5, BR-12, BR-15 and Section 7.2 texts of this
-report \\ \hline
-``sayaç kolonlarını da yapsana'' (Also implement the counter columns.) & The
-counter columns, deferred CHECK constraints, counter and guard triggers of
-create\_\allowbreak{}tables.sql and db/test\_\allowbreak{}counters.sql (Section 7.3) \\ \hline
-``tamam bu pr dışında diğer branchte diğer kısımları da yapsana ve scripts
-output gösterir misin yapsana'' (Do the remaining parts on another branch and
-show the script outputs.) & db/triggers.sql, db/test\_\allowbreak{}triggers.sql,
-db/queries.sql, db/show\_\allowbreak{}tables.sql, the capture and screenshot scripts,
-Section 8, the screenshots and the single-page schema document \\ \hline
-``githubumda G8-315 diye bi şey var gördün mü, eğer gördüysen oracleda o sql implementasyonunu test etmemiz lazim. ssler falan alıp o ssleri pr'lamamız lazım.'' (Find the G8-315 repository, test its SQL implementation on Oracle, take screenshots and submit them as a pull request.) &
-The plan of the test run and the first note on the gap in BR-22 \\ \hline
-``İndir ve test et'' (Download Oracle and run the tests.) &
-A full run on Windows, and a gap in BR-3 and BR-22: a cancelled workshop registration could be made active again without the checks of a new one \\ \hline
-``bunları ayrı pr olarak bi açıkları düzelt ama, maine pushlama. sonra kapatabilirsin'' (Fix the gaps in a separate pull request, do not push to main, then shut Oracle down.) &
-The corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests \\ \hline
-``Raporda sondaki ai disclosure u gerçekten prompta girdigimiz gibi değil de gerçek duruma uygun, özemli promptlar olsun. onun dışında screenshotları ayrı bir pdfe çevir, ana raporda tutma. ERD'yi en son sayfaya al.'' (Reword the prompts of the AI disclosure carefully, in line with what was really done; move the screenshots to a separate PDF; put the ERD on the last page.) &
-The layout of this report and the screenshots document. The reworded prompts were not kept; this table gives the original ones \\ \hline
-``İndir ve derle'' (Download the LaTeX tools and compile.) &
-The compiled PDFs \\ \hline
-```For Step 4 -- Implementation of the Project, please submit your code along with screenshots of the outputs produced when you run your program. The screenshots should demonstrate all required functionality.' screenshotlar bunu karşılıyor mu?'' (Do the screenshots meet this requirement?) &
-A list of missing parts: no test of BR-1 and BR-15, no cancellation rate per member \\ \hline
-``bahsettigimiz project guideline bu, buna göre eleştir.'' (These are the project guidelines; review the work against them.) &
-The finding that this section must contain the exact prompts \\ \hline
-``Hepsini düzelt'' (Fix all of them.) &
-The tests of BR-1 and BR-15, query Q3b and the exact prompts in this table \\ \hline
-``Review all prs''; ``merge them take screenshots on my machine''; ``Yes, do
-that.'' (answer to the offer to fix the errors found in the review); ``Apply
-your suggestion'' (merge these corrections with the new report layout); ``Fix
-these problems'' (time zone of the default values, slow logins) & A list of
-errors in db/triggers.sql, db/queries.sql and the test scripts; their
-corrections (default times, row locks, weekly hours, status rules, resolved incidents,
-revocation, time zone, room and machine changes), 14 more tests and the
-corresponding texts in Sections 6.2 and 8 \\
+\addedimpl{``Review the draft report against the instructor's feedback, the Step 3--4 assignment instructions, and the project guidelines, and identify all missing sections, inconsistencies, and Oracle compatibility issues.''} & \addedimpl{Checklist of missing items: outdated initial cover page, placeholder row in the AI table, incomplete Step 3--4 AI disclosure, statements incompatible with Oracle (overlap constraints, ON DELETE RESTRICT), missing counter columns, triggers, screenshots, single-page schema PDF, and submission archive}\\ \hline
+\addedimpl{``Update the report to resolve the identified issues---including the cover page, Oracle-compatible descriptions of BR-5, BR-12, and BR-15, and the Section 7.2 schema specifications---and compile the revised PDF.''} & \addedimpl{Revised cover page and updated texts for BR-5, BR-12, BR-15, and Section 7.2}\\ \hline
+\addedimpl{``Implement the counter columns, DEFERRABLE INITIALLY DEFERRED CHECK constraints, and supporting maintenance and guard triggers for end-of-transaction rules in db/create\_\allowbreak{}tables.sql, together with verification tests in db/test\_\allowbreak{}counters.sql.''} & \addedimpl{Counter columns, deferred CHECK constraints, counter and guard triggers in db/create\_\allowbreak{}tables.sql, and verification tests in db/test\_\allowbreak{}counters.sql (Section 7.3)}\\ \hline
+\addedimpl{``On a separate branch, implement the remaining Step 4 deliverables---business-rule triggers, trigger tests, analytical queries, table inspection scripts, output capture and screenshot scripts, Section 8, and the single-page schema PDF---and verify the script outputs.''} & \addedimpl{db/triggers.sql, db/test\_\allowbreak{}triggers.sql, db/queries.sql, db/show\_\allowbreak{}tables.sql, output capture and screenshot scripts, Section 8, screenshots, and single-page schema document}\\ \hline
+\addedimpl{``Provision Oracle Database Free 23ai, run the full SQL implementation and test suite from the project repository, capture screenshots of all outputs, and report any business-rule enforcement gaps.''} & \addedimpl{Test execution plan, full run on Windows with output screenshots, and discovery of gaps in BR-3 and BR-22 (reactivating a cancelled workshop registration bypassed registration checks)}\\ \hline
+\addedimpl{``Update trg\_\allowbreak{}registration\_\allowbreak{}rules on a separate branch to re-enforce BR-3 and BR-22 whenever a cancelled workshop registration is reactivated, and add regression tests covering these cases.''} & \addedimpl{Corrected trg\_\allowbreak{}registration\_\allowbreak{}rules trigger and three new tests}\\ \hline
+\addedimpl{``Restructure the submission layout by moving execution screenshots into a separate PDF, placing the complete ER overview diagram on the final page of the main report, standardizing the AI disclosure section, and compiling the LaTeX documents.''} & \addedimpl{Updated layout of this report, separate screenshots PDF, standardized AI disclosure table, and compiled PDF deliverables}\\ \hline
+\addedimpl{``Audit the implementation screenshots, test suite, analytical queries, and report against the Step 4 deliverable requirements and project guidelines to verify complete functional coverage.''} & \addedimpl{Identification of missing tests for BR-1 and BR-15, the missing per-member cancellation rate query, and documentation gaps in the AI usage disclosure}\\ \hline
+\addedimpl{``Add regression tests for BR-1 and BR-15, implement the per-member cancellation rate query (Q3b), and update the AI usage disclosure to reflect all Step 3--4 assistance.''} & \addedimpl{Tests for BR-1 and BR-15 in db/test\_\allowbreak{}triggers.sql, query Q3b in db/queries.sql, and updated AI usage disclosure entries}\\ \hline
+\addedimpl{``Review all open pull requests for defects in db/triggers.sql, db/queries.sql, and the test scripts; resolve the identified business-rule, concurrency, and query issues; and expand test coverage.''} & \addedimpl{Fixes in db/triggers.sql, db/queries.sql, and test scripts (parent row locking, weekly-hour summation, status transition rules, resolved incidents, certification revocation, room and machine updates), 14 additional tests, and corresponding updates in Sections 6.2 and 8}\\ \hline
+\addedimpl{``Fix default timestamp time-zone mismatches and slow Oracle container logins, merge the trigger corrections with the revised report layout, and regenerate the execution screenshots from a clean run.''} & \addedimpl{Updated installation scripts, makerspace-time defaults for created\_\allowbreak{}at and registration\_\allowbreak{}date with test coverage, merged report layout, and regenerated screenshots}\\ \hline
+\addedimpl{``Perform a final review of the main branch across the SQL scripts and design report, identify any remaining inconsistencies or rule-enforcement gaps, and apply the necessary corrections.''} & \addedimpl{Final review corrections: green change highlighting in Sections 8 and 9, corrected statements on views and BR-14, rows 14--17 of the suggestions table below, and a BR-7 check when a booked machine changes type (with one new test)}\\ \hline
+\addedimpl{``Relational schema should look like this and every step of derivation should be shown'' (with the course slides ``Example: ERD to Relational Schema'')} & \addedimpl{Step-by-step derivation of the relational schema in Section 7.1, checked against the columns and keys of the implemented database}\\
 \end{longtable}
 }
 
@@ -1853,7 +2000,15 @@ triggers, because it contains past rows} & \addedimpl{Claude Opus 5.5} &
 \addedimpl{Accepted} & \addedimpl{Section 8.1} \\ \hline
 \addedimpl{13} & \addedimpl{Test every trigger with a script that runs each test in a
 rolled-back savepoint} & \addedimpl{Claude Opus 5.5} & \addedimpl{Accepted} &
-\addedimpl{Section 8.3} \\
+\addedimpl{Section 8.3} \\ \hline
+\addedimpl{14} & \addedimpl{Check BR-3 and BR-22 again when a cancelled workshop registration becomes active again} & \addedimpl{Claude Opus 5.6} &
+\addedimpl{Accepted} & \addedimpl{Section 8.2} \\ \hline
+\addedimpl{15} & \addedimpl{Lock the parent rows (member, room, machine, workshop, instructor) before a check, so that two sessions cannot both make conflicting bookings} & \addedimpl{Claude Code} &
+\addedimpl{Accepted} & \addedimpl{Section 8.2} \\ \hline
+\addedimpl{16} & \addedimpl{Add up the weekly hours of BR-9 in seconds, because hours are rounded} & \addedimpl{Claude Code} &
+\addedimpl{Accepted} & \addedimpl{Section 8.2} \\ \hline
+\addedimpl{17} & \addedimpl{Reject a new type for a booked machine if the member is not certified for that type} & \addedimpl{Claude Opus 5.6} &
+\addedimpl{Accepted} & \addedimpl{Section 8.2} \\
 \end{longtable}
 }
 

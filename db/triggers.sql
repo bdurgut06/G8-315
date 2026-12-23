@@ -17,8 +17,9 @@
 -- Oracle does not let a row trigger read its own table while it changes
 -- (ORA-04091). They are COMPOUND triggers: each row is remembered in the
 -- "AFTER EACH ROW" part and checked in the "AFTER STATEMENT" part, when the
--- table may be read. Changes that cascade to other tables (BR-14, BR-16,
--- BR-23) are made there as well.
+-- table may be read. Changes that cascade to other tables (BR-16, BR-23) are
+-- made there as well. BR-14 only changes MACHINE, a different table, so plain
+-- row triggers are enough for it.
 --
 -- "Now" is g8_rules.local_now, the time at the makerspace (A1). LOCALTIMESTAMP
 -- is not used, because it depends on the time zone of the client session. The
@@ -833,8 +834,8 @@ END trg_certification_rules;
 /
 
 -- -----------------------------------------------------------------------------
--- MACHINE and ROOM: BR-16 (bookings that become invalid are cancelled); BR-11,
--- BR-17, BR-18 (a change that conflicts with planned bookings is rejected)
+-- MACHINE and ROOM: BR-16 (bookings that become invalid are cancelled); BR-7,
+-- BR-11, BR-17, BR-18 (a change that conflicts with planned bookings is rejected)
 -- -----------------------------------------------------------------------------
 
 CREATE OR REPLACE TRIGGER trg_machine_rules
@@ -843,6 +844,7 @@ COMPOUND TRIGGER
     TYPE t_ids IS TABLE OF INTEGER INDEX BY PLS_INTEGER;
     g_machines t_ids;     -- machines that are no longer AVAILABLE
     g_moved    t_ids;     -- machines with another room or type
+    g_retyped  t_ids;     -- machines with another type
 
     AFTER EACH ROW IS
     BEGIN
@@ -852,6 +854,9 @@ COMPOUND TRIGGER
         IF :OLD.room_id <> :NEW.room_id OR :OLD.machine_type_id <> :NEW.machine_type_id THEN
             g8_rules.lock_room(:NEW.room_id);
             g_moved(g_moved.COUNT + 1) := :NEW.machine_id;
+        END IF;
+        IF :OLD.machine_type_id <> :NEW.machine_type_id THEN
+            g_retyped(g_retyped.COUNT + 1) := :NEW.machine_id;
         END IF;
     END AFTER EACH ROW;
 
@@ -884,6 +889,25 @@ COMPOUND TRIGGER
                 g8_rules.fail(18, 'machine ' || g_moved(i)
                     || ' is reserved during a workshop on its type in that room');
             END IF;
+        END LOOP;
+
+        -- BR-7: the members with a planned booking of the machine are certified
+        -- for its new type
+        FOR i IN 1 .. g_retyped.COUNT LOOP
+            FOR b IN (SELECT r.member_id, m.machine_type_id,
+                             TRUNC(r.start_time) AS first_day, TRUNC(r.end_time) AS last_day
+                        FROM reservation r
+                        JOIN machine m ON m.machine_id = r.machine_id
+                       WHERE r.machine_id = g_retyped(i)
+                         AND r.status = 'CONFIRMED'
+                         AND r.start_time > g8_rules.local_now) LOOP
+                IF NOT g8_rules.is_certified(b.member_id, b.machine_type_id,
+                                             b.first_day, b.last_day) THEN
+                    g8_rules.fail(7, 'machine ' || g_retyped(i) || ' is reserved by member '
+                        || b.member_id || ', who has no valid certification for machine type '
+                        || b.machine_type_id);
+                END IF;
+            END LOOP;
         END LOOP;
     END AFTER STATEMENT;
 END trg_machine_rules;
