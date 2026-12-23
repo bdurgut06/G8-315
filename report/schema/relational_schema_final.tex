@@ -3,12 +3,12 @@
 \usepackage[utf8]{inputenc}
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
-\usepackage[a4paper,margin=1.8cm,top=1.5cm,bottom=1.7cm,footskip=0.9cm]{geometry}
+\usepackage[a4paper,margin=1.8cm,top=1.0cm,bottom=1.0cm]{geometry}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{parskip}
 \definecolor{accent}{HTML}{A33B22}
-\setlist[itemize]{label=\textcolor{accent}{\rule[0.35ex]{0.7ex}{0.7ex}},leftmargin=1.2em,itemsep=1.4pt,topsep=1.4pt,parsep=0pt,before=\itshape\raggedright}
+\setlist[itemize]{label=\textcolor{accent}{\rule[0.35ex]{0.7ex}{0.7ex}},leftmargin=1.2em,itemsep=0.9pt,topsep=0.9pt,parsep=0pt,before=\itshape\raggedright}
 \setlength{\fboxsep}{1pt}
 \newcommand{\new}[1]{\colorbox{yellow}{#1}}
 \newsavebox{\gonebox}
@@ -16,10 +16,14 @@
 \newcommand{\note}[1]{\textup{\footnotesize\textcolor{gray}{\quad #1}}}
 \newcommand{\step}[1]{{\Large\bfseries\textcolor{accent}{#1}}\par}
 \newcommand{\head}[1]{\medskip\textbf{#1}\par}
+\pagestyle{empty}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries CENG315 G8 -- Makerspace Management System}\par
-{\large Relational Schema}
+{\large Relational Schema}\par\smallskip
+{\small\textbf{Group Number: G8}\par
+Arda Tabaklar (330201002) \enspace\textbullet\enspace Ulaş Gökkaya (320201009) \enspace\textbullet\enspace Barkın Durgut (320201030)\par
+Bilal Kesebir (330201123) \enspace\textbullet\enspace Rıfat Gürer Solak (330201115)\par}
 \end{center}
 
 Underlined attributes form the primary key.
