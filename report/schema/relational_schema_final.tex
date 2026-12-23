@@ -1,8 +1,7 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{helvet}
-\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tgtermes}
 \usepackage[a4paper,margin=1.8cm,top=1.0cm,bottom=1.0cm]{geometry}
 \usepackage{xcolor}
 \usepackage{enumitem}
@@ -29,85 +28,85 @@ Bilal Kesebir (330201123) \enspace\textbullet\enspace Rıfat Gürer Solak (33020
 Underlined attributes form the primary key.
 \begin{itemize}
 \item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
-\item person\_phone (\underline{person\_id}, \underline{phone})
+\item person\_phone (\underline{\textbf{person\_id}}, \underline{phone})
 \begin{itemize}
 \item person\_id \textup{referencing the} person \textup{relation}
 \end{itemize}
-\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\item member (\underline{\textbf{person\_id}}, registration\_date, emergency\_contact\_phone)
 \begin{itemize}
 \item person\_id \textup{referencing the} person \textup{relation}
 \end{itemize}
-\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\item instructor (\underline{\textbf{person\_id}}, expertise\_area, hourly\_rate)
 \begin{itemize}
 \item person\_id \textup{referencing the} person \textup{relation}
 \end{itemize}
-\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\item staff (\underline{\textbf{person\_id}}, staff\_role, hire\_date)
 \begin{itemize}
 \item person\_id \textup{referencing the} person \textup{relation}
 \end{itemize}
 \item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
-\item membership (\underline{person\_id}, \underline{start\_date}, end\_date, amount\_paid, status, type\_id)
+\item membership (\underline{\textbf{person\_id}}, \underline{start\_date}, end\_date, amount\_paid, status, \textbf{type\_id})
 \begin{itemize}
 \item person\_id \textup{referencing the} member \textup{relation}
 \item type\_id \textup{referencing the} membership\_type \textup{relation}
 \end{itemize}
 \item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
 \item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
-\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, machine\_type\_id, room\_id)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, \textbf{machine\_type\_id}, \textbf{room\_id})
 \begin{itemize}
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
 \end{itemize}
-\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, person\_id, machine\_type\_id)
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, \textbf{person\_id}, \textbf{machine\_type\_id})
 \begin{itemize}
 \item person\_id \textup{referencing the} member \textup{relation}
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
 \end{itemize}
-\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, person\_id)
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, \textbf{person\_id})
 \begin{itemize}
 \item person\_id \textup{referencing the} member \textup{relation}
 \end{itemize}
-\item room\_reservation (\underline{reservation\_id}, attendee\_count, room\_id)
+\item room\_reservation (\underline{\textbf{reservation\_id}}, attendee\_count, \textbf{room\_id})
 \begin{itemize}
 \item reservation\_id \textup{referencing the} reservation \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
 \end{itemize}
-\item machine\_reservation (\underline{reservation\_id}, machine\_id)
+\item machine\_reservation (\underline{\textbf{reservation\_id}}, \textbf{machine\_id})
 \begin{itemize}
 \item reservation\_id \textup{referencing the} reservation \textup{relation}
 \item machine\_id \textup{referencing the} machine \textup{relation}
 \end{itemize}
-\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, room\_id, machine\_type\_id)
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, \textbf{room\_id}, \textbf{machine\_type\_id})
 \begin{itemize}
 \item room\_id \textup{referencing the} room \textup{relation}
 \item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
 \end{itemize}
-\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, person\_id, room\_id)
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, \textbf{person\_id}, \textbf{room\_id})
 \begin{itemize}
 \item person\_id \textup{referencing the} staff \textup{relation}
 \item room\_id \textup{referencing the} room \textup{relation}
 \end{itemize}
-\item issues (\underline{cert\_id}, person\_id)
+\item issues (\underline{\textbf{cert\_id}}, \textbf{person\_id})
 \begin{itemize}
 \item cert\_id \textup{referencing the} certification \textup{relation}
 \item person\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
-\item conducts (\underline{workshop\_id}, \underline{person\_id}, role)
+\item conducts (\underline{\textbf{workshop\_id}}, \underline{\textbf{person\_id}}, role)
 \begin{itemize}
 \item workshop\_id \textup{referencing the} workshop \textup{relation}
 \item person\_id \textup{referencing the} instructor \textup{relation}
 \end{itemize}
-\item registers\_for (\underline{workshop\_id}, \underline{person\_id}, registration\_date, attendance\_status)
+\item registers\_for (\underline{\textbf{workshop\_id}}, \underline{\textbf{person\_id}}, registration\_date, attendance\_status)
 \begin{itemize}
 \item workshop\_id \textup{referencing the} workshop \textup{relation}
 \item person\_id \textup{referencing the} member \textup{relation}
 \end{itemize}
-\item involves\_member (\underline{incident\_id}, \underline{person\_id}, involvement\_role)
+\item involves\_member (\underline{\textbf{incident\_id}}, \underline{\textbf{person\_id}}, involvement\_role)
 \begin{itemize}
 \item incident\_id \textup{referencing the} incident \textup{relation}
 \item person\_id \textup{referencing the} member \textup{relation}
 \end{itemize}
-\item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\item involves\_machine (\underline{\textbf{incident\_id}}, \underline{\textbf{machine\_id}}, damage\_note)
 \begin{itemize}
 \item incident\_id \textup{referencing the} incident \textup{relation}
 \item machine\_id \textup{referencing the} machine \textup{relation}
