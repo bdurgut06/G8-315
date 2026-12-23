@@ -46,8 +46,10 @@ build_pdf report/latex screenshots.tex "$REPO_ROOT/report/$SHOTS"
 build_pdf report/schema schema.tex "$REPO_ROOT/report/$SCHEMA"
 build_pdf report/schema relational_schema_final.tex "$REPO_ROOT/report/$RELATIONAL"
 if command -v pdfinfo >/dev/null; then
-    pages="$(pdfinfo "$REPO_ROOT/report/$SCHEMA" | awk '/^Pages:/ {print $2}')"
-    [[ "$pages" == 1 ]] || die "$SCHEMA has $pages pages; it must fit on one page"
+    for f in "$SCHEMA" "$RELATIONAL"; do
+        pages="$(pdfinfo "$REPO_ROOT/report/$f" | awk '/^Pages:/ {print $2}')"
+        [[ "$pages" == 1 ]] || die "$f has $pages pages; it must fit on one page"
+    done
 fi
 
 log "Packing $ZIP ..."
