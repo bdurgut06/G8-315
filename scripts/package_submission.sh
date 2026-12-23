@@ -4,14 +4,16 @@
 #
 #   dist/CENG315_G8_Project_Design_Report.pdf   report (also inside the ZIP)
 #   dist/CENG315_G8_Database_Schema.pdf         single-page schema (submitted separately)
+#   dist/CENG315_G8_Relational_Schema.pdf       ERD to relational schema, step by step (also inside the ZIP)
 #   dist/CENG315_G8_Screenshots.pdf             screenshots of the script outputs (also inside the ZIP)
-#   dist/CENG315_G8_Project.zip                 report + schema + screenshots + implementation code
+#   dist/CENG315_G8_Project.zip                 report + schemas + screenshots + implementation code
 #
 # Usage: scripts/package_submission.sh
 #
-# It compiles report/latex/main_final.tex, report/latex/screenshots.tex and
-# report/schema/schema.tex with pdflatex first, so the PDFs always match their
-# sources. Nothing outside dist/ is changed except the three PDFs in report/.
+# It compiles report/latex/main_final.tex, report/latex/screenshots.tex,
+# report/schema/schema.tex and report/schema/relational_schema.tex with pdflatex
+# first, so the PDFs always match their sources. Nothing outside dist/ is changed
+# except the four PDFs in report/.
 
 set -euo pipefail
 
@@ -19,6 +21,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$REPO_ROOT/dist"
 REPORT="CENG315_G8_Project_Design_Report.pdf"
 SCHEMA="CENG315_G8_Database_Schema.pdf"
+RELATIONAL="CENG315_G8_Relational_Schema.pdf"
 SHOTS="CENG315_G8_Screenshots.pdf"
 ZIP="CENG315_G8_Project.zip"
 
@@ -38,6 +41,8 @@ build_pdf() {   # build_pdf <dir> <file.tex> <target pdf>
     done
     cp "$BUILD/${2%.tex}.pdf" "$3"
 }
+# first, because Section 7.5 of the report includes its pages
+build_pdf report/schema relational_schema.tex "$REPO_ROOT/report/$RELATIONAL"
 build_pdf report/latex main_final.tex "$REPO_ROOT/report/$REPORT"
 build_pdf report/latex screenshots.tex "$REPO_ROOT/report/$SHOTS"
 build_pdf report/schema schema.tex "$REPO_ROOT/report/$SCHEMA"
@@ -48,12 +53,12 @@ fi
 
 log "Packing $ZIP ..."
 rm -rf "$DIST" && mkdir -p "$DIST"
-cp "$REPO_ROOT/report/$REPORT" "$REPO_ROOT/report/$SCHEMA" "$REPO_ROOT/report/$SHOTS" "$DIST/"
-python3 - "$REPO_ROOT" "$DIST/$ZIP" "$REPORT" "$SCHEMA" "$SHOTS" <<'PY'
+cp "$REPO_ROOT/report/$REPORT" "$REPO_ROOT/report/$SCHEMA" "$REPO_ROOT/report/$RELATIONAL" "$REPO_ROOT/report/$SHOTS" "$DIST/"
+python3 - "$REPO_ROOT" "$DIST/$ZIP" "$REPORT" "$SCHEMA" "$RELATIONAL" "$SHOTS" <<'PY'
 import sys, zipfile
 from pathlib import Path
-root, target, report, schema, shots = Path(sys.argv[1]), *sys.argv[2:6]
-files = [root / "report" / report, root / "report" / schema, root / "report" / shots, root / "README.md"]
+root, target, report, schema, relational, shots = Path(sys.argv[1]), *sys.argv[2:7]
+files = [root / "report" / name for name in (report, schema, relational, shots)] + [root / "README.md"]
 files += sorted((root / "db").glob("*.sql"))
 files += sorted(p for p in (root / "scripts").iterdir() if p.suffix in (".sh", ".ps1", ".py"))
 files += sorted((root / "report" / "outputs").glob("*.txt"))
@@ -63,4 +68,4 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(f, "CENG315_G8/" + name)
         print("   ", "CENG315_G8/" + name)
 PY
-log "Done: dist/$REPORT, dist/$SCHEMA, dist/$SHOTS, dist/$ZIP"
+log "Done: dist/$REPORT, dist/$SCHEMA, dist/$RELATIONAL, dist/$SHOTS, dist/$ZIP"

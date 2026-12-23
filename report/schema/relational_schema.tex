@@ -1,0 +1,213 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=1.8cm,footskip=0.9cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{parskip}
+\definecolor{accent}{HTML}{A33B22}
+\setlist[itemize]{label=\textcolor{accent}{\rule[0.35ex]{0.7ex}{0.7ex}},leftmargin=1.2em,itemsep=1.8pt,topsep=2pt,parsep=0pt,before=\itshape\raggedright}
+\setlength{\fboxsep}{1pt}
+\newcommand{\new}[1]{\colorbox{yellow}{#1}}
+\newsavebox{\gonebox}
+\newcommand{\gone}[1]{\leavevmode\sbox{\gonebox}{#1}\rlap{\rule[0.55ex]{\wd\gonebox}{0.6pt}}\usebox{\gonebox}}
+\newcommand{\note}[1]{\textup{\footnotesize\textcolor{gray}{\quad #1}}}
+\newcommand{\step}[1]{{\Large\bfseries\textcolor{accent}{#1}}\par}
+\newcommand{\head}[1]{\medskip\textbf{#1}\par}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries CENG315 G8 -- Makerspace Management System}\par
+{\large ERD to Relational Schema}
+\end{center}
+
+Underlined attributes form the primary key. The steps follow the course slides
+(``Reduction to Relation Schemas'').
+
+\step{Step 1: One relation per entity set and per relationship set}
+\head{Entity sets}
+The composite attribute \emph{name} becomes \emph{first\_name} and
+\emph{last\_name}; the multivalued attribute \emph{phone} becomes
+\emph{person\_phone}. The weak entity set \emph{membership} takes the key of
+\emph{member}. Subclasses have the key of their superclass and their own
+attributes. Derived attributes are not stored.
+\begin{itemize}
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{member\_id}, \underline{start\_date}, end\_date, amount\_paid, status)
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status)
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status)
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose)
+\item room\_reservation (\underline{reservation\_id}, attendee\_count)
+\item machine\_reservation (\underline{reservation\_id})
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status)
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at)
+\end{itemize}
+
+\head{Many-to-one relationship sets}
+\begin{itemize}
+\item holds (\underline{member\_id}, \underline{start\_date})
+\item of\_type (\underline{member\_id}, \underline{start\_date}, type\_id)
+\item earns (\underline{cert\_id}, member\_id)
+\item for\_type (\underline{cert\_id}, machine\_type\_id)
+\item issues (\underline{cert\_id}, issued\_by)
+\item classified\_as (\underline{machine\_id}, machine\_type\_id)
+\item located\_in (\underline{machine\_id}, room\_id)
+\item makes (\underline{reservation\_id}, member\_id)
+\item books\_room (\underline{reservation\_id}, room\_id)
+\item books\_machine (\underline{reservation\_id}, machine\_id)
+\item held\_in (\underline{workshop\_id}, room\_id)
+\item covers (\underline{workshop\_id}, machine\_type\_id)
+\item reports (\underline{incident\_id}, reported\_by)
+\item occurred\_in (\underline{incident\_id}, room\_id)
+\end{itemize}
+
+\head{Many-to-many relationship sets}
+From Step 2 on, these have the table names used in Oracle.
+\begin{itemize}
+\item conducts (\underline{workshop\_id}, \underline{instructor\_id}, role)
+\item registers\_for (\underline{workshop\_id}, \underline{member\_id}, registration\_date, attendance\_status)
+\item involves\_member (\underline{incident\_id}, \underline{member\_id}, involvement\_role)
+\item involves\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\end{itemize}
+
+\clearpage
+\step{Step 2: Remove the redundant relations}
+A many-to-one relationship set needs no relation of its own: the key of the
+``one'' side is added to the ``many'' side (\new{yellow}) and the relation of the
+relationship set is dropped (\gone{crossed out}). \emph{holds} links a weak entity
+set to its owner, so \emph{membership} already contains it.
+\emph{room\_reservation} and \emph{machine\_reservation} are merged into
+\emph{reservation}, where \emph{reservation\_type} tells them apart.
+\begin{itemize}
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{member\_id}, \underline{start\_date}, end\_date, amount\_paid, status, \new{type\_id})
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, \new{machine\_type\_id}, \new{room\_id})
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, \new{member\_id}, \new{machine\_type\_id}, \new{issued\_by})
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, \new{member\_id}, \new{room\_id}, \new{attendee\_count}, \new{machine\_id})
+\item \gone{room\_reservation (\underline{reservation\_id}, attendee\_count)} \note{merged into reservation}
+\item \gone{machine\_reservation (\underline{reservation\_id})} \note{merged into reservation}
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, \new{room\_id}, \new{machine\_type\_id})
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, \new{reported\_by}, \new{room\_id})
+\end{itemize}
+\begin{itemize}
+\item \gone{holds (\underline{member\_id}, \underline{start\_date})} \note{already contained in membership}
+\item \gone{of\_type (\underline{member\_id}, \underline{start\_date}, type\_id)} \note{merged into membership}
+\item \gone{earns (\underline{cert\_id}, member\_id)} \note{merged into certification}
+\item \gone{for\_type (\underline{cert\_id}, machine\_type\_id)} \note{merged into certification}
+\item \gone{issues (\underline{cert\_id}, issued\_by)} \note{merged into certification}
+\item \gone{classified\_as (\underline{machine\_id}, machine\_type\_id)} \note{merged into machine}
+\item \gone{located\_in (\underline{machine\_id}, room\_id)} \note{merged into machine}
+\item \gone{makes (\underline{reservation\_id}, member\_id)} \note{merged into reservation}
+\item \gone{books\_room (\underline{reservation\_id}, room\_id)} \note{merged into reservation}
+\item \gone{books\_machine (\underline{reservation\_id}, machine\_id)} \note{merged into reservation}
+\item \gone{held\_in (\underline{workshop\_id}, room\_id)} \note{merged into workshop}
+\item \gone{covers (\underline{workshop\_id}, machine\_type\_id)} \note{merged into workshop}
+\item \gone{reports (\underline{incident\_id}, reported\_by)} \note{merged into incident}
+\item \gone{occurred\_in (\underline{incident\_id}, room\_id)} \note{merged into incident}
+\end{itemize}
+\begin{itemize}
+\item workshop\_instructor (\underline{workshop\_id}, \underline{instructor\_id}, role) \note{from conducts}
+\item workshop\_registration (\underline{workshop\_id}, \underline{member\_id}, registration\_date, attendance\_status) \note{from registers\_for}
+\item incident\_member (\underline{incident\_id}, \underline{member\_id}, involvement\_role) \note{from involves\_member}
+\item incident\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note) \note{from involves\_machine}
+\end{itemize}
+
+\clearpage
+\step{Step 3: Final relational schema with foreign keys}
+18 relations and 26 foreign keys. A foreign key may be null if the relationship
+is optional (\emph{covers}, \emph{occurred\_in}) or belongs to only one type of
+reservation (\emph{books\_room}, \emph{books\_machine}). The Oracle tables also
+have three technical columns that are not part of the ER model:
+\emph{person.role\_count}, \emph{workshop.lead\_count} and
+\emph{incident.involvement\_count} (report, Section 7.3).
+\begin{itemize}
+\item person (\underline{person\_id}, first\_name, last\_name, email, date\_of\_birth)
+\item person\_phone (\underline{person\_id}, \underline{phone})
+\begin{itemize}
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item member (\underline{person\_id}, registration\_date, emergency\_contact\_phone)
+\begin{itemize}
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item instructor (\underline{person\_id}, expertise\_area, hourly\_rate)
+\begin{itemize}
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item staff (\underline{person\_id}, staff\_role, hire\_date)
+\begin{itemize}
+\item person\_id \textup{referencing the} person \textup{relation}
+\end{itemize}
+\item membership\_type (\underline{type\_id}, type\_name, duration\_months, price, max\_weekly\_hours, description)
+\item membership (\underline{member\_id}, \underline{start\_date}, end\_date, amount\_paid, status, type\_id)
+\begin{itemize}
+\item member\_id \textup{referencing the} member \textup{relation}
+\item type\_id \textup{referencing the} membership\_type \textup{relation}
+\end{itemize}
+\item room (\underline{room\_id}, room\_name, floor, capacity, room\_type, is\_bookable, status)
+\item machine\_type (\underline{machine\_type\_id}, type\_name, description, requires\_certification, cert\_validity\_months)
+\item machine (\underline{machine\_id}, serial\_no, brand, model, purchase\_date, status, machine\_type\_id, room\_id)
+\begin{itemize}
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation}
+\end{itemize}
+\item certification (\underline{cert\_id}, issue\_date, expiry\_date, status, member\_id, machine\_type\_id, issued\_by)
+\begin{itemize}
+\item member\_id \textup{referencing the} member \textup{relation}
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation}
+\item issued\_by \textup{referencing the} instructor \textup{relation}
+\end{itemize}
+\item reservation (\underline{reservation\_id}, reservation\_type, start\_time, end\_time, status, created\_at, purpose, member\_id, room\_id, attendee\_count, machine\_id)
+\begin{itemize}
+\item member\_id \textup{referencing the} member \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation (may be null)}
+\item machine\_id \textup{referencing the} machine \textup{relation (may be null)}
+\end{itemize}
+\item workshop (\underline{workshop\_id}, title, description, start\_time, end\_time, capacity, fee, status, room\_id, machine\_type\_id)
+\begin{itemize}
+\item room\_id \textup{referencing the} room \textup{relation}
+\item machine\_type\_id \textup{referencing the} machine\_type \textup{relation (may be null)}
+\end{itemize}
+\item incident (\underline{incident\_id}, occurred\_at, description, severity, status, resolution\_notes, resolved\_at, reported\_by, room\_id)
+\begin{itemize}
+\item reported\_by \textup{referencing the} staff \textup{relation}
+\item room\_id \textup{referencing the} room \textup{relation (may be null)}
+\end{itemize}
+\item workshop\_instructor (\underline{workshop\_id}, \underline{instructor\_id}, role)
+\begin{itemize}
+\item workshop\_id \textup{referencing the} workshop \textup{relation}
+\item instructor\_id \textup{referencing the} instructor \textup{relation}
+\end{itemize}
+\item workshop\_registration (\underline{workshop\_id}, \underline{member\_id}, registration\_date, attendance\_status)
+\begin{itemize}
+\item workshop\_id \textup{referencing the} workshop \textup{relation}
+\item member\_id \textup{referencing the} member \textup{relation}
+\end{itemize}
+\item incident\_member (\underline{incident\_id}, \underline{member\_id}, involvement\_role)
+\begin{itemize}
+\item incident\_id \textup{referencing the} incident \textup{relation}
+\item member\_id \textup{referencing the} member \textup{relation}
+\end{itemize}
+\item incident\_machine (\underline{incident\_id}, \underline{machine\_id}, damage\_note)
+\begin{itemize}
+\item incident\_id \textup{referencing the} incident \textup{relation}
+\item machine\_id \textup{referencing the} machine \textup{relation}
+\end{itemize}
+\end{itemize}
+
+\end{document}

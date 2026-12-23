@@ -227,7 +227,9 @@ and calendar-day CHECKs stated & Section 1, BR-5, BR-12, BR-15, Sections
 --- & Implementation (Step 4, green) & New section: scripts, business-rule
 triggers, tests and analysis queries; screenshots of the outputs and the
 contents of every table in a separate PDF; AI use during the
-implementation & Section 8, Section 9, Screenshots PDF \\
+implementation & Section 8, Section 9, Screenshots PDF \\ \hline
+--- & Reduction of the ER diagram (green) & The mapping to relations shown step
+by step in the notation of the course slides & Section 7.5 \\
 \end{longtable}
 }
 
@@ -1490,6 +1492,26 @@ rules}\label{how-the-schema-supports-the-key-rules}
 \end{itemize}
 
 \clearpage
+\subsection{7.5 Reduction of the ER diagram, step by step}\label{schema-reduction}
+\addedimpl{The next pages show the mapping of Section 7.1 in the notation of the
+course slides: one relation per entity set and relationship set (Step 1), the
+redundant relations crossed out and merged (Step 2), and the final schema with
+its foreign keys (Step 3). The same pages are in
+CENG315\_G8\_Relational\_Schema.pdf.}
+
+\begin{center}
+\includegraphics[page=1,width=\linewidth,height=0.82\textheight,keepaspectratio,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[page=2,width=\linewidth,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
+\end{center}
+\clearpage
+\begin{center}
+\includegraphics[page=3,width=\linewidth,trim=1.6cm 1.8cm 1.6cm 1.5cm,clip]{../CENG315_G8_Relational_Schema.pdf}
+\end{center}
+
+\clearpage
 \section{8. Implementation in Oracle}\label{implementation}
 
 \addedimpl{New section (Step 4).} The schema of Section 7 is implemented on
@@ -1792,7 +1814,9 @@ these problems'' (time zone of the default values, slow logins) & A list of
 errors in db/triggers.sql, db/queries.sql and the test scripts; their
 corrections (default times, row locks, weekly hours, status rules, resolved incidents,
 revocation, time zone, room and machine changes), 14 more tests and the
-corresponding texts in Sections 6.2 and 8 \\
+corresponding texts in Sections 6.2 and 8 \\ \hline
+``[ppt2\_entityRelationshipModel.pdf] bunun gibi ERD'mize Relational Schema yaz ve ordaki gibi çizgi de varsa mesela üstlerinde onlar içeride foreign keyler kullanarak falan reductiona uğramış oluyolar onları da mesela anlıyon zaten attıgım pdfte. buna göre bir Relational Schema yap.'' (Write the relational schema of our ERD as in the attached course slides, with the reduced relations crossed out and replaced by foreign keys.); ``Ekle ve PR aç'' (Add it to the report and open a pull request.) &
+The step-by-step reduction in Section 7.5 and CENG315\_\allowbreak{}G8\_\allowbreak{}Relational\_\allowbreak{}Schema.pdf \\
 \end{longtable}
 }
 
